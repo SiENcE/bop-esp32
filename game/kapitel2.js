@@ -125,16 +125,29 @@ Cutaway.dialog("k2_clip", { main: {
     { text: "„Doch nicht.“", goto: "main" },
   ] });
 
-// ---- Saturday, 18:00: Juno comes home (kapitel2-design §2.1). She couldn't stand it in the flat and walked through the Ninth, the
-// night and the day, until it was evening again. The sequence of the city's rooms is gone (2026-11-19); a card on black stands for it, and
-// stays for Chapter 2 (the user, 2026-11-21: something new may come later)
+// ---- Saturday, 18:00: Juno comes home (kapitel2-design §2.1). She couldn't stand it in the flat and was out the night and the day,
+// until it was evening again. A draft (the user's idea, 2026-12-01, game/heimweg.js): she sits on the roof at their old place, close on
+// her back, and the view pulls back to the whole roof, then out over the water until the city stands whole; Juno's theme gone quiet
+// under it. Then her one line in the dark
 Cutaway.sequence("k2_heimweg", {
   steps: [
     { music: { stop: true, fade: 0.5 } },
     { fade: 1, ms: 600 },
+    { letterbox: false, ms: 0 },
+    { music: { theme: "heimweg", fade: 3 } },
+    { float: [0, 0], ms: 0 },
+    { goto: "heimweg_dach", transition: false },
+    { wait: 1200 },
+    { fade: 0, ms: 3000 },
+    { float: [0, 1], ms: 16000 },
+    { wait: 2500 },
+    { goto: "intro_a2", transition: "dissolve", dissolve: 2500 },
+    { float: [1, 0.25], ms: 20000, ease: "inOut" },
+    { music: { stop: true, fade: 4 } },
+    { fade: 1, ms: 3000 },
     { place: "juno", room: "kessel_14", at: AK.door_juno, face: "nw" },
     { goto: "kessel_14", transition: false },
-    { caption: "[Platzhalter] Der Heimweg", at: "c", color: "#617aa0", ms: 2500 },
+    { wait: 1500 },
     "Ich bin gelaufen. Irgendwann war wieder Abend.",
   ],
   after: [{ place: "juno", room: "kessel_14", at: AK.door_juno, face: "nw" }],

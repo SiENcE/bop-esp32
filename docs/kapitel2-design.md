@@ -84,7 +84,7 @@ zurück (im Akt `leave`, damit die Übergabe-Prüfung es als Absicht kennt): `kn
 - Die Engine kennt jetzt den Beginn eines Akts an einem späteren Tag (Cutaway.js 9804188): Die Momente früherer Tage gelten als
   vergangen, ohne dass ihr `unseen` noch einmal läuft (sonst hätte der Start von Kapitel 2 die Miete ein zweites Mal abgebucht und
   Teos Besuch vom Mittwoch noch einmal gespielt).
-- Der Anfang: die Sequenz `k2_heimweg` ist eine Karte auf Schwarz (die Sequenz aus den Straßen der Stadt ist entfernt; die Karte bleibt vorerst, etwas Neues kann später kommen). Juno sagt ihre eine Zeile im Dunkeln;
+- Der Anfang: die Sequenz `k2_heimweg`, ein Entwurf zum Ansehen (Idee des Nutzers, 2026-12-01, `game/heimweg.js`): Juno sitzt auf dem Dach an ihrem alten Platz, das Bild zuerst nah an ihrem Rücken, dann zieht es zurück auf die ganze Aussicht und weiter hinaus übers Wasser, bis Nagi·wa ganz im Bild steht; darunter Junos Thema leise und langsam (`heimweg`). Juno sagt ihre eine Zeile im Dunkeln;
   dann EVIs festgelegte Szene, Wort für Wort.
 - Teos Besuch am Montag um 18:30 als Block (§7): das Klopfen, Bao, die Miete, der Haken, die Leiter, das Dach mit Tinte. Auf dem Dach
   sitzt Teo gemalt neben ihr (`dach_teo`, §10).
@@ -992,7 +992,7 @@ Archiv einer Kamera, Gegenstände an Hotspots und Fragen mit vier Antworten gibt
   entschieden.
 - (erledigt): Sable 3000 (mit Beweis 4000, nach `k1a=warned` 1000 weniger),
   Vesper 5000, die Zuschauer, Sables Archiv 150, Kessler 50, Sable für den Clip des 24h-Ladens 60; der Türcode des Wohnblocks Lerche 4719.
-- am Kapitelanfang (`k2_heimweg`): bleibt vorerst die Karte auf Schwarz (etwas Neues kann später kommen).
+- am Kapitelanfang (`k2_heimweg`): statt der Karte auf Schwarz ein Entwurf, Juno auf dem Dach und der Blick hinaus auf die Stadt (2026-12-01), noch zu entscheiden.
 - (§13.7): gebaut, als Engine-Arbeit nach dem Abschluss von Kapitel 2 (C15).
 - (erledigt): Klinik, Flur, Wohnung, der Wohnwagen innen, Pike von oben auf dem Markt (dazu seine Farbe), `cam51` und alle neuen Figuren sind
   über Blöcke gemalt; in `cam51` sind auch die Leute gemalt (die Bewohner am Morgen, die zwei in Weiß, die Köpfe der

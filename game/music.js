@@ -7,6 +7,7 @@
 //          and a CS-80 brass voice over it all ("lead"). On the deck it plays through the wall (speaker).
 //   glass  the feeds: the theme steps back; a low drone on D, a glass bell now and then, the rain and
 //          the camera's hiss (ambience) do the rest. With the intensity a slow pulse comes in ("pulse").
+//   heimweg  the way home at Chapter 2's beginning (game/heimweg.js): Juno's theme slow and alone on a piano, then high on the ribbon, unresolved.
 //   opening the intro's float over the sea (below, after memory). descent: the ride down in the lift, after it.
 //   easy, rooftop: two of the radio's stations (game/radio.js); the third, NINTH FM, plays Juno's theme.
 //   glassgirl: NINTH FM's pop song about a Glasser, the karaoke machine's in LUCKY STATIC (game/karaoke.js).
@@ -169,6 +170,44 @@
         lead: bars("C5 - - - - - E5 - G5 - - - - - - -", "G5 - - - - - - - F5 - - - E5 - - -", "D5 - - - - - - - - - - - F5 - - -", "E5 - - - - - - - - - - - - - - -"),
         bells: bars(empty, empty, ". . . . . . . . . . . . . . . .", ". . . . . . . . . . . . B5 . . ."),
         thunder: bars(empty, ". . . . . . . . x . . . . . . .", empty, empty),
+      } },
+    },
+  });
+
+  // ---------------------------------------------------------------- heimweg: the way home, Chapter 2's beginning (a draft, 2026-12-01)
+  // Juno's theme after the night in cam31: the same tune, slower (52 bpm), alone on a soft piano over a slow left hand, with a sigh in
+  // each phrase (a step down before the note it went to); then the ribbon takes it up high and lets it fall, and it never resolves:
+  // the last bar hangs on A with the D held over it. No heart, no drums. D minor, as Juno's.
+  I("heim_piano", { type: "fm", ratio: 1, index: 0.75, indexDecay: 0.9, amp: { a: 0.006, d: 3.2, s: 0.1, r: 2.4 }, gain: 0.13, reverb: 0.7, delay: 0.25, pan: -0.05 });
+  I("heim_low", { type: "fm", ratio: 1, index: 0.4, indexDecay: 1.2, amp: { a: 0.01, d: 2.6, s: 0.08, r: 2 }, gain: 0.07, reverb: 0.65, pan: 0.1 });
+  /** a slow left hand: the chord broken in eighths, low to high and back @param {string[]} n */
+  const roll = (n) => `${n[0]} . ${n[1]} . ${n[2]} . ${n[1]} . ${n[0]} . ${n[1]} . ${n[3]} . ${n[1]} .`;
+  const hDm9 = "D3+F3+A3+E4", hBb = "Bb2+D3+F3+A3", hGm = "G2+Bb2+D3+F3", hAsus = "A2+D3+E3", hA7 = "A2+C#3+G3", hC = "C3+E3+G3+B3";
+  Cutaway.score.theme("heimweg", {
+    tempo: 52, key: "D",
+    tracks: { piano: { inst: "heim_piano" }, low: { inst: "heim_low" }, pad: { inst: "br_brass" }, lead: { inst: "br_ribbon" },
+      bells: { inst: "br_bells" }, pedal: { inst: "br_pedal" } },
+    start: "intro",
+    sections: {
+      intro: { bars: 2, next: "a", tracks: {
+        pad: bars(hold(hDm9), hold(hBb)), pedal: bars(hold("D1"), hold("D1")),
+        low: bars(roll(["D3", "A3", "D4", "E4"]), roll(["Bb2", "F3", "A3", "D4"])),
+        bells: bars(". . . . . . . . A6 . . . . . . .", empty),
+      } },
+      // Juno's first phrase (A F E D, F D C D, Bb A G F D, E C#), each long note sighing down before it moves on
+      a: { bars: 4, next: "b", tracks: {
+        piano: bars("A4 - - - - - - - G4 - F4 - E4 - - -", "F4 - - - - - D4 - C4 - - - D4 - - -", "Bb4 - - - A4 - - - G4 - F4 - - - D4 -", "E4 - - - - - - - C#4 - - - - - - -"),
+        low: bars(roll(["D3", "A3", "D4", "E4"]), roll(["Bb2", "F3", "A3", "D4"]), roll(["G2", "D3", "F3", "Bb3"]), roll(["A2", "E3", "G3", "C#4"])),
+        pad: bars(hold(hDm9), hold(hBb), hold(hGm), half(hAsus, hA7)),
+        pedal: bars(hold("D1"), hold("Bb0"), hold("G0"), hold("A0")),
+      } },
+      // the second phrase up high on the ribbon, the piano only under it; it falls to E and hangs there over A, the D held above
+      b: { bars: 4, next: "a", tracks: {
+        lead: bars("D5 - - - - - C5 - Bb4 - - - A4 - - -", "G4 - - - - - - - E4 - - - C5 - - -", "F4 - - - - - E4 - D4 - - - A4 - - -", "E4 - - - - - - - - - - - D4 - - -"),
+        low: bars(roll(["Bb2", "F3", "A3", "D4"]), roll(["C3", "G3", "B3", "E4"]), roll(["D3", "A3", "D4", "E4"]), roll(["A2", "D3", "E3", "A3"])),
+        pad: bars(hold(hBb), hold(hC), hold(hDm9), hold(hAsus)),
+        pedal: bars(hold("Bb0"), hold("C1"), hold("D1"), hold("A0")),
+        bells: bars(empty, ". . . . . . . . . . . . E6 . . .", empty, ". . . . . . . . D6 . . . . . . ."),
       } },
     },
   });

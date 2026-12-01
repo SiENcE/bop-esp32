@@ -302,7 +302,7 @@ Nagiwa.at = {
     hatchRect: [4, 114, 28, 40], ringsRect: [0, 0, 320, 22], placeRect: [192, 100, 58, 50], screenRect: [110, 33, 50, 31], noodlesRect: [96, 49, 9, 57], droneRect: [288, 102, 13, 12],
   },
   // sitting on the roof, the view from their place (Chapter 2, Monday): Teo at Juno's right, his picture's top left (dach_teo)
-  dach_sitzen: { teo: [109, 106] },
+  dach_sitzen: { teo: [109, 106], juno: [106, 118] },          // juno: her back, where the way home (game/heimweg.js) begins close
   // the Drain Market seen straight down (art/rooms/drain_market.px.js, kapitel1-design §9): its walk area, places and shapes measured
   // from the approved layout and the painting's parts (game/rooms/drain_market.layout.js, tools/market-layout.mjs). The moving parts lie
   // on the picture behind everyone (an "under" part is its own rect of the floor with the moving thing on it); the steam, then the
