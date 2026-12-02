@@ -127,7 +127,8 @@ Cutaway.dialog("k2_clip", { main: {
 
 // ---- Saturday, 18:00: Juno comes home (kapitel2-design §2.1). She couldn't stand it in the flat and sat on the roof at their old
 // place, the night and the day, until it was evening again (the user's decision, 2026-12-02). A draft (the user's idea, 2026-12-01, game/heimweg.js): she sits on the roof at their old place, seen
-// from behind; a cut, and the camera is outside, turned round, looking back at her in the pouring rain; after ten seconds it rises
+// from behind, the camera still; a cut, and the camera is outside, turned round, looking back at her in the rain, moving back slowly
+// while vehicles fly past in the air lane before the house; then it rises
 // into the clouds and the picture dissolves into her room (the user's ideas, 2026-12-02); Juno's theme gone quiet under it. There
 // she says her one line
 Cutaway.sequence("k2_heimweg", {
@@ -139,13 +140,12 @@ Cutaway.sequence("k2_heimweg", {
     { float: [0, 0], ms: 0 },
     { goto: "heimweg_dach", transition: false },
     { wait: 1200 },
-    { fade: 0, ms: 3000, wait: false },
-    { float: [0, 0.3], ms: 10000, ease: "inOut" },
-    { wait: 1000 },
+    { fade: 0, ms: 3000 },
+    { wait: 8000 },
     { float: [0, 0], ms: 0 },
     { goto: "heimweg_gegen", transition: false },
-    { wait: 10000 },
-    { float: [0, 1], ms: 10000, ease: "in" },
+    { float: [0, 0.5], ms: 12000 },
+    { float: [0.5, 1], ms: 10000, ease: "in" },
     { music: { stop: true, fade: 5 } },
     { place: "juno", room: "flat", at: AF.doorSide, face: "se" },
     { goto: "flat", transition: "dissolve", dissolve: 3000 },

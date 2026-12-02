@@ -2,7 +2,7 @@
 // from behind her (dach_heute), the camera is outside, turned round 180°, hanging in the air north of the Kessel Block at the roof's
 // height, and looks south back at Juno sitting small on its parapet, her face to us; it pours. Blocks and flat colour, to decide
 // the composition before anything is painted. The user took the camera on 2026-12-02, "a bit further back": the view is drawn
-// through far(), which sets everything at 0.8 round her place, so more of the city shows round the block; the signs' letters keep
+// through far(), which sets everything at K round her place, so more of the city shows round the block; the signs' letters keep
 // their size. The game shows the same view without the rain (mock_heimweg_gegen, art/mock/heimweg.px.js builds it into
 // assets/mock.js) and draws the downpour, the clouds and the camera rising into them itself.
 //   PXL build art/mockups/heimweg_gegen_blocks.px.js --out build/blocks/heimweg_gegen
@@ -29,8 +29,12 @@ pal({
 include("../lib/text.js")
 
 const W = 320, H = 180, PARA = 104                                  // PARA: the parapet's top, where she sits (it stays there)
-const K = 0.8, OX = 158                                             // the camera further back: everything at K round her place
-const XA = Math.floor(OX - OX / K) - 2, XB = Math.ceil(OX + (W - OX) / K) + 2, YA = Math.floor(PARA - PARA / K) - 2, YB = Math.ceil(PARA + (H - PARA) / K) + 2
+// the camera further back: everything at K round her place. In the game it moves back slowly while it looks (2026-12-02): the
+// picture is drawn once for each step of K from ZOOM[0] to ZOOM[1] (mock_heimweg_gegen's frames); the mock shows the last.
+const ZOOM = [0.9, 0.78], STEPS = 25, OX = 158
+let K = ZOOM[1], XA = 0, XB = 0, YA = 0, YB = 0
+const setK = (k) => { K = k; XA = Math.floor(OX - OX / K) - 2; XB = Math.ceil(OX + (W - OX) / K) + 2; YA = Math.floor(PARA - PARA / K) - 2; YB = Math.ceil(PARA + (H - PARA) / K) + 2 }
+setK(ZOOM[1])
 const hsh = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 }
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], bay = (x, y) => (B4[(y & 3) * 4 + (x & 3)] + 0.5) / 16
 const tx = (x) => Math.round(OX + (x - OX) * K), ty = (y) => Math.round(PARA + (y - PARA) * K)
@@ -171,12 +175,13 @@ function view(c) {
   for (let x = 0; x < W; x++) { c.px(x, 132 + Math.round(10 * Math.sin(x / 102)), "k"); c.px(x, 6 + Math.round(x * 0.12 + 6 * Math.sin(x / 70)), "k") }
 }
 
-// the game's picture (art/mock/heimweg.px.js builds it): the view alone, the game pours the rain over it
-scene("mock_heimweg_gegen", { w: W, h: H, bg: "k" }, (c) => view(c))
+// the game's picture (art/mock/heimweg.px.js builds it): the view alone, a frame for each step of the camera moving back; the game
+// pours the rain over it, flickers the signs and flies the traffic past
+anim("mock_heimweg_gegen", { w: W, h: H, frames: STEPS, fps: 1 }, (c) => { c.rect(0, 0, W, H, "k"); setK(ZOOM[0] + ((ZOOM[1] - ZOOM[0]) * c.frame) / (STEPS - 1)); view(c) })
 
 // the mock: the view in the downpour, two layers of streaks (far: short and dim; near: long, slanting, brighter before the lights)
 scene("heimweg_gegen_blocks", { w: W, h: H, bg: "k" }, (c) => {
-  view(c)
+  setK(ZOOM[1]); view(c)
   for (let i = 0; i < 260; i++) {
     const near = i < 90, x0 = Math.floor(hsh(i, 11) * (W + 30)) - 15, y0 = Math.floor(hsh(i, 12) * H), len = near ? 7 : 3
     for (let d = 0; d < len; d++) { const x = x0 + Math.floor(d / 3), y = y0 + d; if (y < H && x >= 0 && x < W) c.px(x, y, near && (c.is(x, y, "m") || c.is(x, y, "P") || c.is(x, y, "Q")) ? "W" : near ? "u" : "5") }
