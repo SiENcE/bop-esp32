@@ -6,5 +6,9 @@
 #   sh tools/handoff.sh --only   (only put together what is already in build/graph)
 # The studio shows the same in its tab Handoffs.
 cd "$(dirname "$0")/.."
-[ "$1" = --only ] || sh tools/graph.sh all
-node lib/cutaway/tools/handoff.mjs build/graph --page index.html
+graphs=0
+[ "$1" = --only ] || { sh tools/graph.sh all || graphs=1; }
+node lib/cutaway/tools/handoff.mjs build/graph --page index.html; code=$?
+# a graph run that failed (a soft-lock, a state without a hint, unsolvable) may have left old data or none: say so, and fail
+[ "$graphs" = 0 ] || { echo "FAILED: a graph run failed (see above): the hand-over is put together from what build/graph had"; exit 1; }
+exit $code

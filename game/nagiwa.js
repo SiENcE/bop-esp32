@@ -80,7 +80,8 @@ Nagiwa.dayDate = function () {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
 };
 
-// { tag: "kessler" } tags a person in a feed (at most three at once; the newest pushes out the oldest)
+// { tag: "kessler" } tags a person in a feed (at most three at once; a fourth pushes out the first of them in Nagiwa.people's order:
+// when each was tagged is no state. No chapter tags more than two so far)
 // (a moment that waits for a tag, `if: "tag_kessler"`, plays right after it)
 Cutaway.script.action("tag", async (s) => {
   const who = String(s.tag), tagged = Object.keys(Nagiwa.people).filter((p) => Cutaway.state.flag(`tag_${p}`));

@@ -278,8 +278,12 @@ function drawA(/** @type {number} */ f) {
 
 // ---- B: the tunnel of cameras, flown through as the shot's progress p goes from 0 to 1
 const TW = 1.3, TH = 0.85, SEG = 1.5, TUNNEL = A.panels.map((/** @type {any} */ p) => p.img);
+// which picture hangs in each of the tunnel's 64 places (eight segments that repeat, four walls, two halves each)
+const TUNNEL_AT = Array.from({ length: 64 }, (_, k) => TUNNEL[Math.floor(ih(k >> 3, k & 7, 4) * TUNNEL.length)]);
 function drawB(/** @type {number} */ f, /** @type {number} */ p) {
   const cy = H / 2 - 4, scroll = p * SEG * 8 + ((f % FRAMES) / FRAMES) * SEG * 0.5;
+  // the pictures looked up once a frame, not once a pixel (the flight draws every frame anew: on a phone that was its cost)
+  const imgs = TUNNEL_AT.map((names) => pic(names));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const dx = (x + 0.5 - W / 2) / F, dy = -(y + 0.5 - cy) / F;
     const tx = dx ? TW / Math.abs(dx) : 1e9, ty = dy ? TH / Math.abs(dy) : 1e9;
@@ -292,7 +296,7 @@ function drawB(/** @type {number} */ f, /** @type {number} */ p) {
     if (gap) k = (along < 0.02 || across < 0.012 || across > 0.988 ? 6 : 2.2) - fade * 0.4;
     else {
       const half = across < 0.5 ? 0 : 1, ua = (across - half * 0.5) * 2, va = (along - 0.06) / 0.94;
-      const img = pic(TUNNEL[Math.floor(ih(seg & 7, wall * 2 + half, 4) * TUNNEL.length)]);
+      const img = imgs[(seg & 7) * 8 + wall * 2 + half];
       const u = wall < 2 ? va : ua, v = wall < 2 ? 1 - ua : va;
       k = (img ? sample(img, wall === 0 ? 1 - u : u, wall === 3 ? 1 - v : v) : 2) + 0.8 - fade;
       if ((y + f) % 3 === 0) k -= 0.8;

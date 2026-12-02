@@ -11,16 +11,26 @@ cd "$(dirname "$0")/.."
 mkdir -p build/graph
 list="${*:-prolog main}"
 [ "$list" = all ] && list="prolog main $THREADS $(for v in $K2_NAMES; do printf 'kapitel2_%s ' "$v"; done)"
+failed=""
+# one run: its lines that matter, and whether it failed (graph.mjs exits 1 as the solver does; through a pipe into grep that was lost,
+# and tools/handoff.sh went on with the old data, or none)
+run() {
+  name=$1; shift
+  out=$(node lib/cutaway/tools/graph.mjs index.html "$@"); code=$?
+  echo "$out" | grep -E "starts? from|states in|starts:|soft-lock|SOFT|HINTS|hints:|UNSOLV|^wrote|^open"
+  [ "$code" = 0 ] || { failed="$failed $name"; echo "FAILED: $name (exit $code)"; }
+}
 for what in $list; do
   [ "$what" = kapitel2 ] && what=kapitel2_main
   if [ "$what" = prolog ]; then
-    node lib/cutaway/tools/graph.mjs index.html --act prolog --set off_roof --out build/graph/prolog.js | grep -E "states in|soft-lock|SOFT|HINTS|hints:|^wrote|^open"
+    run prolog --act prolog --set off_roof --out build/graph/prolog.js
   else case "$what" in
     kapitel2_*)
       v=${what#kapitel2_}
       # shellcheck disable=SC2046
-      node lib/cutaway/tools/graph.mjs index.html --act kapitel2 --set "$(k2 "$v" set)" --from "$(k2 "$v" from)" $(k2 "$v" starts) --out "build/graph/$what.js" | grep -E "starts? from|states in|starts:|soft-lock|SOFT|HINTS|hints:|^wrote|^open" ;;
+      run "$what" --act kapitel2 --set "$(k2 "$v" set)" --from "$(k2 "$v" from)" $(k2 "$v" starts) --out "build/graph/$what.js" ;;
     *)
-      node lib/cutaway/tools/graph.mjs index.html --act kapitel1 --set "$(off "$what")" --out "build/graph/kapitel1_$what.js" | grep -E "states in|soft-lock|SOFT|HINTS|hints:|^wrote|^open" ;;
+      run "kapitel1_$what" --act kapitel1 --set "$(off "$what")" --out "build/graph/kapitel1_$what.js" ;;
   esac; fi
 done
+[ -z "$failed" ] || { echo "FAILED:$failed"; exit 1; }
