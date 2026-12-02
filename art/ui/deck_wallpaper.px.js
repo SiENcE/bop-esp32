@@ -239,7 +239,7 @@ pal({
 
   // today: the same roof twenty years on (kapitel1-design, "Die Stadt"): the screen says something else, the sign has lost two
   // letters, the city has more screens in it, and who sits on the ledge is `sitting` (false: nobody)
-  function paint(c, f, today = false, sitting = false) {
+  function paint(c, f, today = false, sitting = false, nobody = false) {
     const lit = { k: "1", 1: "2", 2: "3", 3: "4", 4: "5", 5: "6", A: "B", B: "D", D: "G", G: "4", e: "f", f: "z", z: "Z", Z: "X", c: "C", C: "v", v: "V", n: "M", M: "m", m: "N", O: "P", P: "Q", Q: "R" }
     const air = (x, y) => tone(SMOG, smog(x, y) * 4, x, y), nearR = c.w - 22                // the near tower on the right stands at the picture's edge
 
@@ -435,7 +435,7 @@ pal({
         else if (t === 0) c.px(79, y0, "v")
       }
       // Juno, grown up, alone where the two of them sat
-      if (sitting) c.grid(JUNO_NOW, 197, 101)
+      if (sitting && !nobody) c.grid(JUNO_NOW, 197, 101)
       // today's new screens further on
       if (sitting) for (const [x, y, w, h, k, l, phase] of [[312, 92, 14, 8, "M", "m", 5], [334, 104, 10, 6, "c", "v", 13], [388, 90, 12, 8, "c", "v", 19]]) {
         c.rect(x, y, w, h, k); c.rect(x + 1, y + 1, w - 2, 1, l); c.rect(x + 2, y + 3, w - 5, 1, l)
@@ -465,9 +465,16 @@ pal({
       }
   }
   // the roof today (they go into the deck's atlas with the photo, tools/build_art.sh deck)
-  const today = (c, sitting) => { const p = pen(sitting ? WIDE : W), from = sitting ? SIT_FROM : 0; paint(p, c.frame, true, sitting); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c.px(x, y, p.buf[y][x + from]) }
+  const today = (c, sitting, nobody = false) => { const p = pen(sitting ? WIDE : W), from = sitting ? SIT_FROM : 0; paint(p, c.frame, true, sitting, nobody); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c.px(x, y, p.buf[y][x + from]) }
   anim("dach_bg", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => today(c, false))
   anim("dach_heute", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => today(c, true))
+  // the way home at Chapter 2's beginning flies over her into the city (game/heimweg.js): the same view without her, and she
+  // alone with her outline, laid over it at (92, 101) as a nearer plane, so the two can part
+  anim("dach_heute_leer", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => today(c, true, true))
+  anim("dach_juno", { w: 28, h: 37, frames: 1, fps: 1 }, (c) => {
+    const p = pen(28); p.buf.forEach((row) => row.fill(undefined)); p.grid(JUNO_NOW, 0, 0)        // with her ink outline, as in the view
+    for (let y = 0; y < 37; y++) for (let x = 0; x < 28; x++) if (p.buf[y][x]) c.px(x, y, p.buf[y][x])
+  })
   // Teo grown up beside her on Monday evening, the last time he is awake (kapitel2-design §7): at her right, where the boy sat, his head on
   // her shoulder, from behind. Painted (2026-11-19) on the lines of the block the user approved (art/test/k2_leih_blocks.px.js, TEO_BACK):
   // tousled black hair caught on top by the glow ahead, the nape, the gills glowing on it, the ear defenders' band across it, the Lull patch

@@ -126,9 +126,9 @@ Cutaway.dialog("k2_clip", { main: {
   ] });
 
 // ---- Saturday, 18:00: Juno comes home (kapitel2-design §2.1). She couldn't stand it in the flat and was out the night and the day,
-// until it was evening again. A draft (the user's idea, 2026-12-01, game/heimweg.js): she sits on the roof at their old place, close on
-// her back, and the view pulls back to the whole roof, then out over the water until the city stands whole; Juno's theme gone quiet
-// under it. Then her one line in the dark
+// until it was evening again. A draft (the user's idea, 2026-12-01, game/heimweg.js): she sits on the roof at their old place, seen
+// from behind, and the camera flies forward over her head into the city until it fills the screen (the user's correction, 2026-12-02);
+// Juno's theme gone quiet under it. Then her one line in the dark
 Cutaway.sequence("k2_heimweg", {
   steps: [
     { music: { stop: true, fade: 0.5 } },
@@ -139,10 +139,9 @@ Cutaway.sequence("k2_heimweg", {
     { goto: "heimweg_dach", transition: false },
     { wait: 1200 },
     { fade: 0, ms: 3000 },
-    { float: [0, 1], ms: 16000 },
-    { wait: 2500 },
-    { goto: "intro_a2", transition: "dissolve", dissolve: 2500 },
-    { float: [1, 0.25], ms: 20000, ease: "inOut" },
+    { wait: 4000 },
+    { float: [0, 1], ms: 24000 },
+    { wait: 5000 },
     { music: { stop: true, fade: 4 } },
     { fade: 1, ms: 3000 },
     { place: "juno", room: "kessel_14", at: AK.door_juno, face: "nw" },
