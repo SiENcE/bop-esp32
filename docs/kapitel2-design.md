@@ -44,8 +44,8 @@ Was nicht an einen Abend gebunden ist, geht an jedem; die nächtlichen Momente w
 Kapitel 1 endet, als Juno am Deck sitzt und EVI sagt: „Er hat sie ausgeschaltet.“ Kapitel 2 beginnt am Samstag um 18:00 an ihrer
 Wohnungstür (story §10h): Sie hat es in der Nacht nicht ausgehalten, ist hinausgegangen und hat oben auf dem Dach an ihrem alten Platz
 gesessen, die Nacht und den Tag, bis wieder Abend war (so entschieden vom Nutzer am 2026-12-02; vorher lief sie durch den Neunten).
-Das zeigt eine Sequenz ohne Worte: die Kamera hinter ihr fliegt über sie hinweg in die Stadt und in den Himmel (unten, „Der Anfang“);
-dann steht sie in ihrem Zimmer. Juno sagt dazu nur eine Zeile („Ich hab auf dem Dach gesessen, bis es wieder Abend war.“). Sie kommt heim, und EVI macht etwas Normales, die festgelegte Szene (`dialog-style-guide`
+Das zeigt eine Sequenz ohne Worte: Juno von hinten, dann der Gegenschuss von draußen im strömenden Regen, die Kamera steigt in die
+Wolken (unten, „Der Anfang“); dann steht sie in ihrem Zimmer. Juno sagt dazu nur eine Zeile („Ich hab auf dem Dach gesessen, bis es wieder Abend war.“). Sie kommt heim, und EVI macht etwas Normales, die festgelegte Szene (`dialog-style-guide`
 §8, story §10b), Wort für Wort:
 
 > EVI: Willkommen zurück, Juno.\
@@ -84,7 +84,7 @@ zurück (im Akt `leave`, damit die Übergabe-Prüfung es als Absicht kennt): `kn
 - Die Engine kennt jetzt den Beginn eines Akts an einem späteren Tag (Cutaway.js 9804188): Die Momente früherer Tage gelten als
   vergangen, ohne dass ihr `unseen` noch einmal läuft (sonst hätte der Start von Kapitel 2 die Miete ein zweites Mal abgebucht und
   Teos Besuch vom Mittwoch noch einmal gespielt).
-- Der Anfang: die Sequenz `k2_heimweg`, ein Entwurf zum Ansehen (Idee des Nutzers, 2026-12-01, `game/heimweg.js`): Juno sitzt auf dem Dach an ihrem alten Platz, von hinten gesehen, und die Kamera hinter ihr fliegt nach vorn über ihren Kopf hinweg und die beleuchtete Straße entlang zwischen den Türmen hindurch, am Ende steigt sie in den Himmel, und das Bild wird schwarz; dann ein Schnitt, und Juno steht in ihrem Zimmer (so korrigiert vom Nutzer am 2026-12-02: hinein, nicht hinaus, und durch die Straße, nicht nur ein Zoom); darunter Junos Thema leise und langsam (`heimweg`). Juno sagt ihre eine Zeile dort im Zimmer;
+- Der Anfang: die Sequenz `k2_heimweg`, ein Entwurf zum Ansehen (Idee des Nutzers, 2026-12-01, `game/heimweg.js`): Juno sitzt auf dem Dach an ihrem alten Platz, von hinten gesehen, die Kamera rückt ein wenig an sie heran; dann ein Schnitt, und die Kamera ist draußen, um 180° gedreht, nördlich vor dem Kessel-Block auf Dachhöhe, und sieht nach Süden zurück auf Juno, klein auf der Brüstung im strömenden Regen, hinter ihr die Dächer der Gasse und am Horizont die Flut (`heimweg_gegen`, noch als Blockskizze, `docs/mockups/heimweg_gegen_blocks_x3.png`); nach zehn Sekunden wird die Kamera in die Wolken hochgezogen, und es wird in ihr Zimmer übergeblendet, wo sie steht (Ideen des Nutzers vom 2026-12-02; zwei Versuche davor, der Flug über sie hinweg in die Stadt und durch die Straße, sind verworfen); darunter Junos Thema leise und langsam (`heimweg`). Juno sagt ihre eine Zeile dort im Zimmer;
   dann EVIs festgelegte Szene, Wort für Wort.
 - Teos Besuch am Montag um 18:30 als Block (§7): das Klopfen, Bao, die Miete, der Haken, die Leiter, das Dach mit Tinte. Auf dem Dach
   sitzt Teo gemalt neben ihr (`dach_teo`, §10).
@@ -992,7 +992,7 @@ Archiv einer Kamera, Gegenstände an Hotspots und Fragen mit vier Antworten gibt
   entschieden.
 - (erledigt): Sable 3000 (mit Beweis 4000, nach `k1a=warned` 1000 weniger),
   Vesper 5000, die Zuschauer, Sables Archiv 150, Kessler 50, Sable für den Clip des 24h-Ladens 60; der Türcode des Wohnblocks Lerche 4719.
-- am Kapitelanfang (`k2_heimweg`): statt der Karte auf Schwarz ein Entwurf, Juno auf dem Dach und der Flug über sie hinweg durch die Straße in den Himmel (2026-12-01, 2026-12-02), noch zu entscheiden.
+- am Kapitelanfang (`k2_heimweg`): statt der Karte auf Schwarz ein Entwurf, Juno auf dem Dach, der Gegenschuss im Regen und die Kamera in die Wolken (2026-12-01, 2026-12-02); das Bild des Gegenschusses ist noch zu malen, noch zu entscheiden.
 - (§13.7): gebaut, als Engine-Arbeit nach dem Abschluss von Kapitel 2 (C15).
 - (erledigt): Klinik, Flur, Wohnung, der Wohnwagen innen, Pike von oben auf dem Markt (dazu seine Farbe), `cam51` und alle neuen Figuren sind
   über Blöcke gemalt; in `cam51` sind auch die Leute gemalt (die Bewohner am Morgen, die zwei in Weiß, die Köpfe der
