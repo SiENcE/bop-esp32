@@ -1,7 +1,7 @@
 // Nagiwa: the way home, the beginning of Chapter 2 (kapitel2-design §2.1), a draft to look at (the user's idea, 2026-12-01). After
 // the night in cam31 Juno can't stand it in the flat; instead of her wandering through the Ninth (which the rooms can't tell), she
 // sits on the roof at their old place and looks out, the camera still behind her; then a cut to the reverse shot from outside, the
-// camera moving back slowly while the air traffic flies past, and it rises into the clouds (the user's ideas of 2026-12-02). The music is Juno's theme
+// camera moving back slowly while small vehicles pass far behind the house, and it rises into the clouds (the user's ideas of 2026-12-02). The music is Juno's theme
 // gone quiet (game/music.js: "heimweg").
 //   heimweg_dach   the roof's view in two planes that part: the city (dach_heute_leer, the view without her) comes closer slowly,
 //                  the near plane (the parapet and Juno, dach_juno) fast, so she slides out under the picture's edge as the camera
@@ -51,22 +51,25 @@
         if (y < H) ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
     }
-    put(ctx, far, 0, SEAT, W, H - SEAT, sn);
-    put(ctx, juno, 0, 0, juno.f.w, juno.f.h, sn, JX, JY);
-    // the rain, near the eye: longer as the camera moves
+    // the rain falls out over the city, beyond the parapet: Juno sits under a roof, so none falls between her and the camera
+    // (the near plane, the parapet and Juno, is drawn over it); longer as the camera moves
     ctx.fillStyle = "rgba(168, 184, 208, 0.45)";
     const { rnd } = Nagiwa.intro, v = 6 * e * (1 - e), len = Math.round(3 + v * 8), speed = 0.12 + v * 0.1;
     for (let i = 0; i < DROPS; i++) {
       const x = Math.floor(rnd(i, 1) * W), y = Math.floor((rnd(i, 2) * (H + 20) + t * speed * (0.8 + rnd(i, 3) * 0.4)) % (H + 20)) - 10;
-      ctx.fillRect(x, y, 1, len);
+      // (nor before the roof over her: a streak begins under its front edge, which drops to the right in the picture)
+      const px = CX + (x - CX) / s, roof = Math.ceil(CY + ((px < 180 ? 25 : 25 + (px - 180) * 0.09) - CY) * s), y0 = Math.max(y, roof);
+      if (y + len > y0) ctx.fillRect(x, y0, 1, y + len - y0);
     }
+    put(ctx, far, 0, SEAT, W, H - SEAT, sn);
+    put(ctx, juno, 0, 0, juno.f.w, juno.f.h, sn, JX, JY);
     ctx.restore();
   };
 })();
 
 // ---- the reverse shot (the user's ideas of 2026-12-02): a cut, and the camera is outside, turned round, north of the block at the
-// roof's height, looking back at her on the parapet in the rain; it moves back slowly while it looks, an air lane runs past in front
-// of the house with vehicles flying through it both ways, fast, against the quiet music; the signs flicker. Then the camera is
+// roof's height, looking back at her on the parapet in the rain; it moves back slowly while it looks, small vehicles pass far off
+// in an air lane behind the house, over the roofs beyond her (none in front of the house); the signs flicker. Then the camera is
 // pulled up into the clouds, and the picture dissolves into her room. The view is the mock's blocks for now (mock_heimweg_gegen,
 // art/mockups/heimweg_gegen_blocks.px.js: a frame for each step of the camera moving back); the rest is drawn here.
 //   heimweg_gegen   p 0 to 0.5: the camera moves back (the view's frames); 0.5 to 1: it rises into the clouds, dark at the end
@@ -86,8 +89,9 @@
   };
   // the signs in the view, as the mock sets them (its board(): the place before the camera moves back, the word): they flicker
   const SIGNS = /** @type {[number, number, string, number][]} */ ([[6, 64, "SUDS & SPIN", 0.05], [115, 62, "PHO PUMP", 0.12], [262, 50, "LULL CLINIC", 0.03], [286, 130, "REPAIR", 0.08]]);
-  // the air lane in front of the house and the one behind it: [screen y at the house, scale, speed px/s, direction, how many]
-  const LANES = /** @type {[number, number, number, number, number][]} */ ([[66, 0.5, 70, -1, 5], [122, 1, 150, 1, 4], [138, 1.4, 210, -1, 3], [164, 2.6, 420, 1, 2]]);
+  // the air lane behind the house, over the roofs beyond her: [screen y at the house, scale, speed px/s, direction, how many]
+  // (the lanes in front of the house, their vehicles crossing the facade below her, are gone: the user, 2026-12-02)
+  const LANES = /** @type {[number, number, number, number, number][]} */ ([[66, 0.5, 70, -1, 5]]);
   let off = /** @type {HTMLCanvasElement | null} */ (null), img = /** @type {ImageData | null} */ (null), buf = new Uint32Array(0);
 
   Cutaway.room("heimweg_gegen", { name: "Über dem Dach", color: "#06080f", float: "heimweg_gegen",
@@ -125,10 +129,9 @@
       ctx.fillStyle = off1 ? "rgba(12, 14, 26, 0.85)" : "rgba(12, 14, 26, 0.5)";
       ctx.fillRect(x - 3, y - 3, w + 6, 13);
     });
-    // the air lanes: vehicles both ways, fast, the far lane behind the house slower; beacons hang along the near lane
+    // the air lane: small vehicles passing far off behind the house
     LANES.forEach(([ly, s0, v, dir, count], li) => {
       const s = s0 * (0.9 + K * 0.12), y = PARA + (ly - PARA) * K + rise, span = W + 120;
-      if (li === 1) for (let bx = 10; bx < W; bx += 46) { ctx.fillStyle = Math.floor(t / 500 + bx) % 4 === 0 ? "#ff3a3a" : "#7e1420"; ctx.fillRect(bx, Math.round(y) - 7, 1, 1); }
       for (let i = 0; i < count; i++) {
         const gap = span / count, base = i * gap + rnd(i, 410 + li) * gap * 0.6, lap = Math.floor((t * v / 1000 + base) / span);
         if (rnd(lap * 31 + i, 420 + li) < 0.3) continue;                                                     // now and then a gap in the traffic
