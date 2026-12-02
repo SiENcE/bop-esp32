@@ -15,7 +15,7 @@
 "use strict";
 
 (function () {
-const AF = Nagiwa.at.flat, AK = Nagiwa.at.kessel_14, AJ = Nagiwa.at.jade_row, AG = Nagiwa.at.gasse;
+const AF = Nagiwa.at.flat, AJ = Nagiwa.at.jade_row, AG = Nagiwa.at.gasse;
 
 // The Quiet knows who Juno is (kapitel2-design §4): she sold the place in Chapter 1, the clip went to Sable, Vesper or Morrow (at once, not
 // the next evening), or it is Monday, when it has found her anyway. Then from 19:00 to 23:00 it stands before her house (game/kapitel2_quiet.js),
@@ -127,8 +127,9 @@ Cutaway.dialog("k2_clip", { main: {
 
 // ---- Saturday, 18:00: Juno comes home (kapitel2-design §2.1). She couldn't stand it in the flat and was out the night and the day,
 // until it was evening again. A draft (the user's idea, 2026-12-01, game/heimweg.js): she sits on the roof at their old place, seen
-// from behind, and the camera flies forward over her head into the city until it fills the screen (the user's correction, 2026-12-02);
-// Juno's theme gone quiet under it. Then her one line in the dark
+// from behind, and the camera flies forward over her head and down the lit lane between the towers, and at its end rises into the
+// sky and the picture goes black (the user's correction and sketch, 2026-12-02); Juno's theme gone quiet under it. Then a cut: she
+// stands in her room and says her one line
 Cutaway.sequence("k2_heimweg", {
   steps: [
     { music: { stop: true, fade: 0.5 } },
@@ -139,17 +140,16 @@ Cutaway.sequence("k2_heimweg", {
     { goto: "heimweg_dach", transition: false },
     { wait: 1200 },
     { fade: 0, ms: 3000 },
-    { wait: 4000 },
-    { float: [0, 1], ms: 24000 },
-    { wait: 5000 },
-    { music: { stop: true, fade: 4 } },
-    { fade: 1, ms: 3000 },
-    { place: "juno", room: "kessel_14", at: AK.door_juno, face: "nw" },
-    { goto: "kessel_14", transition: false },
-    { wait: 1500 },
-    "Ich bin gelaufen. Irgendwann war wieder Abend.",
+    { wait: 3000 },
+    { float: [0, 0.6], ms: 9000, ease: "in" },
+    { goto: "heimweg_strasse", transition: "dissolve", dissolve: 1500 },
+    { float: [0, 1], ms: 32000, wait: false },
+    { wait: 26000 },
+    { music: { stop: true, fade: 5 } },
+    { fade: 1, ms: 4000 },
+    { wait: 2500 },
   ],
-  after: [{ place: "juno", room: "kessel_14", at: AK.door_juno, face: "nw" }],
+  after: [{ place: "juno", room: "flat", at: AF.doorSide, face: "se" }],
 });
 // home, and EVI does something ordinary: the fixed scene, word for word (dialog-style-guide §8, story §10b)
 // (only once the act's start has put her into the flat: its `been_to` comes after the clock is set)
@@ -158,6 +158,8 @@ Cutaway.moment("heimkehr", { room: "flat", day: 5, from: "18:00", to: "18:15", i
   { letterbox: false, ms: 0 },
   { goto: "flat", at: AF.doorSide, face: "se", transition: false },
   { fade: 0, ms: 900 },
+  { wait: 800 },
+  "Ich bin gelaufen. Irgendwann war wieder Abend.",
   { music: { theme: "juno", intensity: 0.2, fade: 2 } },
   { say: "evi", text: "Willkommen zurück, Juno." },
   "...",
