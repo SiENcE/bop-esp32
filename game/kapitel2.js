@@ -125,8 +125,8 @@ Cutaway.dialog("k2_clip", { main: {
     { text: "„Doch nicht.“", goto: "main" },
   ] });
 
-// ---- Saturday, 18:00: Juno comes home (kapitel2-design §2.1). She couldn't stand it in the flat and was out the night and the day,
-// until it was evening again. A draft (the user's idea, 2026-12-01, game/heimweg.js): she sits on the roof at their old place, seen
+// ---- Saturday, 18:00: Juno comes home (kapitel2-design §2.1). She couldn't stand it in the flat and sat on the roof at their old
+// place, the night and the day, until it was evening again (the user's decision, 2026-12-02). A draft (the user's idea, 2026-12-01, game/heimweg.js): she sits on the roof at their old place, seen
 // from behind, and the camera flies forward over her head and down the lit lane between the towers, and at its end rises into the
 // sky and the picture goes black (the user's correction and sketch, 2026-12-02); Juno's theme gone quiet under it. Then a cut: she
 // stands in her room and says her one line
@@ -159,7 +159,7 @@ Cutaway.moment("heimkehr", { room: "flat", day: 5, from: "18:00", to: "18:15", i
   { goto: "flat", at: AF.doorSide, face: "se", transition: false },
   { fade: 0, ms: 900 },
   { wait: 800 },
-  "Ich bin gelaufen. Irgendwann war wieder Abend.",
+  "Ich hab auf dem Dach gesessen, bis es wieder Abend war.",
   { music: { theme: "juno", intensity: 0.2, fade: 2 } },
   { say: "evi", text: "Willkommen zurück, Juno." },
   "...",

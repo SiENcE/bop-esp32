@@ -42,10 +42,10 @@ Was nicht an einen Abend gebunden ist, geht an jedem; die nächtlichen Momente w
 ### 2.1 Der Anfang
 
 Kapitel 1 endet, als Juno am Deck sitzt und EVI sagt: „Er hat sie ausgeschaltet.“ Kapitel 2 beginnt am Samstag um 18:00 an ihrer
-Wohnungstür (story §10h): Sie hat es in der Nacht nicht ausgehalten, ist hinausgegangen und durch den Neunten
-gelaufen, die Nacht und den Tag, bis wieder Abend war. Das zeigt eine kurze Sequenz ohne Worte, abstrakt: Neon,
-das Gewühl der Stadt, viele Menschen, darin der gelbe Mantel, mal nah, mal verloren; dann ihre Tür. Juno sagt dazu nur eine Zeile („Ich
-bin gelaufen. Irgendwann war wieder Abend.“). Sie kommt heim, und EVI macht etwas Normales, die festgelegte Szene (`dialog-style-guide`
+Wohnungstür (story §10h): Sie hat es in der Nacht nicht ausgehalten, ist hinausgegangen und hat oben auf dem Dach an ihrem alten Platz
+gesessen, die Nacht und den Tag, bis wieder Abend war (so entschieden vom Nutzer am 2026-12-02; vorher lief sie durch den Neunten).
+Das zeigt eine Sequenz ohne Worte: die Kamera hinter ihr fliegt über sie hinweg in die Stadt und in den Himmel (unten, „Der Anfang“);
+dann steht sie in ihrem Zimmer. Juno sagt dazu nur eine Zeile („Ich hab auf dem Dach gesessen, bis es wieder Abend war.“). Sie kommt heim, und EVI macht etwas Normales, die festgelegte Szene (`dialog-style-guide`
 §8, story §10b), Wort für Wort:
 
 > EVI: Willkommen zurück, Juno.\
