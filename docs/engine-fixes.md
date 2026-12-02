@@ -20,8 +20,8 @@ Befund nur gelesen wurde, steht es dabei. Zeilennummern gelten für `b877f26` un
 | F5 | Ein Prop mit `if` ist überall dasselbe | erledigt am 10.11.2026 (Engine `5ca641e`) |
 | F6 | Der Editor verliert keine Arbeit | erledigt am 10.11.2026 (Engine `f2a9c0c`, `25be7d0`) |
 | F7 | Die Tools scheitern laut, validate sieht mehr | erledigt am 10.11.2026 (Engine `4ea7c8f`) |
-| F8 | Kleine Fehler der Laufzeitlogik | offen |
-| F9 | Bild und Ton | offen |
+| F8 | Kleine Fehler der Laufzeitlogik | offen; daraus erledigt am 02.12.2026: `Cutaway.time.reset()` und der geladene Spielstand (Engine `320d2b9`) |
+| F9 | Bild und Ton | offen; daraus erledigt: der Hall hinter der Lautstärke, für die Musik (Engine `c58afb7`) und für Klänge mit `inst` (Engine `320d2b9`, 02.12.2026) |
 | F10 | Der Editor trifft die richtige Stelle, Undo ist vollständig | offen |
 | F11 | Studio-Server und Werkzeuge härten | offen |
 
@@ -525,3 +525,19 @@ Das sind technische Entscheidungen; sie gelten, solange der Nutzer nichts andere
 
 `walk.js`, `light.js`, `post.js`, `sfx.js`, `voice.js`, `debug.js`, `hints.js`, `graph-view.js`, der Sequencer der
 Musik und das Schließen des Editors (Uhr, Ton, Listener und Kamera werden freigegeben).
+
+## Nachtrag: die Review vom 2. Dezember 2026
+
+Am 2. Dezember 2026 wurde durchgesehen, was sich an Laufzeit, Ton und Node-Tools der Engine seit `b877f26` geändert hat
+(bis `676aa9b`), dazu `tools/lib/solver.mjs` und `src/time.js` ganz. Der Solver blieb ohne Befund. Drei Fehler wurden
+gefunden und am selben Tag behoben (Engine `320d2b9`, jeder mit einem Test, der vorher scheiterte):
+
+| Befund | Stelle | Korrektur |
+|---|---|---|
+| Ein Spielstand von vor einem einmal gegangenen Weg (`once`), in derselben Sitzung nach dem Gang geladen: Die Figur blieb für immer am Anfang des Wegs stehen, weil die Uhr sich merkte, wie weit sie gegangen war. `Cutaway.time.reset()` rief niemand (F8). | `src/time.js`, `src/acts.js` | Ein geladener Stand wird übernommen (`adopt` bei `loaded`): Wer im Raum seiner Routine steht, gilt als dort hingestellt, und ein Weg geht vom nächsten Punkt aus weiter. Ein neues Spiel ruft `time.reset()`. |
+| Ein Klang mit `inst` schickte Hall, Reverb und Echo in die Busse der Musik: Bei Effekten auf 0 klang der Hall weiter (der Rest von F9, Punkt 1). | `src/sfx.js` | Eigene Sends in die Rückwege des Effekt-Busses (`audio.sfxSends`), so laut wie der Klang und von seiner Seite. |
+| `tools/graph.mjs --set` kannte `flag=wert` nicht und setzte ein Flag dieses Namens; `solve.mjs` las es richtig. | `tools/graph.mjs`, `tools/solve.mjs` | Eine Lesart für alle: `setSteps` in `tools/lib/solver.mjs`; hier nimmt sie auch `tools/solve-act.mjs`. |
+
+Offen daraus, nur gelesen: `Cutaway.sfx.render` (der WAV-Export im Sound-Tab) gibt einem Klang mit `inst` einen
+Offline-Kontext, `Cutaway.synth.play` baut seine Knoten aber im laufenden Kontext. Das Spiel hat keinen solchen Klang.
+Nicht durchgesehen wurden die Editor-Änderungen seit `b877f26` (`editor-replay.js`, der Handoffs-Tab und andere).

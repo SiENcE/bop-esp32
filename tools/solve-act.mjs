@@ -8,7 +8,7 @@
 // --workers: threads that search, default one less than the cores, at most 12.
 import { writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { makeSolver, loadFor, describe } from "../lib/cutaway/tools/lib/solver.mjs";
+import { makeSolver, loadFor, describe, setSteps } from "../lib/cutaway/tools/lib/solver.mjs";
 import { startsFromArgs, STARTS_OPTIONS } from "../lib/cutaway/tools/lib/starts.mjs";
 
 const args = process.argv.slice(2);
@@ -18,11 +18,8 @@ if (!act) { console.error("usage: node tools/solve-act.mjs <act> [--full] [--max
 const kept = opt("--set");
 
 // alone: going on to the next act ends the search there, as a demo ends after its last act
-const setup = { page: "index.html", options: { act, demo: { acts: [act] } }, start: kept ? kept.split(",").map((f) => {
-  // flag, or flag=value (an answer kept from the act before: k1a=lied)
-  const [k, v] = f.split("=");
-  return v === undefined ? { set: k } : { set: k, value: Number.isNaN(Number(v)) ? v : Number(v) };
-}) : [] };
+// (flag, or flag=value: an answer kept from the act before, k1a=lied; read as the engine's tools read it)
+const setup = { page: "index.html", options: { act, demo: { acts: [act] } }, start: setSteps(kept) };
 const starts = await startsFromArgs("index.html", act, args);
 const solver = await makeSolver(loadFor(setup), { workers: Number(opt("--workers", String(Math.min(12, availableParallelism() - 1)))), setup, starts: starts?.map((s) => s.flags) });
 const t0 = Date.now();
