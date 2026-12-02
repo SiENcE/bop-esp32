@@ -8,8 +8,10 @@
 "use strict";
 
 // A choice is written with its quotes („Wie immer.“): they say that Juno says it. Her subtitle is the line itself, like every other line.
+// Only a choice's own line loses them (the engine says it as the step "dialog.<id>.<node>.<i>.say"): a text Juno reads out, as her
+// drafts to Teo in the MÜLL, keeps its quotes. English ones (“As always.”) go the same way.
 const sayLine = Cutaway.ui.say;
-Cutaway.ui.say = (actor, text, o) => sayLine(actor, String(text).replace(/^[„"]([^„"]*)[“"]$/, "$1"), o);
+Cutaway.ui.say = (actor, text, o) => sayLine(actor, /^dialog..*.say.0$/.test(String(o?.id ?? "")) ? String(text).replace(/^[„“"]([^„“”"]*)[“”"]$/, "$1") : text, o);
 
 /**
  * @param {string} id @param {any[]} topics @param {string} [bye] the top level's way out

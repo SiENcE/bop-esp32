@@ -53,7 +53,7 @@
   const MUELL = Cutaway.i18n.declare("deck", ["NAGIWA_PERSONAL_KUENDIGUNG.MSG", "AN_TEO_ENTWURF_3.TXT", "AN_TEO_ENTWURF_7.TXT"]);
   Cutaway.i18n.declare("deck", [...Object.values(LABEL), "DECK // J.REYES", "{time}  {date}", "{chits} CHITS", "WARTEN", "ZURÜCK",
     "KONTAKTE", "KEIN ZUGANG", "KEIN SIGNAL", "CODE BEKANNT", "VERBUNDEN", "NETZKARTE // LOWER NINTH", "CLIP", "NOTIZ", "FOTO", "GELESEN", "online",
-    "abwesend", "schläft", "Werbung", "KASSENBUCH", "+{chits}", "KONTOSTAND", "MIETE", "{n} CHITS, FÄLLIG IN 3 TAGEN", "{n} CHITS, FÄLLIG IN 2 TAGEN", "{n} CHITS, FÄLLIG MORGEN", "{n} CHITS, FÄLLIG HEUTE", "{n} CHITS, BEZAHLT", "{n} CHITS, BEZAHLT VON TEO", "DAVON HÜLLENABGABE {n}",
+    "abwesend", "schläft", "Werbung", "KASSENBUCH", "+{chits}", "-{chits}", "KONTOSTAND", "MIETE", "{n} CHITS, FÄLLIG IN 3 TAGEN", "{n} CHITS, FÄLLIG IN 2 TAGEN", "{n} CHITS, FÄLLIG MORGEN", "{n} CHITS, FÄLLIG HEUTE", "{n} CHITS, BEZAHLT", "{n} CHITS, BEZAHLT VON TEO", "{n} CHITS, NÄCHSTE MIETE", "DAVON HÜLLENABGABE {n}",
     "BAO", "ANGESCHRIEBEN", "STEUER_2089_NICHT_ÖFFNEN.TXT", "ESSEN!!.TXT", "Noch nichts.", "…",
     "CACHE // {name}", "WO", "WANN", "LÄNGE", "WER", "{cam} // {place}", "{min} MIN", "SCHNEIDEN", "ANONYMISIEREN", "PRÜFEN", "MONTIEREN",
     "SCHNITT {s} S", "GESCHNITTEN", "KAP. {n}", "ANONYMISIERT", "MONTIERT", "NIEMAND", "SCHLEIFE", "GLASSER-BRETT"]);
@@ -547,7 +547,8 @@
       done.forEach(([k, e], i) => {
         const v = String(S().flag(`ledger_${k}`)), pay = e.chits?.[v] ?? 0, y = D.buch.y + 2 + i * R - Math.round(L.y);
         text(ctx, fit(t("{to}: {what}", { to: t(e.to), what: t(e.what[v] ?? v) }), WW - 70), X + 8, y, C.amber);
-        if (pay) small(ctx, t("+{chits}", { chits: pay }), X + WW - 20, y + 1, C.amber, "right");
+        // what it paid, or what it cost (Sable's codes, the fifty for Kessler): its own sign, never "+-50"
+        if (pay) small(ctx, t(pay > 0 ? "+{chits}" : "-{chits}", { chits: Math.abs(pay) }), X + WW - 20, y + 1, pay > 0 ? C.amber : C.steel6, "right");
       });
       ctx.restore();
       scrollBar(ctx, L, X + WW - 15, top, bottom, false, pointer());
@@ -559,7 +560,8 @@
       text(ctx, t("{chits} CHITS", { chits: Number(S().flag("chits") ?? 0) }), X + 8, Y + 19, C.cyanPale);
       small(ctx, t("MIETE"), X + 8, Y + 40, C.steel6);
       const rent = S().flag("rent"), left = 4 - (Number(S().flag("day")) || 1);       // day 4 is Friday, when it is due
-      text(ctx, t(rent === "paid" ? "{n} CHITS, BEZAHLT" : rent === "teo" ? "{n} CHITS, BEZAHLT VON TEO"
+      // after Friday the line is the next month's (the user's decision, 2026-12-02): a later chapter need not know who paid
+      text(ctx, t(left < 0 ? "{n} CHITS, NÄCHSTE MIETE" : rent === "paid" ? "{n} CHITS, BEZAHLT" : rent === "teo" ? "{n} CHITS, BEZAHLT VON TEO"
         : left >= 3 ? "{n} CHITS, FÄLLIG IN 3 TAGEN" : left === 2 ? "{n} CHITS, FÄLLIG IN 2 TAGEN" : left === 1 ? "{n} CHITS, FÄLLIG MORGEN" : "{n} CHITS, FÄLLIG HEUTE", { n: 900 }), X + 8, Y + 49, C.amber);
       small(ctx, t("DAVON HÜLLENABGABE {n}", { n: 310 }), X + 8, Y + 61, C.steel5);
       small(ctx, t("BAO"), X + 8, Y + 80, C.steel6);
@@ -752,7 +754,7 @@
     const age = Cutaway.clock.time - Nagiwa.evi.boot;
     if (Nagiwa.evi.boot < 0 || age > 1300) return false;
     rect(ctx, C.night, 0, 0, W, H);
-    const rows = ["NINTH//SYS 4.1", "MEM 512M OK", "GLASS LINK ... OK", "CACHE 8 SLOTS", "LEDGER ... OK", "EVAL-7 ... WAKE"];
+    const rows = ["NINTH//SYS 4.1", "MEM 512M OK", "GLASS LINK ... OK", "CACHE ... OK", "LEDGER ... OK", "EVAL-7 ... WAKE"];
     rows.slice(0, Math.min(rows.length, Math.floor(age / 160) + 1)).forEach((r, i) => small(ctx, r, 8, 8 + i * 8, i === rows.length - 1 ? C.mint : C.cyanDark));
     if (age > 500 && age < 620) for (let k = 0; k < 4; k++) rect(ctx, k % 2 ? C.magentaDark : C.cyanDeep, 0, 30 + k * 31 + (age % 13), W, 2);   // the glitch
     if (age > 900) sprite(ctx, Math.floor(age / 120) % 2 ? "evi_muede" : "evi_schlaf", D.evi[0], D.evi[1]);

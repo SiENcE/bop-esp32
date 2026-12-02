@@ -30,7 +30,7 @@ const Nagiwa = (/** @type {any} */ (window)).Nagiwa = {
 // Only text painted into the art is not (signs and ads stay English in every language anyway).
 
 /**
- * A text through i18n, its {name} parts filled in after the translation: Nagiwa.t("CACHE {n}/8", { n: 2 }).
+ * A text through i18n, its {name} parts filled in after the translation: Nagiwa.t("CACHE {n}", { n: 2 }).
  * Parts that are texts themselves are translated by the caller.
  * @param {string} text @param {Record<string, string | number>} [vars] @returns {string}
  */
@@ -123,9 +123,11 @@ Cutaway.script.action("return_place", (s, ctx) => {
 // ({ zoom: "look_shaft" }) covers the speaker, so while it shows the room's lines go to the bottom bar.
 /** @type {{room: any, lines: any} | null} */
 let lookLines = null;
+/** the room's lines back where they were */
+const linesBack = () => { if (lookLines) { lookLines.room.lines = lookLines.lines; lookLines = null; } };
 Cutaway.script.action("zoom", (s) => {
   Nagiwa.zoom = s.zoom ? String(s.zoom) : null;
-  if (lookLines) { lookLines.room.lines = lookLines.lines; lookLines = null; }
+  linesBack();
   const room = Cutaway.scene.room;
   if (Nagiwa.zoom?.startsWith("look_") && room) { lookLines = { room, lines: room.lines }; room.lines = "bottom"; }
   if (s.zoom && !Cutaway.script.fast) Cutaway.events.emit("sfx", { sfx: "zoom" });
@@ -146,9 +148,10 @@ Cutaway.script.action("ledger", (s) => {
   if (pay) Cutaway.state.inc("chits", pay);
 }, { sets: (s) => [`ledger_${s.ledger}`, "chits"] });
 
-// The zoom window closes with the room, and when the script that opened it is done.
-Cutaway.events.on("room.enter", () => { Nagiwa.zoom = null; });
-Cutaway.events.on("script.busy", (busy) => { if (!busy) Nagiwa.zoom = null; });
+// The zoom window closes with the room, and when the script that opened it is done; the room's lines come back with it (a script cut
+// short, by a save loaded or the way back to the title, never reaches its { zoom: false })
+Cutaway.events.on("room.enter", () => { Nagiwa.zoom = null; linesBack(); });
+Cutaway.events.on("script.busy", (busy) => { if (!busy) { Nagiwa.zoom = null; linesBack(); } });
 
 // People are strangers until Juno knows them: their hover label and subtitles follow what she knows.
 Nagiwa.names = function () {

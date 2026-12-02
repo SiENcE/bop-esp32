@@ -32,7 +32,7 @@
   const t = Nagiwa.t;
   // the texts this layer draws (Nagiwa.t translates them; declared for validate and the Texts tab)
   Cutaway.i18n.declare("feed display", ["UNBEKANNT", "CAM {id} // {place}", "CAM {id}", "LINK: J.REYES IMPLANTAT",
-    "PUFFER", "REC", "VOR", "DECK", "CACHE {n}/8", "ZOOM x3", "ARCHIV"]);
+    "PUFFER", "REC", "VOR", "DECK", "CACHE {n}", "ZOOM x3", "ARCHIV"]);
   const blink = () => Math.floor(Cutaway.clock.time / 500) % 2 === 0;
 
   // ------------------------------------------------------------------ the feeds
@@ -95,7 +95,7 @@
       small(ctx, t(failed ?? label), x + w / 2, y + 3, failed ? C.steelText : C.implant, "center");
     }
     const n = Object.keys(Nagiwa.cache).filter((k) => S().flag(`cache_${k}`)).length;
-    small(ctx, t("CACHE {n}/8", { n }), 4, 28, C.implant);
+    small(ctx, t("CACHE {n}", { n }), 4, 28, C.implant);      // (no "of 8": the cache holds whatever she has, twenty entries by Chapter 3)
   }
 
   // ------------------------------------------------------------------ the zoom window

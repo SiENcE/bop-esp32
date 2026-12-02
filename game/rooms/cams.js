@@ -31,8 +31,14 @@ Nagiwa.FEED_POST = [
 /** Where the display's buttons and camera column are (screens.js draws them there). */
 Nagiwa.osd = {
   rewind: [172, 13, 40, 10], rec: [214, 13, 24, 10], wait: [240, 13, 26, 10], back: [268, 13, 48, 10],
-  /** @param {number} i */
-  thumb: (i) => [4 + Math.floor(i / 8) * 36, 42 + (i % 8) * 13, 34, 10],      // two columns: eight rows reach down to where the bag's bar begins
+  /** A camera's place in the strip: two columns, each camera its fixed slot. Eight rows 13 px apart reach down to where the bag's bar
+   * begins; with more cameras than sixteen the rows move closer (nine or ten of them, 11 and 10 px apart) rather than a third
+   * column starting over the picture. Asked once every camera is known (the strip's hotspots, the display). @param {number} i */
+  thumb: (i) => {
+    const rows = Math.max(8, Math.ceil(Object.keys(Nagiwa.cams).length / 2)), pitch = Math.min(13, Math.floor(91 / (rows - 1)));
+    if (pitch < 10) throw new Error(`Nagiwa.osd: ${Object.keys(Nagiwa.cams).length} cameras don't fit the strip's two columns (twenty at most)`);
+    return [4 + Math.floor(i / rows) * 36, 42 + (i % rows) * pitch, 34, 10];
+  },
 };
 
 Nagiwa.camRoom = function (id, o) {
