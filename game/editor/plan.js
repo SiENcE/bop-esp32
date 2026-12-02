@@ -452,8 +452,12 @@
     if (!plan) return;
     try {
       E.files.set(PATH, textNow());
-      E.setStatus(await E.files.save(PATH) ? `saved ${PATH}` : `${PATH}: nothing to save`);
-      saved = JSON.stringify(plan);
+      // written: the plan is the file's. Not written and still unsaved (the file was changed outside the editor, and the answer was to
+      // leave it): the tab keeps its changes, and its mark. Else nothing was unsaved, or the answer was to take the disk's file: the
+      // tab shows that one (marked saved with its own changes still in it, the next Save wrote them over what was changed by hand)
+      if (await E.files.save(PATH)) { saved = JSON.stringify(plan); E.setStatus(`saved ${PATH}`); }
+      else if (E.files.unsaved(PATH)) E.setStatus(`${PATH}: not saved`);
+      else { const was = JSON.stringify(plan); await load(); E.setStatus(JSON.stringify(plan) === was ? `${PATH}: nothing to save` : `${PATH}: read again from the disk`); draw(); }
     } catch (e) { E.setStatus(`${PATH}: not saved: ${/** @type {any} */ (e).message}`); }
     E.refresh();
   }
