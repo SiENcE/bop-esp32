@@ -21,7 +21,7 @@ Befund nur gelesen wurde, steht es dabei. Zeilennummern gelten für `b877f26` un
 | F6 | Der Editor verliert keine Arbeit | erledigt am 10.11.2026 (Engine `f2a9c0c`, `25be7d0`) |
 | F7 | Die Tools scheitern laut, validate sieht mehr | erledigt am 10.11.2026 (Engine `4ea7c8f`) |
 | F8 | Kleine Fehler der Laufzeitlogik | offen; daraus erledigt am 02.12.2026: `Cutaway.time.reset()` und der geladene Spielstand (Engine `320d2b9`) |
-| F9 | Bild und Ton | offen; daraus erledigt: der Hall hinter der Lautstärke, für die Musik (Engine `c58afb7`) und für Klänge mit `inst` (Engine `320d2b9`, 02.12.2026) |
+| F9 | Bild und Ton | offen; daraus erledigt: der Hall hinter der Lautstärke, für die Musik (Engine `c58afb7`) und für Klänge mit `inst` (Engine `320d2b9`, 02.12.2026), dazu der Gate-Raum und der WAV-Export solcher Klänge (Engine `9b31436`, 03.12.2026) |
 | F10 | Der Editor trifft die richtige Stelle, Undo ist vollständig | offen |
 | F11 | Studio-Server und Werkzeuge härten | offen |
 
@@ -538,6 +538,29 @@ gefunden und am selben Tag behoben (Engine `320d2b9`, jeder mit einem Test, der 
 | Ein Klang mit `inst` schickte Hall, Reverb und Echo in die Busse der Musik: Bei Effekten auf 0 klang der Hall weiter (der Rest von F9, Punkt 1). | `src/sfx.js` | Eigene Sends in die Rückwege des Effekt-Busses (`audio.sfxSends`), so laut wie der Klang und von seiner Seite. |
 | `tools/graph.mjs --set` kannte `flag=wert` nicht und setzte ein Flag dieses Namens; `solve.mjs` las es richtig. | `tools/graph.mjs`, `tools/solve.mjs` | Eine Lesart für alle: `setSteps` in `tools/lib/solver.mjs`; hier nimmt sie auch `tools/solve-act.mjs`. |
 
-Offen daraus, nur gelesen: `Cutaway.sfx.render` (der WAV-Export im Sound-Tab) gibt einem Klang mit `inst` einen
-Offline-Kontext, `Cutaway.synth.play` baut seine Knoten aber im laufenden Kontext. Das Spiel hat keinen solchen Klang.
-Nicht durchgesehen wurden die Editor-Änderungen seit `b877f26` (`editor-replay.js`, der Handoffs-Tab und andere).
+### Fortsetzung am 3. Dezember 2026
+
+Die beiden offenen Stellen wurden nachgestellt und behoben, die Editor-Änderungen seit `b877f26` durchgesehen
+(`git diff b877f26 676aa9b -- 'src/editor*.js' src/graph-view.js`, ohne die erzeugte Hilfe: `editor-replay.js`,
+`editor-handoff.js`, `editor-graph.js`, `editor-schedule.js`, `editor-sequences.js`, `editor.js`, `editor-things.js`,
+`editor-art.js` und die kleinen Änderungen der übrigen Tabs). Vier Fehler, jeder mit einem Test, der vorher scheiterte
+(Engine `9b31436`, `4e91c63`, `80bfbb3`; im Spiel mit dem Sync auf `80bfbb3`):
+
+| Befund | Stelle | nachgestellt | Korrektur |
+|---|---|---|---|
+| Der WAV-Export im Sound-Tab (`Cutaway.sfx.render`) eines Klangs mit `inst`: ohne laufenden Ton war die Datei stumm, mit laufendem Ton warf der Export („cannot connect to an AudioNode belonging to a different audio context“), weil `Cutaway.synth.play` seine Knoten im Kontext von `Cutaway.audio` baut. | `src/sfx.js` (`render`) | Headless-Chrome auf der Demo | Für einen solchen Klang steht der Graph beim Aufbau auf dem Kontext des Renders (wie bei `Cutaway.music.render`), sein Effekt-Bus mit voller Lautstärke direkt im Render, ohne Kompressor; danach gilt wieder der Kontext des Spiels. Standardlänge 10 s (der Hall klingt aus). Engine `9b31436`. |
+| Der Gate-Raum einer Trommel (`gate`) in einem Klang mit `inst` lief in den Musik-Bus: Bei Effekten auf 0 klang er weiter (dieselbe Art Fehler wie der Hall, F9 Punkt 1). | `src/sfx.js` (`sound`) | Node, am nachgebauten Graphen | Ein eigener Gate-Raum des Klangs in den Effekt-Bus, angelegt, wenn eine Trommel ihn braucht. Engine `9b31436`. |
+| „Watch the solver“ überschrieb den Autosave des Entwicklers: Der Editor setzt das Spiel mit `save.apply` in die Zustände des Solvers und spielt dessen Züge, und jeder Raumwechsel schrieb den Autosave (nach „Open“ auf einem Soft-Lock und ein paar Klicks von Hand stand dort ein Soft-Lock); ein Weg bis in den nächsten Akt schaltete diesen Akt auf dem Titel frei. Der Editor fing das nicht ab. | `src/editor-replay.js`, `src/save.js`, `src/acts.js` | Headless-Chrome mit dem Studio (`tests/editor-graph.test.mjs`) | `Cutaway.save.apply(data, { foreign: true })`: Von einem fremden Spiel wird kein Autosave geschrieben und kein Akt freigeschaltet, ein Slot auf Wunsch schon; ein geladener Stand oder ein neues Spiel ist wieder das eigene. Engine `4e91c63`. |
+| Die Kürzel des Editors lasen ein mit AltGr getipptes Zeichen als den Buchstaben seiner Taste: Auf einer polnischen Tastatur tippt AltGr+S ein „ś“, der Editor speicherte stattdessen, auch in einem Textfeld. Auf einer deutschen Tastatur trifft es kein Kürzel. | `src/editor.js` (`letter`) | Headless-Chrome auf der Demo | Ein mit Strg und Alt getipptes Zeichen, das kein lateinischer Buchstabe ist, ist kein Kürzel. Engine `80bfbb3`. |
+
+Nur gelesen, nicht behoben (klein, kein Schaden an Daten):
+
+- `editor-replay.js`: Ein Sprung (`jump`) während eines laufenden Zugs und ein Klick auf Play im selben Frame lassen die
+  Anzeige auf „Pause“ stehen, ohne dass gespielt wird; Pause und Play holen es zurück. Von Hand kaum zu treffen.
+- `editor-graph.js` (`listFiles`) und `editor-handoff.js` (`check`) lesen jede Datei im Graph-Ordner ganz, um Akt,
+  `--set` und die Wege zu kennen; bei den Läufen von Kapitel 2 sind das viele Megabyte bei jedem Auflisten. Langsam, nicht falsch.
+- `editor-art.js`: Eine Quelle mit gemischten Zeilenenden wird beim ersten Tippen ganz auf CRLF gebracht.
+
+Die Engine-Tests liefen am 3. Dezember auf einem belasteten Rechner: 875 bestanden, drei scheiterten an Zeitgrenzen
+oder Wartezeiten (120 Statisten in unter 0,4 s; die Laufkarte eines großen Raums in unter 2 s; der Inspektor des
+Plugin-Tests). Die ersten beiden scheitern dort am selben Tag auch ohne die Änderungen, der dritte besteht allein.
