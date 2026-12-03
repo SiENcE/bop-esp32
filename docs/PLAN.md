@@ -1,6 +1,6 @@
 # Plan: Glass Sister on Cutaway.js
 
-Status (2026-11-25):
+Status (2026-12-03):
 
 - **Done:** H0, H1, H1c, H2, H2b, H2c; H3 (the prologue solves and plays from the title screen); H4 (Chapter 1, painted, every thread
   solved alone); **H5 (Chapter 2 "Aufnahme")**, played through by the user, his decisions in `docs/story.md` §10h. After the review of
@@ -21,6 +21,11 @@ Status (2026-11-25):
   has an approved block sketch or mockup (the dream's three states, the checkpoint's long hall, the basin room, the walkway to the
   Flutwerk, a maintenance camera, the station), and the build is planned in steps (§4, "H6 in steps"). H6.1 is done; H6.2, the dream as a spike, is built (`game/traum.js`: the three states, one picture, CAM 33, reached through all of
   them; for now the bed leads in on Tuesday from 01:00 without Lull) and waits for the user to try it by hand. **Next:** H6.3, the pump hall.
+- **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
+  in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
+  the autosave, AltGr). **Still to fix in the game:** its findings S1 to S7 (reproduced, the fixes planned there), S8 waits for the
+  user's decision (people who answer nothing in Chapter 2), and three tools read only. Before the next milestone `sh tools/check.sh`
+  and `sh tools/handoff.sh` must run whole: since the sync only validate and the click paths ran.
 - **Checks:** the last full run (2026-11-23): `sh tools/check.sh` ALL PASSED (validate 0 errors, 10 warnings; doc-lint 0 errors; the
   prologue 78612 states; Chapter 1 main 115984, roof 52394, zeitung 41712, imai 37158, traeger 12446, varga 109103, tide 142246, motte
   33430, vesper 34258; Chapter 2 main 215148, stick 93050, lantern 271112, the shop 50020, haldane 104272, teo 22074 and the runs of
