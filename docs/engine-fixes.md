@@ -20,10 +20,13 @@ Befund nur gelesen wurde, steht es dabei. Zeilennummern gelten für `b877f26` un
 | F5 | Ein Prop mit `if` ist überall dasselbe | erledigt am 10.11.2026 (Engine `5ca641e`) |
 | F6 | Der Editor verliert keine Arbeit | erledigt am 10.11.2026 (Engine `f2a9c0c`, `25be7d0`) |
 | F7 | Die Tools scheitern laut, validate sieht mehr | erledigt am 10.11.2026 (Engine `4ea7c8f`) |
-| F8 | Kleine Fehler der Laufzeitlogik | offen; daraus erledigt am 02.12.2026: `Cutaway.time.reset()` und der geladene Spielstand (Engine `320d2b9`) |
+| F8 | Kleine Fehler der Laufzeitlogik | offen; daraus erledigt am 02.12.2026: `Cutaway.time.reset()` und der geladene Spielstand (Engine `320d2b9`); `!=` vergleicht `time` und `day` noch als Text (Stichprobe 04.12.) |
 | F9 | Bild und Ton | offen; daraus erledigt: der Hall hinter der Lautstärke, für die Musik (Engine `c58afb7`) und für Klänge mit `inst` (Engine `320d2b9`, 02.12.2026), dazu der Gate-Raum und der WAV-Export solcher Klänge (Engine `9b31436`, 03.12.2026) |
-| F10 | Der Editor trifft die richtige Stelle, Undo ist vollständig | offen |
-| F11 | Studio-Server und Werkzeuge härten | offen |
+| F10 | Der Editor trifft die richtige Stelle, Undo ist vollständig | offen; spätere Editor-Arbeit erkennt Spreads schon teilweise (`editor-literal.js`), Punkt für Punkt nicht geprüft |
+| F11 | Studio-Server und Werkzeuge härten | offen (Stichprobe am 04.12.2026: `tools/studio.mjs` prüft weder `realpath` noch den Host) |
+| Nachtrag 02.12. | Review der Laufzeit, des Tons und der Node-Tools seit `b877f26` | erledigt (Engine `320d2b9`) |
+| Nachtrag 03.12. | die zwei offenen Stellen und die Editor-Änderungen | erledigt (Engine `9b31436`, `4e91c63`, `80bfbb3`); drei kleine Dinge nur gelesen |
+| Spiel S1–S8 | die Befunde im Spiel, dazu drei Tools und vier Kommentare | erledigt am 04.12.2026 (Spiel `9082a3d` bis `e8bf0f9`, je Befund in der Tabelle unten) |
 
 ## So wird jeder Schritt gemacht
 
@@ -569,7 +572,7 @@ Plugin-Tests). Die ersten beiden scheitern dort am selben Tag auch ohne die Änd
 
 Am 3. Dezember wurden auch die Editor-Tabs des Spiels, die Kapiteldaten, die eigenen Bildschirme und die Tools gelesen. Der
 Plan-Tab ist ausprobiert (unten). Die folgenden Befunde wurden am 3. Dezember nachgestellt und am 4. Dezember behoben, jeder mit
-derselben Probe vorher und nachher und einem eigenen Commit (Spalte rechts); S8 wartet auf die Freigabe der Zeilen. Die Proben liegen in `build/review/` (nicht eingecheckt): `run.mjs` (das Spiel in Node, ein Akt, Flags,
+derselben Probe vorher und nachher und einem eigenen Commit (Spalte rechts); S8 mit den Zeilen, die der Nutzer schreiben ließ. Die Proben liegen in `build/review/` (nicht eingecheckt): `run.mjs` (das Spiel in Node, ein Akt, Flags,
 Klicks, jede gesagte Zeile), `chrome-game.mjs` (`threat`, `sump`, `car`), `iso-probe.mjs` und `plan-save.mjs` (beide auf einer
 Kopie des Spiels: `git worktree add --detach <temp> HEAD`, danach wieder entfernen).
 
@@ -582,7 +585,7 @@ Kopie des Spiels: `git worktree add --detach <temp> HEAD`, danach wieder entfern
 | S5 | Iso-Editor, Boden-Werkzeug: Es bietet jedes Boden-Teil der Kits als Taste an, auch eines mit langem Namen (im 14. Stock „carpet“, der Boden hinter einer Öffnung). Ein Klick schreibt sechs Buchstaben in die Bodenzeile: 12 Zellen werden 17, der Tab nimmt es an. | `game/editor/iso.js` (`paintCell`, die Tasten in `build`) | Headless-Chrome mit dem Studio (`iso-probe.mjs`) | Nur Tasten mit einem Buchstaben anbieten und malen. | `46dfe48` (S5 bis S7 zusammen): validate, `iso-probe.mjs` und `iso-probe2.mjs` (das letzte Teil einer Liste, ein Spot unter mehreren auf einer Zeile) |
 | S6 | Iso-Editor: Ein gelöschtes Teil einer Liste nimmt den Kommentar der Zeile davor mit und lässt seinen eigenen dort stehen. Nach dem Löschen von Wand 1 der Wohnung trägt Wand 0 den Kommentar „1: the left back wall“. | `game/editor/iso.js` (`removeItem`, ebenso `removeKey`) | wie S5 | Ein Teil auf eigener Zeile geht mit seiner Zeile, seinem Komma und seinem Kommentar. | `46dfe48` |
 | S7 | Iso-Editor: Eine Pfeiltaste auf einem Teil, das ein Undo gerade entfernt hat, wirft (`Cannot read properties of undefined`), wenn sie vor dem nächsten Aufbau des Inspektors kommt. Von Hand selten. | `game/editor/iso.js` (`key`) | wie S5 | Ist das Teil weg, lässt die Auswahl los. | `46dfe48` |
-| S8 | In Kapitel 2 (Samstag bis Montag) sagen diese Figuren auf einen Klick oder eine Frage nichts, weil ihre Zeilen nur die Tage von Kapitel 1 kennen: Bao und seine Garküche (außer am Montag nach dem verkauften Tresorcode), die Stammgästin, der Prediger; Mei auf „Was gibt's Neues, Mei?“, die Regenleserin auf „Was schmeckst du heute?“, Motte auf „Was gibt's Neues im Haus?“. | `game/kapitel1_leben.js` (Bao), `game/lucky_static.js`, `game/stadt.js`, `game/regenleserin.js`, `game/motte.js` | Node (`run.mjs`) | **Entscheidung des Nutzers:** neue Zeilen für Kapitel 2 schreiben (Text nach `docs/dialog-style-guide.md`), oder die Fragen an Tagen ohne Antwort nicht anbieten. | offen: Der Nutzer hat am 4.12. Vorschläge für die Zeilen gewünscht; sie sind vorgelegt und warten auf seine Freigabe |
+| S8 | In Kapitel 2 (Samstag bis Montag) sagen diese Figuren auf einen Klick oder eine Frage nichts, weil ihre Zeilen nur die Tage von Kapitel 1 kennen: Bao und seine Garküche (außer am Montag nach dem verkauften Tresorcode), die Stammgästin, der Prediger; Mei auf „Was gibt's Neues, Mei?“, die Regenleserin auf „Was schmeckst du heute?“, Motte auf „Was gibt's Neues im Haus?“. | `game/kapitel1_leben.js` (Bao), `game/lucky_static.js`, `game/stadt.js`, `game/regenleserin.js`, `game/motte.js` | Node (`run.mjs`) | **Entscheidung des Nutzers:** neue Zeilen für Kapitel 2 schreiben (Text nach `docs/dialog-style-guide.md`), oder die Fragen an Tagen ohne Antwort nicht anbieten. | `e8bf0f9`: Der Nutzer wollte Zeilen (4.12.); geschrieben nach `docs/dialog-style-guide.md`, wo es sie gab aus `kapitel2-design` §7, und dort eingetragen; je Figur ein Wechsel an jedem Abend, gelesen werden nur Tag, Stunde und Teos Besuch; in Node vorher (stumm) und nachher geprüft; validate, doc-lint; `spiel.json` im ganzen `check.sh` vom 4.12. |
 
 Am 3. Dezember nur gelesen, am 4. Dezember nachgestellt und behoben (Commit `930edfe`, mit den Proben im Commit):
 

@@ -30,8 +30,9 @@ Status (2026-12-04):
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and
-  after and its own commit (listed there). **Still open:** S8, people who answer nothing in Chapter 2: the user wants lines written
-  for them, proposed on 2026-12-04 and waiting for his approval. `sh tools/check.sh` runs whole since 2026-12-04 (its result goes
+  after and its own commit (listed there), and S8 the same day: the people who answered nothing in Chapter 2 have their lines,
+  written as the user chose (`e8bf0f9`). Still open from the review of 2026-11-10 are the engine's F8 (in part), F9 (in part), F10
+  and F11. `sh tools/check.sh` runs whole since 2026-12-04 (its result goes
   under "Checks"); `sh tools/handoff.sh` is left for the next milestone, by the user's choice.
 - **Checks:** the last full run (2026-11-23): `sh tools/check.sh` ALL PASSED (validate 0 errors, 10 warnings; doc-lint 0 errors; the
   prologue 78612 states; Chapter 1 main 115984, roof 52394, zeitung 41712, imai 37158, traeger 12446, varga 109103, tide 142246, motte
