@@ -32,9 +32,15 @@ Status (2026-12-04):
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and
   after and its own commit (listed there), and S8 the same day: the people who answered nothing in Chapter 2 have their lines,
   written as the user chose (`e8bf0f9`). Still open from the review of 2026-11-10 are the engine's F8 (in part), F9 (in part), F10
-  and F11. `sh tools/check.sh` runs whole since 2026-12-04 (its result goes
+  and F11. `sh tools/check.sh` ran on 2026-12-04 up to Chapter 2's main way and was stopped there by the user's choice (its result
   under "Checks"); `sh tools/handoff.sh` is left for the next milestone, by the user's choice.
-- **Checks:** the last full run (2026-11-23): `sh tools/check.sh` ALL PASSED (validate 0 errors, 10 warnings; doc-lint 0 errors; the
+- **Checks:** after the code review (2026-12-04), `sh tools/check.sh` up to Chapter 2's main way, then stopped by the user's choice:
+  validate 0 errors, 11 warnings; doc-lint 0 errors; the prologue 78612 states and both its click paths; `spiel.json` all passed;
+  Chapter 1 main 115984, roof 52394, zeitung 41712, imai 37158, traeger 12446, varga 109103, tide 142246, motte 33430, vesper 34258
+  (each as on 2026-11-23) and all 14 of its click paths; Chapter 2's main way from Chapter 1's ends 430920 states (112 min), 2 starts,
+  every one can be won; no soft-locks, every state with a hint. Not run this time: Chapter 2's other runs and click paths, Chapter 3,
+  the taps, the pointer.
+  The last full run (2026-11-23): `sh tools/check.sh` ALL PASSED (validate 0 errors, 10 warnings; doc-lint 0 errors; the
   prologue 78612 states; Chapter 1 main 115984, roof 52394, zeitung 41712, imai 37158, traeger 12446, varga 109103, tide 142246, motte
   33430, vesper 34258; Chapter 2 main 215148, stick 93050, lantern 271112, the shop 50020, haldane 104272, teo 22074 and the runs of
   Varga, Tide and Frau Imai; every click path, the taps, the pointer; no soft-locks, every state with a hint); `sh tools/graph.sh all`
