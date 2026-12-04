@@ -20,7 +20,7 @@ Befund nur gelesen wurde, steht es dabei. Zeilennummern gelten für `b877f26` un
 | F5 | Ein Prop mit `if` ist überall dasselbe | erledigt am 10.11.2026 (Engine `5ca641e`) |
 | F6 | Der Editor verliert keine Arbeit | erledigt am 10.11.2026 (Engine `f2a9c0c`, `25be7d0`) |
 | F7 | Die Tools scheitern laut, validate sieht mehr | erledigt am 10.11.2026 (Engine `4ea7c8f`) |
-| F8 | Kleine Fehler der Laufzeitlogik | offen; daraus erledigt am 02.12.2026: `Cutaway.time.reset()` und der geladene Spielstand (Engine `320d2b9`); `!=` vergleicht `time` und `day` noch als Text (Stichprobe 04.12.) |
+| F8 | Kleine Fehler der Laufzeitlogik | erledigt: `Cutaway.time.reset()` und der geladene Spielstand am 02.12.2026 (Engine `320d2b9`), der Rest am 04.12.2026 (Engine `812ef88`) |
 | F9 | Bild und Ton | offen; daraus erledigt: der Hall hinter der Lautstärke, für die Musik (Engine `c58afb7`) und für Klänge mit `inst` (Engine `320d2b9`, 02.12.2026), dazu der Gate-Raum und der WAV-Export solcher Klänge (Engine `9b31436`, 03.12.2026) |
 | F10 | Der Editor trifft die richtige Stelle, Undo ist vollständig | offen; spätere Editor-Arbeit erkennt Spreads schon teilweise (`editor-literal.js`), Punkt für Punkt nicht geprüft |
 | F11 | Studio-Server und Werkzeuge härten | offen (Stichprobe am 04.12.2026: `tools/studio.mjs` prüft weder `realpath` noch den Host) |
@@ -430,6 +430,14 @@ auch mit dem strengeren `play.mjs` (kein Pfad endete vor seinem Ende). Der Solve
 
 **Tests:** `tests/script.test.mjs` (Bedingungen), `tests/time.test.mjs`, `tests/acts.test.mjs`,
 `tests/presentation.test.mjs` (Umbruch).
+
+**Erledigt am 4. Dezember 2026 (Engine `812ef88`):** `!=` ist überall `=` umgekehrt; `=` nimmt Leerzeichen, einen Wert mit
+Doppelpunkt und eine Uhrzeit gegen ein Flag mit Text (als Text); `hidden:x` zählt das `hidden: true` der Raumdaten; ein Moment
+mit einer Liste von Tagen gilt nach dem letzten als vorbei; `unlock()` hängt an die gespeicherte Liste an; ein zu breites Wort
+wird an den Zeichen gebrochen. Die neuen Tests stehen in `script.test.mjs`, `time.test.mjs` und `acts.test.mjs` (dort auch der
+Umbruch, weil er die Schrift der Demo braucht); jeder scheiterte am alten Code. Der Tracer brauchte nichts: `hidden:` meldet
+ihm den Wert mit dem Rückfall der Daten, so wie `room.js` ihn liest. Das Spiel benutzt weder `!=` noch `hidden:`, Leerzeichen
+um `=` oder Momente über mehrere Tage; seine Zustandszahlen bleiben gleich.
 
 **Im Spiel danach:** `validate`, `play.mjs … spiel.json`, und weil Bedingungen und Zeiten den Solver betreffen,
 der Solver für Prolog und Hauptfaden.
