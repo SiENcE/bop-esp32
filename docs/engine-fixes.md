@@ -21,7 +21,7 @@ Befund nur gelesen wurde, steht es dabei. Zeilennummern gelten für `b877f26` un
 | F6 | Der Editor verliert keine Arbeit | erledigt am 10.11.2026 (Engine `f2a9c0c`, `25be7d0`) |
 | F7 | Die Tools scheitern laut, validate sieht mehr | erledigt am 10.11.2026 (Engine `4ea7c8f`) |
 | F8 | Kleine Fehler der Laufzeitlogik | erledigt: `Cutaway.time.reset()` und der geladene Spielstand am 02.12.2026 (Engine `320d2b9`), der Rest am 04.12.2026 (Engine `812ef88`) |
-| F9 | Bild und Ton | offen; daraus erledigt: der Hall hinter der Lautstärke, für die Musik (Engine `c58afb7`) und für Klänge mit `inst` (Engine `320d2b9`, 02.12.2026), dazu der Gate-Raum und der WAV-Export solcher Klänge (Engine `9b31436`, 03.12.2026) |
+| F9 | Bild und Ton | erledigt: der Hall hinter der Lautstärke (Engine `c58afb7`, `320d2b9`, `9b31436`, bis 03.12.2026), der Rest am 04.12.2026 (Engine `bc8d092`); offen nur der Blick auf einen echten Bildschirm bei 125 % und 150 % |
 | F10 | Der Editor trifft die richtige Stelle, Undo ist vollständig | offen; spätere Editor-Arbeit erkennt Spreads schon teilweise (`editor-literal.js`), Punkt für Punkt nicht geprüft |
 | F11 | Studio-Server und Werkzeuge härten | offen (Stichprobe am 04.12.2026: `tools/studio.mjs` prüft weder `realpath` noch den Host) |
 | Nachtrag 02.12. | Review der Laufzeit, des Tons und der Node-Tools seit `b877f26` | erledigt (Engine `320d2b9`) |
@@ -458,6 +458,17 @@ der Solver für Prolog und Hauptfaden.
 **Tests:** `tests/music.test.mjs` (Musik auf 0 rendert Stille; eine Spur auf stummer Ebene rendert Stille),
 `tests/settings.test.mjs` (Pfeiltasten mit ruhendem Zeiger), `tests/cinema.test.mjs` (Blendenfarbe, `dissolve` mit
 Post-Effekt), `tests/timeline.test.mjs` (Musik nach `close()`).
+
+**Erledigt am 4. Dezember 2026 (Engine `bc8d092`):** Das Ducking hat einen eigenen Gain zwischen dem Fader der Musik und
+ihrem Bus; eine Rampe einer Ebene hält mit `cancelAndHoldAtTime`, was die Rampen davor zu ihrer Zeit geben (ohne die Methode,
+in Firefox, wie bisher); die Zeile unter dem Zeiger gilt erst, wenn er sich bewegt hat; eine Blende ohne eigene Farbe behält
+die, die den Schirm deckt, und ist von einem klaren Schirm aus schwarz; das alte Bild eines `dissolve` hat die Post-Effekte
+seines Raums; das Canvas hat die CSS-Größe seiner Gerätepixel durch den Faktor; die Timeline setzt beim Schließen Blende und
+Farbe, Band, Thema und Intensität der Musik und den Lautsprecher zurück. Die Tests stehen anders als geplant: das Ducking und
+die Rampe in `music.test.mjs` an einem nachgebauten Audio-Kontext, Blendenfarbe, `dissolve`, 125 % und die Timeline in
+`intro.test.mjs` (Chrome, weil Blenden und die Aktionen `music`, `tape`, `fade` in Node nicht laufen); jeder scheiterte am
+alten Code. **Offen:** der Blick auf einen echten Bildschirm bei 125 % und 150 % (nur emuliert geprüft: das Canvas lag vorher
+eine Viertel-Gerätepixel daneben, jetzt unter 1/64).
 
 **Im Spiel danach:** `validate`, `play.mjs … spiel.json`, `node tools/render-sounds.mjs` und ein Ohr auf die drei
 Sender: Mit dem Hall hinter der Lautstärke klingt die Musik bei mittlerer Lautstärke etwas trockener als heute.

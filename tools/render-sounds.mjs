@@ -20,19 +20,21 @@ try {
     const only = ${JSON.stringify(only)}.split(",").filter(Boolean);
     const names = Nagiwa.sounds.filter((n) => !only.length || only.includes(n));
     const parts = (d) => [].concat(d.tone ?? [], d.noise ?? []);
-    const len = (d) => Math.max(...parts(d).map((p) => (p.at ?? 0) + (p.ms ?? 300))) / 1000 + 0.15;
+    // its length from its tones and noises; a sound of an instrument or a sample has none: the engine's own length (it rings out)
+    const len = (d) => parts(d).length ? Math.max(...parts(d).map((p) => (p.at ?? 0) + (p.ms ?? 300))) / 1000 + 0.15 : undefined;
     const rate = 44100, done = [];
     for (const n of names) {
       let d = Cutaway.sfx.get(n), name = n, loop = false;
       if (d.loop) {                          // a loop as a 3 s one-shot of its noise and tone
         const l = d.loop, g = l.gain ?? 0.1;
+        if (!l.noise && !l.tone) continue;    // a loop of music at a place (a radio's theme) is the music's, not a sound
         d = { noise: l.noise ? { filter: l.noise.filter, from: l.noise.freq, q: l.noise.q, ms: 3000, attack: 300, gain: g * 4 } : undefined,
           tone: l.tone ? { wave: l.tone.wave, from: l.tone.freq, ms: 3000, attack: 300, gain: g * 4 } : undefined };
         name = "_preview_" + n; loop = true;
         Cutaway.sfx.define(name, d);
       }
       const buf = await Cutaway.sfx.render(name, len(d));
-      done.push({ n, loop, buf });
+      if (buf) done.push({ n, loop, buf });
     }
     const gap = Math.round(rate * 0.5), total = done.reduce((s, x) => s + x.buf.length + gap, 0);
     const all = new AudioBuffer({ length: total, numberOfChannels: 2, sampleRate: rate });
