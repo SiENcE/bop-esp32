@@ -22,7 +22,7 @@ Befund nur gelesen wurde, steht es dabei. Zeilennummern gelten für `b877f26` un
 | F7 | Die Tools scheitern laut, validate sieht mehr | erledigt am 10.11.2026 (Engine `4ea7c8f`) |
 | F8 | Kleine Fehler der Laufzeitlogik | erledigt: `Cutaway.time.reset()` und der geladene Spielstand am 02.12.2026 (Engine `320d2b9`), der Rest am 04.12.2026 (Engine `812ef88`) |
 | F9 | Bild und Ton | erledigt: der Hall hinter der Lautstärke (Engine `c58afb7`, `320d2b9`, `9b31436`, bis 03.12.2026), der Rest am 04.12.2026 (Engine `bc8d092`); offen nur der Blick auf einen echten Bildschirm bei 125 % und 150 % |
-| F10 | Der Editor trifft die richtige Stelle, Undo ist vollständig | offen; spätere Editor-Arbeit erkennt Spreads schon teilweise (`editor-literal.js`), Punkt für Punkt nicht geprüft |
+| F10 | Der Editor trifft die richtige Stelle, Undo ist vollständig | erledigt am 04.12.2026 (Engine `116fefd`) |
 | F11 | Studio-Server und Werkzeuge härten | offen (Stichprobe am 04.12.2026: `tools/studio.mjs` prüft weder `realpath` noch den Host) |
 | Nachtrag 02.12. | Review der Laufzeit, des Tons und der Node-Tools seit `b877f26` | erledigt (Engine `320d2b9`) |
 | Nachtrag 03.12. | die zwei offenen Stellen und die Editor-Änderungen | erledigt (Engine `9b31436`, `4e91c63`, `80bfbb3`); drei kleine Dinge nur gelesen |
@@ -498,6 +498,19 @@ geschrieben; daran wird nichts geändert.
 
 **Im Spiel danach:** `validate`; von Hand im Schedule-Tab an `game/kapitel1_ende.js` ohne Speichern, weil dort
 Momente aus Hilfsfunktionen und berechnete Werte stehen.
+
+**Erledigt am 4. Dezember 2026 (Engine `116fefd`):** Ein Aufruf zählt nur im Code (`findCode` in `editor-literal.js` kennt
+Kommentare und Strings), von zweien mit derselben id der nächste an der Zeile, die das Spiel nennt; ein Eintrag hinter einem
+Spread wird als berechnet abgelehnt, und ein gefundener Eintrag muss die Schlüssel des Eintrags im Spiel haben (nicht seine
+Werte: eine Datei, die von der Platte neu gelesen wurde, darf andere haben). `removeKey` und ein geänderter Wert aus einem
+Spread werden abgelehnt; CRLF bleibt CRLF, ein entfernter Schritt nimmt seine Zeile und seinen Kommentar mit; ein Balken bleibt
+im Spieltag. Undo zurück zum Original lässt die Schicht den Eintrag vergessen (Sequences, Dialogue, Skripte in Things);
+`edits.revert` ohne Pfad stellt tief und an Ort und Stelle wieder her; ein Hotspot der Schicht, den der Raum nicht hat und dem
+sie keine Form gibt, wird ausgelassen (`edits.orphans`, validate warnt). Undo im Room-Tab hält die Hotspots, die Baselines und
+die `face`; die Felder in Things prüfen `at`, `anchor`, `size`, `scale`, `speed` und haben Undo. Die Tests: das neue
+`tests/editor-literal.test.mjs`, dazu `editor-map`, `layers`, `editor` und `editor-blocks`; jeder scheiterte am alten Code.
+Statt von Hand im Schedule-Tab: eine Probe (`build/review/sched-probe.mjs`), die jeden Moment und jede Routine aus
+`kapitel1_ende.js`, `kapitel1.js` und `auftrag_tide.js` sucht: alle 28 gefunden, nichts gespeichert.
 
 ## F11 · Studio-Server und Werkzeuge härten
 

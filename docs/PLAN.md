@@ -31,8 +31,8 @@ Status (2026-12-04):
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and
   after and its own commit (listed there), and S8 the same day: the people who answered nothing in Chapter 2 have their lines,
-  written as the user chose (`e8bf0f9`). Still open from the review of 2026-11-10 are the engine's F10 and F11, and F9's look at a real
-  screen at 125 % and 150 %; F8 and F9 were finished on 2026-12-04 (engine `812ef88`, `bc8d092`). `sh tools/check.sh` ran on 2026-12-04 up to Chapter 2's main way and was stopped there by the user's choice (its result
+  written as the user chose (`e8bf0f9`). Still open from the review of 2026-11-10 are the engine's F11 and F9's look at a real screen at
+  125 % and 150 %; F8, F9 and F10 were finished on 2026-12-04 (engine `812ef88`, `bc8d092`, `116fefd`). `sh tools/check.sh` ran on 2026-12-04 up to Chapter 2's main way and was stopped there by the user's choice (its result
   under "Checks"); `sh tools/handoff.sh` is left for the next milestone, by the user's choice.
 - **The opening (2026-12-04, the user's decision):** on every start the studio's OneBitKid logo (as in The Loonies, without
   its tape; `onebitkid` in `game/intro.js`), then the title; the intro "Die letzte Schicht" is the prologue act's `prologue`, so it
