@@ -311,11 +311,22 @@
     const lineStart = cur.src.lastIndexOf("\n", last.s) + 1, indent = /^\s*/.exec(cur.src.slice(lineStart))?.[0] ?? "    ";
     change(cur.src.slice(0, last.e) + `,\n${indent}${text}` + cur.src.slice(last.e));
   }
-  /** Take an item out of an array node (with its comma). @param {Lit} a @param {number} k */
+  /** A part on a line of its own (nothing before it on its line, after it only its comma and a comment): the span from its line's
+   * start to the next line's, so it goes with its comma and its comment and leaves its neighbours' comments where they are; else
+   * null. @param {number} s @param {number} e */
+  function ownLine(s, e) {
+    if (!cur) return null;
+    const src = cur.src, start = src.lastIndexOf("\n", s - 1) + 1;
+    if (src.slice(start, s).trim()) return null;
+    const tail = /^[ \t]*,?[ \t]*(?:\/\/[^\r\n]*)?\r?\n/.exec(src.slice(e));
+    return tail ? [start, e + tail[0].length] : null;
+  }
+  /** Take an item out of an array node (with its comma; on a line of its own, with its line). @param {Lit} a @param {number} k */
   function removeItem(a, k) {
     if (!cur || !a.items?.[k]) return;
-    const it = a.items[k], prev = a.items[k - 1], next = a.items[k + 1];
-    if (prev) change(cur.src.slice(0, prev.e) + cur.src.slice(it.e));
+    const it = a.items[k], prev = a.items[k - 1], next = a.items[k + 1], line = ownLine(it.s, it.e);
+    if ((prev || next) && line) change(cur.src.slice(0, line[0]) + cur.src.slice(line[1]));
+    else if (prev) change(cur.src.slice(0, prev.e) + cur.src.slice(it.e));
     else if (next) change(cur.src.slice(0, it.s) + cur.src.slice(next.s));
     else put(a, "[]");
   }
@@ -337,12 +348,14 @@
   /** A list of numbers as the maps write it. @param {number[]} a */
   const nums = (a) => `[${a.map((x) => num(x)).join(", ")}]`;
 
-  /** Take a key out of an object node (with its comma). @param {Lit} o @param {string} key */
+  /** Take a key out of an object node (with its comma; on a line of its own, with its line). @param {Lit} o @param {string} key */
   function removeKey(o, key) {
     if (!cur || !o.props) return;
     const k = o.props.findIndex((p) => p.key === key), it = o.props[k], prev = o.props[k - 1], next = o.props[k + 1];
     if (!it || it.ks === undefined) return;
-    if (prev) change(cur.src.slice(0, prev.node.e) + cur.src.slice(it.node.e));
+    const line = ownLine(it.ks, it.node.e);
+    if ((prev || next) && line) change(cur.src.slice(0, line[0]) + cur.src.slice(line[1]));
+    else if (prev) change(cur.src.slice(0, prev.node.e) + cur.src.slice(it.node.e));
     else if (next && next.ks !== undefined) change(cur.src.slice(0, it.ks) + cur.src.slice(next.ks));
     else put(o, "{}");
   }
@@ -689,7 +702,7 @@
 
   /** Paint the floor cell under a point with the key picked. @param {{x: number, y: number}} p */
   function paintCell(p) {
-    if (!cur || !floorKey) return;
+    if (!cur || floorKey.length !== 1) return;
     const m = cur.map, [u, v] = uvAt(p.x, p.y), i = Math.floor(u / m.cell), j = Math.floor(v / m.cell);
     const rows = field(cur.root, "floor");
     if (!rows?.items?.[j] || rows.items[j].t !== "str" || i < 0 || i >= m.floor[j].length || m.floor[j][i] === floorKey) return;
@@ -768,7 +781,8 @@
         el("div", { className: "cw-dim" }, [KINDS.find(([k]) => k === addKind)?.[2] ?? ""])]));
     }
     if (tool === "floor") {
-      const keys = [...new Set([...piecesHere("floor").map((q) => q.name), ...cur.map.floor.join("").replace(/\./g, "")]), "."];
+      // a floor row is one letter a cell: a kit floor with a longer name (one behind an opening) is no key to paint
+      const keys = [...new Set([...piecesHere("floor").map((q) => q.name).filter((n) => n.length === 1), ...cur.map.floor.join("").replace(/\./g, "")]), "."];
       box.append(el("div", { className: "cw-sec" }, [el("div", { className: "cw-dim" }, ["the key to paint (kit floors; \".\" no floor):"]),
         el("div", {}, keys.map((k) => button(floorKey === k ? `● ${k}` : k, () => { floorKey = k; E.refresh(); }, kitIndex.find((q) => q.type === "floor" && q.name === k)?.file ?? (k === "." ? "no floor" : "")))) ]));
     }
@@ -1109,6 +1123,8 @@
     const d = /** @type {Record<string, number[]>} */ ({ ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] })[e.key];
     if (!d) return false;
     const k = e.shiftKey ? 0.25 : SNAP, du = d[0] * k, dv = d[1] * k, it = partOf(sel);
+    // the part undone or deleted before the inspector was built again: the selection lets go
+    if (!it) { sel = null; E.refresh(); return false; }
     if (sel.kind === "spot") commit("spot", sel.i, [snap(it[0] + du), snap(it[1] + dv), ...it.slice(2)]);
     else if (sel.kind === "opening") { const w = cur.map.walls[it.wall], s = w.from[1] === w.to[1] ? du : dv; commit("opening", sel.i, { from: it.from + s, to: it.to + s }); }
     else if (sel.kind === "wall" || sel.kind === "stairs") commit(sel.kind, sel.i, { from: [snap(it.from[0] + du), snap(it.from[1] + dv)], to: [snap(it.to[0] + du), snap(it.to[1] + dv)] });
