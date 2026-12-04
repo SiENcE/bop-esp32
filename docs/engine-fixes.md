@@ -23,7 +23,7 @@ Befund nur gelesen wurde, steht es dabei. Zeilennummern gelten für `b877f26` un
 | F8 | Kleine Fehler der Laufzeitlogik | erledigt: `Cutaway.time.reset()` und der geladene Spielstand am 02.12.2026 (Engine `320d2b9`), der Rest am 04.12.2026 (Engine `812ef88`) |
 | F9 | Bild und Ton | erledigt: der Hall hinter der Lautstärke (Engine `c58afb7`, `320d2b9`, `9b31436`, bis 03.12.2026), der Rest am 04.12.2026 (Engine `bc8d092`); offen nur der Blick auf einen echten Bildschirm bei 125 % und 150 % |
 | F10 | Der Editor trifft die richtige Stelle, Undo ist vollständig | erledigt am 04.12.2026 (Engine `116fefd`) |
-| F11 | Studio-Server und Werkzeuge härten | offen (Stichprobe am 04.12.2026: `tools/studio.mjs` prüft weder `realpath` noch den Host) |
+| F11 | Studio-Server und Werkzeuge härten | erledigt am 04.12.2026 (Engine `04a91b9`; `tools/sync-engine.sh` des Spiels ebenso) |
 | Nachtrag 02.12. | Review der Laufzeit, des Tons und der Node-Tools seit `b877f26` | erledigt (Engine `320d2b9`) |
 | Nachtrag 03.12. | die zwei offenen Stellen und die Editor-Änderungen | erledigt (Engine `9b31436`, `4e91c63`, `80bfbb3`); drei kleine Dinge nur gelesen |
 | Spiel S1–S8 | die Befunde im Spiel, dazu drei Tools und vier Kommentare | erledigt am 04.12.2026 (Spiel `9082a3d` bis `e8bf0f9`, je Befund in der Tabelle unten) |
@@ -529,6 +529,16 @@ heraus. Was bleibt, ist klein.
 **Tests:** `tests/studio.test.mjs` (Junction, Host), `tests/new-game.test.mjs` (ein Titel mit Backslash).
 
 **Im Spiel danach:** `validate`; das Studio einmal starten und eine Aufgabe laufen lassen („art: room“).
+
+**Erledigt am 4. Dezember 2026 (Engine `04a91b9`):** `inside()` folgt dem echten Pfad (`realpathSync` des nächsten vorhandenen
+Teils gegen die echte Wurzel); ein anderer Host als `127.0.0.1:<port>` oder `localhost:<port>` bekommt 403; die Argumente einer
+Aufgabe durch cmd sind quotiert; nach der Zeit endet eine Aufgabe mit ihren Kindern (`taskkill /T /F`, die Zeit als Option
+`taskMs` für die Tests); `new-game.mjs` schreibt den Titel mit `JSON.stringify`, und sein `sync-engine.sh` kopiert in
+`lib/cutaway.new` und tauscht am Ende; `tools/sync-engine.sh` des Spiels ebenso. Die Tests in `studio.test.mjs` (Junction, Host,
+`&` in einem Argument, eine Aufgabe über der Zeit mit einem Kind, das nach 4 s eine Datei schriebe) und `new-game.test.mjs`
+(ein Titel mit Backslash und Anführungszeichen) scheiterten am alten Code. Der Tausch beim Sync ist nur mit einem echten Lauf
+geprüft (nicht mit einem Kopieren, das abbricht). Im Spiel: `build/review/studio-probe.mjs` startet das Studio, die Seite
+kommt (127.0.0.1 und localhost), ein anderer Host bekommt 403, „art: room“ für `flat` läuft durch und ändert nichts.
 
 ---
 
