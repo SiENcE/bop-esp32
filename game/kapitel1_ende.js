@@ -141,6 +141,8 @@ const LINE_AT = [6000, 13000, 19000], THREAT_MS = 22000, INES_GOES = 12000, ASHE
 /** @type {number | null} */
 let since = null;
 let said = 0, moved = 0;
+// a save loaded (from the threat or not) begins it again: its clock is these variables, which no save holds
+Cutaway.events.on("loaded", () => { since = null; });
 Cutaway.clock.onUpdate(() => {
   if (Cutaway.tween.instant || Cutaway.scene.room?.id !== "cam31" || Cutaway.state.flag("end_beat") !== "threat") { since = null; return; }
   if (Cutaway.menu.isOpen) return;
