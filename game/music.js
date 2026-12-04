@@ -15,7 +15,7 @@
 //   markt_ankunft: the view down into the market from the stairs as one arrives, its pentatonic, ending on the market whole.
 //   pachinko, strassenmusik: two of the market's other tunes at their places (a machine's jingle, a busker's erhu).
 //   sumpf: the swamps, the ride on Pike's raft and Lantern's lights (game/rooms/sumpf.js): calm and mystical, a flute over a soft pad.
-// Stingers: "clue" (a moment caught), "witness" (the screen says JUNO.: everything else stops for it).
+// Stingers: "clue" (a moment caught), "witness" (the screen says JUNO.: everything else stops for it), "obk" (the studio's logo).
 // Listen: node lib/cutaway/tools/render-music.mjs index.html --out build/music/juno.wav --steps '[...]'
 "use strict";
 
@@ -433,4 +433,8 @@
 
   Cutaway.score.stinger("clue", { inst: "glassbell", notes: "D6 A6 D7 - - -", key: "D" });
   Cutaway.score.stinger("witness", { inst: "cs80brass", notes: "D3+Eb3+A3 - - - - - - - - - - - - - - -", key: "D", stepsPerNote: 1 });
+
+  // the studio's jingle as the OneBitKid logo's bit flips (game/intro.js), as in its other games: three bright notes on a music box
+  I("obk_mbox", { type: "fm", ratio: 4, index: 1.1, indexDecay: 0.22, amp: { a: 0.001, d: 0.7, s: 0, r: 0.5 }, gain: 0.11, reverb: 0.45, delay: 0.22, pan: 0.15 });
+  Cutaway.score.stinger("obk", { inst: "obk_mbox", notes: "D6 . F#6 . A6 - - - - - - - - - - -", key: "D" });
 })();

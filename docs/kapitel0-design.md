@@ -242,12 +242,15 @@ alten Beobachter-Protokoll (nur bestimmte alte Kameras, Kap. 1).
 - **Abläufe** (die Routinen der Figuren) sind Tabellen: für jeden Takt, wo jemand ist und was er tut.
   Die Engine braucht dafür eine neue Fähigkeit (Style Guide §11, Punkt 4).
 
-## 5. Vorspann: Die letzte Schicht (vor dem Titel, etwa 1:45 Min. nach den Zeiten in `game/intro.js`)
+## 5. Vorspann: Die letzte Schicht (vor dem Prolog, etwa 1:45 Min. nach den Zeiten in `game/intro.js`)
 
-Eine Sequenz (wie das Intro der Loonies), überspringbar. **Sie läuft nur beim ersten Start** von selbst und ist im
-Titelmenü jederzeit wieder abspielbar. Wo der Browser Ton erst nach einem Klick erlaubt, fragt nur dieser erste Start auf Schwarz danach (`gate: { introOnly }`). Sie endet auf dem **Titelbildschirm mit dem Glass-Sister-Logo** (die
-Geschwister hinter dem gesprungenen Glas, `art/ui/splash.px.js`), der **bei jedem Spielstart** kommt, mit oder ohne
-Vorspann; danach das Menü.
+Eine Sequenz, überspringbar. **Sie läuft bei jedem neuen Spiel aus dem Titelmenü** („Neues Spiel“), vor der Karte
+des Prologs (der Vorspann ist der `prologue` des ersten Akts), und ist im Titelmenü wieder abspielbar („Vorgeschichte
+ansehen“). Beim **Start des Spiels** läuft stattdessen jedes Mal das **Logo von OneBitKid** (wie in den Loonies, ohne
+deren Videoband): Auf Schwarz baut sich das Gesicht als ein Bit auf, blinzelt, das Bit kippt mit dem Jingle nach Orange
+(`art/intro/onebitkid.px.js`, die Sequenz `onebitkid`; Entscheidung des Nutzers 2026-12-04). Wo der Browser Ton erst nach
+einem Klick erlaubt, fragt der Start auf Schwarz davor danach (`gate`). Danach der **Titelbildschirm mit dem
+Glass-Sister-Logo** (die Geschwister hinter dem gesprungenen Glas, `art/ui/splash.px.js`), dann das Menü.
 
 **Entschieden (2026-11-04, Storyboard als Blöcke: `art/test/intro_blocks.px.js`):** Der Anfang hat die Stimmung eines Neo-Noir-Vorspanns, mit eigenen
 Bildern: **ein einziger, langsamer Flug**, tief über die Stadt bis zum Turm und durch ein Fenster in die
@@ -266,7 +269,7 @@ Geräusche, nur Musik** (2026-11-04). Statt flammender Schlote stehen Kameramast
 | 3 | Eine Durchsage, Text über die ganze Breite | „Ab morgen übernimmt die automatische Auswertung. Nagi·wa dankt Ihnen für Ihren Dienst." |
 | 4 | Die Bildschirme der Halle gehen aus, von hinten nach vorn: erst die Wände, von der Ecke aus, dann die Pulte Reihe für Reihe; wessen Bildschirm aus ist, hört auf zu tippen. Die Halle wird dunkel, die Kamera geht mit bis zu Juno, ihr Bildschirm brennt noch. Dann nah wie in Einstellung 2: Erst hier geht ihr Bildschirm aus, wie eine Röhre. In ihm spiegelt sich ihr Gesicht, das Gesicht vom Titelbild ohne Kapuze und ohne Linie, ihr zugewandt, nur als Raster, das nach hinten dunkler wird und sich auflöst. | Stille (die Musik blendet aus, das Brummen ist weg) |
 | D | **Die Transitachse**, abwärts, die erste Seitenansicht: zuerst nah am Karton (ein Kaktus, eine Tasse und ein Datenstick mit dem Aufkleber `EVAL-7 // DELETE`, gemalt und englisch wie alle Technik der Stadt; eine Sekunde lesbar, nicht kommentiert), dann Juno mit dem Karton im gläsernen Aufzug, die Decks der Ringe rasen vorbei, Hochhäuser dazwischen, Lichtkegel und Schatten unter den Decks; nach unten hin mehr Neon und mehr Lull-Werbung (2026-11-05). **Juno ist die Figur von heute** (2026-11-04): Den gelben Mantel, der in der Halle über ihrem Sessel hing, trägt sie jetzt, die Kapuze unten; ihre Straßenfigur mit Atmen und Blinzeln, dazu der Karton (`art/intro/ride.px.js`). Etwa 14 s, **damit endet der Vorspann** (2026-11-05: Einstellung 6 „heute“ ist gestrichen, das heutige Deck zeigt erst der Prolog); das Bild blendet aus. | Kein Text. Die Melodie `descent`, sie klingt mit dem Bild aus |
-| 7 | **Der Titelbildschirm** mit dem Glass-Sister-Logo (wie bei jedem Start), dann das Menü | Junos Thema |
+| 7 | **Die Karte des Prologs** („Nachtschicht“), dann Junos Wohnung (beim Abspielen aus dem Menü: zurück zum Titelmenü) | |
 
 ## 6. Der Prolog Schritt für Schritt
 

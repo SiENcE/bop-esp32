@@ -39,8 +39,24 @@
     if (shot) shot(ctx, Nagiwa.intro.p, Cutaway.clock.time);
   });
 
-  // The sequence: before the title on the first start, then from the title menu (game/game.js). So far the
-  // shots up to D; the opening has its own music (game/music.js: "opening"), the ride too ("descent"). It ends on the ride; after it the title screen, as on every start.
+  // The studio's logo on every start, before the title screen (game/game.js: the start's `intro`; the title doesn't offer it
+  // again): on black the OneBitKid face builds up as one bit, blinks, and the bit flips to orange with the jingle
+  // (art/intro/onebitkid.px.js, game/music.js "obk"); without the tape The Loonies plays it from. A click or Esc skips it.
+  Cutaway.room("intro_logo", { name: "Intro", color: "#000000",
+    props: [{ id: "obk", image: "intro_obk", at: Nagiwa.at.logo.obk, anchor: [0, 0], baseline: 0 }] });
+  Cutaway.sequence("onebitkid", {
+    steps: [
+      { shot: "onebitkid" },
+      { goto: "intro_logo", transition: false },
+      { play: "obk", wait: false },
+      { wait: 2200 }, { stinger: "obk" }, { wait: 2300 },
+      { fade: "out", ms: 500 },
+    ],
+  });
+
+  // The film: the first act's prologue (game/prolog.js), so it plays whenever a new game begins from the title screen, before
+  // the act's card; the title offers it again. So far the shots up to D; the opening has its own music (game/music.js: "opening"),
+  // the ride too ("descent"). It ends on the ride, in black; the prologue's card follows.
   Cutaway.sequence("intro", {
     steps: [
       { shot: "a1" },
@@ -101,7 +117,7 @@
       { fade: 0, ms: 600, wait: false },
       { float: [0, 1], ms: 3200 },
       { goto: "intro_d", transition: false },
-      // the melody's last note falls in the middle of the lift; it rings out as the picture goes, and the title follows
+      // the melody's last note falls in the middle of the lift; it rings out as the picture goes, and the prologue's card follows
       { float: [0, 1], ms: 11000, wait: false },
       { wait: 9000 },
       { music: { stop: true, fade: 3 } },

@@ -246,6 +246,8 @@ Nagiwa.netz.push(
 
 Cutaway.act("prolog", {
   title: "Prolog", name: "Nachtschicht", room: "flat", actor: "juno",
+  // the intro "Die letzte Schicht" (game/intro.js) on every new game from the title screen, before this card
+  prologue: "intro",
   start: [
     { time: "21:30", day: 1 }, { set: "chits", value: 0 }, { give: "evi_bag", to: "juno" },
     { place: "juno", room: "flat", at: AF.start, face: "ne" },

@@ -34,6 +34,9 @@ Status (2026-12-04):
   written as the user chose (`e8bf0f9`). Still open from the review of 2026-11-10 are the engine's F8 (in part), F9 (in part), F10
   and F11. `sh tools/check.sh` ran on 2026-12-04 up to Chapter 2's main way and was stopped there by the user's choice (its result
   under "Checks"); `sh tools/handoff.sh` is left for the next milestone, by the user's choice.
+- **The opening (2026-12-04, the user's decision):** on every start the studio's OneBitKid logo (as in The Loonies, without
+  its tape; `onebitkid` in `game/intro.js`), then the title; the intro "Die letzte Schicht" is the prologue act's `prologue`, so it
+  plays on every new game from the title (the menu's "Vorgeschichte ansehen" plays it again). Engine `8e8acda` (`introMenu: false`).
 - **Checks:** after the code review (2026-12-04), `sh tools/check.sh` up to Chapter 2's main way, then stopped by the user's choice:
   validate 0 errors, 11 warnings; doc-lint 0 errors; the prologue 78612 states and both its click paths; `spiel.json` all passed;
   Chapter 1 main 115984, roof 52394, zeitung 41712, imai 37158, traeger 12446, varga 109103, tide 142246, motte 33430, vesper 34258

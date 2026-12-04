@@ -359,7 +359,7 @@ Die „Rätsel" hier sind der Umriss; jedes Kapitel bekommt später ein eigenes 
 **Bringt bei:** das Deck und EVI, Feed-Modus (zusehen, zuhören, markieren, aufzeichnen), Verkaufen,
 Straßenmodus.
 
-- **Vorspann (vor dem Titel, überspringbar):** dreieinhalb Jahre früher. Die Beobachtungshalle von Nagi·wa:
+- **Vorspann (vor dem Prolog, überspringbar):** dreieinhalb Jahre früher. Die Beobachtungshalle von Nagi·wa:
   Reihen von Menschen mit Implantaten vor Wänden voller Kamerabilder, Juno mittendrin. Die letzte
   Schicht. Eine Durchsage: „Ab morgen übernimmt die automatische Auswertung. Nagi·wa dankt Ihnen für
   Ihren Dienst." Die Bildschirme gehen einer nach dem anderen aus. Juno fährt mit ihrem Karton hinunter, und
@@ -693,8 +693,9 @@ Optional, über die Kapitel verteilt; jede zeigt auch etwas von der Stadt.
 
 - **Der Vorspann „Die letzte Schicht"** (`docs/kapitel0-design.md` §5) beginnt mit einem einzigen, langsamen Flug
   tief über das Lichtermeer zum Turm und durch ein grünes Fenster in die Beobachtungshalle, in der Stimmung eines
-  Neo-Noir-Vorspanns, mit eigenen Bildern. Er läuft nur beim ersten Start von selbst und ist im Menü wieder
-  abspielbar; der Titelbildschirm mit dem Glass-Sister-Logo kommt bei jedem Start.
+  Neo-Noir-Vorspanns, mit eigenen Bildern. Er läuft bei jedem neuen Spiel aus dem Titelmenü vor dem Prolog und ist
+  im Menü wieder abspielbar (2026-12-04; vorher nur beim ersten Start); beim Start des Spiels kommen das Logo von
+  OneBitKid und der Titelbildschirm mit dem Glass-Sister-Logo.
 - **Was das Beobachter-Implantat ist** (klärt §6, Punkt 4, und Kapitel 3): **Lull ist das Beobachter-Implantat in
   billig.** Nagi·wa hat Lull aus dem Beobachterprogramm gebaut und das Wachsein herausgenommen; deshalb sprechen
   beide dasselbe Protokoll. Das Implantat kann wach Kameras verbinden, Markierungen ins eigene Auge legen und den

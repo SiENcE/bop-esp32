@@ -45,6 +45,8 @@ Nagiwa.at = {
   kessel_lobby: fromLayout(Nagiwa.layouts.kessel_lobby),
   // the observation hall, the intro's shot 1 (art/rooms/hall.map.js, game/rooms/hall.layout.js)
   hall: fromLayout(Nagiwa.layouts.hall),
+  // the studio's logo before the title (game/intro.js), its 54x56 pixels in the middle of the screen
+  logo: { obk: [133, 62] },
   // the 4th floor's landing in the Wohnblock Lerche (art/rooms/lerche_flur.map.js, game/rooms/lerche_flur.layout.js)
   lerche_flur: fromLayout(Nagiwa.layouts.lerche_flur),
   // Ines' flat, 4B (art/rooms/ines_wohnung.map.js, game/rooms/ines_wohnung.layout.js); the fridge's upper part has the napkin

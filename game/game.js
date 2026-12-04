@@ -30,9 +30,10 @@
   Cutaway.start({
     width: 320, height: 180, id: "glass-sister", version: 3, language: "de", languages: ["de"],
     actor: "juno", party: ["juno"], dev: true, title: Nagiwa.title,
-    // the intro (game/intro.js): by itself on the first start only, then from the menu; the splash comes after it
-    intro: "intro",
-    // browsers allow sound only after a click: on black, only when the intro is about to play, or it would be silent
+    // on every start the studio's logo (game/intro.js "onebitkid"), not offered again on the title; the splash comes after it.
+    // The intro film is the first act's prologue (game/prolog.js): every new game from the title begins with it
+    intro: "onebitkid", introAlways: true, introMenu: false,
+    // browsers allow sound only after a click: on black, before the logo, or its jingle would be silent
     gate: { introOnly: true, prompt: "Klicken zum Starten" },
   });
 })();
