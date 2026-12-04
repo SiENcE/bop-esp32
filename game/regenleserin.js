@@ -15,6 +15,14 @@ Nagiwa.talkTree("regenleserin", [
     { if: "day=4", then: [R("Heute schmeckt es nach gar nichts, nicht mal nach Rost."), "Ist das gut?", R("Das hatte ich noch nie, in all den Jahren nicht."),
       R("Da oben dreht keiner ohne Grund den Hahn zu."), R("Wenn der Regen so still wird, dann räumt jemand auf."), "Was räumen sie auf?",
       R("Frag mich morgen, Kind. Morgen liegt es mir auf der Zunge.")] },
+    // Chapter 2 (kapitel2-design §7): Friday's nothing explained, the forgery as ink, the pump hall Teo comes from
+    { if: "day=5", then: [R("Heute schmeckt es nach Eisen und nach Kalk, wie eine alte Treppe."), "...", R("Freitag hat's nach nichts geschmeckt. Jetzt weißt du, warum, Kind.")] },
+    { if: "day=6", then: [R("Heute schmeckt es nach Druckerschwärze, frisch und viel zu viel davon."), "Schmeckt es nach Zeitung?",
+      R("Es schmeckt nach einer Geschichte, Kind, die einer über Nacht gedruckt hat."),
+      // until Lantern breaks into every channel at 22:00 (game/kapitel2_rauschen.js)
+      { if: ["time>=18:00", "time<22:00"], then: [R("Unten im Wasser wohnt einer, der hört alles mit. Der ist jetzt still.")] }] },
+    { if: "day=7", then: [R("Heute schmeckt es nach Salz, wie die Pumpenhalle, wenn sie überläuft."), "Da arbeitet Teo.", R("Ich weiß, Kind. Darum schmeck ich so genau hin."),
+      { if: "moment:teo_monday", then: [R("Er hat die Leiter noch gefunden. Gut.")] }] },
   ]],
   ["„Woher kommt das alles?“", [R("Von oben, Kind. Alles fällt nach unten, und mit jedem Ring wird es billiger.")], [
     ["„Und welcher Ring schmeckt wonach?“", [R("Jeder Ring schmeckt nach dem, was er sich leisten kann. Frag mich einen.")], [

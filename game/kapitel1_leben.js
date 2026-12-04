@@ -131,6 +131,11 @@ const BAO = [
     B("Wie immer?"), "Wie immer.", "Sie ist heiß und salzig.", B("Du guckst, als hättest du was gesehen."), "Ich guck immer so.", B("Eben.")] },
   { if: "day=3", then: [B("Lou fragt, ob du krank bist. Du isst so schnell."), "Ich hab zu tun.", B("Zu tun hat man. Essen muss man.")] },
   { if: "day=4", then: [B("Brühe."), "Danke.", "...", B("Heute ist es still. Iss langsam.")] },
+  // Chapter 2 (kapitel2-design §7), when he is there (after the raid he is away on Saturday and Sunday, and Monday's line is
+  // game/kapitel2_folgen.js): he saw she was gone all night, he says nothing, he sees she doesn't sleep
+  { if: "day=5", then: [B("Juno! Lou hat gefragt, wo du die ganze Nacht warst."), "Unterwegs.", B("Unterwegs. Das sagt mein Alter auch, wenn er beim Würfeln war."), B("Iss erst mal.")] },
+  { if: "day=6", then: ["Er stellt mir die Schale hin und sagt kein Wort.", "Bei Bao ist das lauter als jede Frage."] },
+  { if: "day=7", then: [B("Iss. Du siehst aus wie dein Bruder."), "So schlimm?", B("Schlimmer. Der schläft wenigstens.")] },
 ];
 for (const id of ["bao", "cart"]) {
   const h = street[id], verb = id === "bao" ? "talk" : "use", before = h[verb];

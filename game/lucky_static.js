@@ -29,6 +29,10 @@ Nagiwa.talkTree("mei", [
     { if: "day=3", then: [M("Der Sohn vom Fischmann ist nicht aufgewacht."), "Sinker?", M("Ruhe-Erschöpfung, sagen die von Nagi·wa. Seit Sonntag liegt er da und lächelt."),
       M("Der Fischmann steht trotzdem am Stand. Was soll er sonst machen.")] },
     { if: "day=4", then: [M("Nichts. Heute hört man gar nichts."), M("Man hört keine Streife und keine Sirene. Sogar die zwei da reden nicht."), "Ist das gut?", M("Das weiß ich nicht. Das Y flackert jedenfalls noch.")] },
+    // Chapter 2: what she hears, passed on like change
+    { if: "day=5", then: [M("Revier 9 war heute zweimal da. Die haben nichts getrunken und nichts gefragt."), "Was wollten sie dann?", M("Gucken, wer guckt.")] },
+    { if: "day=6", then: [M("Der Fischmann war da. Sein Sohn liegt jetzt auf einer Station."), "Darf er ihn besuchen?", M("Nein. Aber die Rechnung kommt pünktlich.")] },
+    { if: "day=7", then: [M("Die Hälfte schläft, bevor das erste Bier leer ist."), "Und die andere Hälfte?", M("Die guckt Fernsehen und glaubt alles.")] },
   ]],
   ["„Läuft der Fernseher eigentlich immer?“", [M("Immer. Einmal hab ich ihn ausgemacht."), M("Zehn Minuten später kam einer und hat gefragt, ob was kaputt ist."), "Wer?", M("Freundlich war er. Die sind immer freundlich.")]],
 ]);
@@ -63,6 +67,10 @@ Cutaway.actor("stamm_b", { name: "Anonyme Stammgästin", color: "#c0b0d0", room:
       SB("Er schläft. Ich erzähl's ihm trotzdem."), "Was denn?", SB("Wie's war, vorher. Er hat's vergessen, ich nicht.")] },
     { if: "day=3", then: [SB("Er hat heute im Schlaf gelacht."), SB("Vierzig Jahre kenn ich den. Der lacht nicht.")] },
     { if: "day=4", then: [SB("Heute redet keiner. Nicht mal ich."), "..."] },
+    // Chapter 2 (kapitel2-design §7): he talks in his sleep now, and what he says is what the sleepers saw (story: why they watch)
+    { if: "day=5", then: [{ say: "stamm_a", text: "Sie geht zur Treppe." }, SB("Er redet nie im Schlaf. Nie."), "..."] },
+    { if: "day=6", then: [SB("Er hat wieder geredet. Zwei Wörter hat er gesagt: kein Rollstuhl."), "...", SB("Vierzig Jahre kenn ich ihn, und jetzt redet er im Schlaf mehr als wach.")] },
+    { if: "day=7", then: [SB("Heute schläft er ruhig."), "Und du?", SB("Ich erzähl ihm, wie's vorher war. Einer muss es ja wissen.")] },
   ] });
 
 Object.assign(Cutaway.room.get("lucky_static").hotspots, {

@@ -33,6 +33,10 @@ Nagiwa.talkTree("motte_mehr", [
     { if: "day=2", then: [M("Frau Haldane sagt nachts nicht hallo. Tagsüber immer."), "Sie ist müde.", M("Nachts geht sie an mir vorbei wie an einer Wand.")] },
     { if: "day=3", then: [M("Im Haus gegenüber haben sie heute die Rollos runter. Alle, auf einmal."), "Warum?", M("Sagt keiner. Das ist ja das Komische.")] },
     { if: "day=4", then: [M("Keine Streife auf der Kowalski. Den ganzen Abend. Ich hab gezählt."), "Vielleicht haben die frei.", M("Die haben nie frei.")] },
+    // Chapter 2: what he counts, without knowing what it means (the empty mailboxes, Frau Haldane's Sunday, CAM 14 gone dark)
+    { if: "day=5", then: [M("Heute kam keine Post, für keinen. Ich hab alle Kästen gezählt."), "Vielleicht kommt samstags nichts.", M("Mahnungen kommen immer.")] },
+    { if: "day=6", then: [M("Frau Haldane schläft heute nicht. Sie sitzt an der Tür und wartet."), "Worauf?", M("Auf einen Brief, sagt sie. Dabei kommt sonntags gar keine Post.")] },
+    { if: "day=7", then: [M("Bei der Kamera über der Treppe ist das rote Licht aus."), "Seit wann?", M("Seit heute Nacht. Ich merk's, weil ich ihr immer winke.")] },
   ]],
 ]);
 })();

@@ -262,6 +262,10 @@ Cutaway.actor("prediger", { name: "Der Prediger", color: "#d8c8a0", room: "drain
     { if: "day=2", then: [{ say: "prediger", text: "Neun Tage! Neun Tage wach, und ich sehe klarer als ihr alle! Kaffee?" }, "Was ist da drin?", { say: "prediger", text: "Alles, was nicht schläft." }] },
     { if: "day=3", then: [{ say: "prediger", text: "Zehn Tage. Sie sagen, wer schläft, sieht nichts. Falsch! Wer schläft, sieht was anderes!" }, "Woher willst du das wissen?", { say: "prediger", text: "Ich weiß es nicht. Ich glaube es. Das ist billiger. Kaffee?" }] },
     { if: "day=4", then: [{ say: "prediger", text: "Elf Tage. Da hinten steht jemand, und der kichert." }, "Da steht niemand.", { say: "prediger", text: "Das sagt er auch." }] },
+    // Chapter 2 (kapitel2-design §7): wrong in his reasons, right in his suspicion
+    { if: "day=5", then: [{ say: "prediger", text: "Zwölf Tage! Die Schläfer reden von einer Frau auf einem Bahnsteig!" }, "Welche Schläfer?", { say: "prediger", text: "Alle! Sie wissen es nur selbst nicht. Kaffee?" }] },
+    { if: "day=6", then: [{ say: "prediger", text: "Dreizehn Tage. Heute zeigen sie euch einen Mann im Rollstuhl. Glaubt ihr das?" }, "Du glaubst doch alles.", { say: "prediger", text: "Alles, was nicht im Fernsehen kommt." }] },
+    { if: "day=7", then: [{ say: "prediger", text: "Vierzehn Tage! Er zeigt es euch, damit ihr es seht! Bleibt wach!" }, "Wen meinst du?", { say: "prediger", text: "Den, der gestern um zehn im Radio war! Du hast ihn doch auch gehört." }] },
   ] });
 // every hotspot here is a stall, a counter, a flight of stairs or a curtain seen from above: a box, so a rect is its shape
 Cutaway.room("drain_market", { name: "Drain-Markt", background: "drain_market_bg", size: AM.size, walk: AM.walk, holes: AM.holes,
