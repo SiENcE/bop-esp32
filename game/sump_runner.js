@@ -180,11 +180,12 @@
       start: { name: "Start", rect: A.start, use: [{ sump: "start" }] },
       quit: { name: "Aufhören", rect: A.quit, use: [{ goto: "lerche_eg", at: A_EG.arcade, face: "ne", transition: "dissolve" }] },
     } });
-  // the keyboard: the arrows (or WASD) move, Enter or Space is START, while the cabinet is open and nothing is being said
+  // the keyboard: the arrows (or WASD) move, Enter or Space is START, while the cabinet is open and nothing is being said; the engine's
+  // one rule for "the player may act now" (no menu, no card, no script running), as for a click on its buttons
   /** @type {Record<string, string>} */
   const KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", Enter: "start", Space: "start" };
   Cutaway.events.on("key", (/** @type {{code: string}} */ e) => {
-    if (Cutaway.scene.room?.id !== "sump_runner" || !KEYS[e.code]) return;
+    if (Cutaway.scene.room?.id !== "sump_runner" || !KEYS[e.code] || !Cutaway.ui.canAct()) return;
     Cutaway.script.run([{ sump: KEYS[e.code] }]);
   });
 
