@@ -1,5 +1,6 @@
 // lerche_eg: a new room baked from its map (art/rooms/lerche_eg.map.js), made by tools/new-room.mjs: its picture, walk area, props and lamps
-// come from the bake (game/rooms/lerche_eg.layout.js, Nagiwa.at.lerche_eg). Its looks; no way in yet.
+// come from the bake (game/rooms/lerche_eg.layout.js, Nagiwa.at.lerche_eg). Its looks and the arcade cabinet (game/sump_runner.js); the
+// way in by the house door's code, and up to Ines' floor, are Chapter 2's (game/kapitel2_lerche.js).
 "use strict";
 
 (function () {

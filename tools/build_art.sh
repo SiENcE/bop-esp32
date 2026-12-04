@@ -27,34 +27,41 @@ PXL="node .claude/skills/claude-pxl/bin/pxl.js"
 ATLAS="node lib/cutaway/tools/build-atlas.mjs"
 mkdir -p assets build/art
 
+# A pxl build, its last line shown. Piped into tail, a failed build counted for set -e only as tail's exit: the script went on
+# and packed an atlas without the failed file's pictures. Now what pxl said is shown and the build stops.
+px() {
+    out=$($PXL build "$@" --no-preview 2>&1) || { printf '%s\n' "$out"; echo "build_art: pxl failed on $1, nothing packed" >&2; exit 1; }
+    printf '%s\n' "$out" | tail -n 1
+}
+
 test_art() {
     rm -rf build/art/test
-    $PXL build art/test/street.px.js --out build/art/test --no-preview | tail -n 1
+    px art/test/street.px.js --out build/art/test
     $ATLAS build/art/test assets/test.js --only "street_*,juno_*"
 }
 
 characters() {
     rm -rf build/art/characters
-    $PXL build art/characters/juno.px.js --out build/art/characters --no-preview | tail -n 1    # 50 px (H1c)
-    $PXL build art/characters/feed_people.px.js --out build/art/characters --no-preview | tail -n 1
-    $PXL build art/characters/motte.px.js --out build/art/characters --no-preview | tail -n 1        # Motte (H3)
-    $PXL build art/characters/bao.px.js --out build/art/characters --no-preview | tail -n 1          # Bao (H3)
-    $PXL build art/characters/drone.px.js --out build/art/characters --no-preview | tail -n 1        # the patrol drone (the title)
-    $PXL build art/characters/stadt_people.px.js --out build/art/characters --no-preview | tail -n 1 # the city's four (Chapter 1)
-    $PXL build art/characters/lucky_people.px.js --out build/art/characters --no-preview | tail -n 1 # LUCKY STATIC's: Mei and the regulars (Chapter 1)
-    $PXL build art/characters/okonkwo.px.js --out build/art/characters --no-preview | tail -n 1      # Okonkwo, job B (Chapter 1)
-    $PXL build art/characters/tide_people.px.js --out build/art/characters --no-preview | tail -n 1  # Morrow, the Tidewater boy, Ratz, the patrol car (job B)
-    $PXL build art/characters/sable.px.js --out build/art/characters --no-preview | tail -n 1        # Sable, behind the desk in the booth (job A)
-    $PXL build art/characters/teo.px.js --out build/art/characters --no-preview | tail -n 1          # Teo, Juno's brother (Chapter 1)
-    $PXL build art/characters/schlaefer.px.js --out build/art/characters --no-preview | tail -n 1    # the sleeper behind the laundromat's counter (Chapter 1)
-    $PXL build art/characters/ines_waschsalon.px.js --out build/art/characters --no-preview | tail -n 1 # Ines in the laundromat, from behind (Chapter 1)
-    $PXL build art/characters/haldane.px.js --out build/art/characters --no-preview | tail -n 1      # Frau Haldane asleep on her feet, her papers (Chapter 1)
-    $PXL build art/characters/lantern.px.js --out build/art/characters --no-preview | tail -n 1      # Lantern in his wheelchair in his caravan (Chapter 2)
-    $PXL build art/characters/quiet.px.js --out build/art/characters --no-preview | tail -n 1        # the Quiet at street size, the leader and his men (Chapter 2)
-    $PXL build art/characters/k2_folgen.px.js --out build/art/characters --no-preview | tail -n 1    # Varga's man, Kessler from above (Chapter 2)
-    $PXL build art/characters/klinik.px.js --out build/art/characters --no-preview | tail -n 1       # Lull-Klinik 9-Ost: Marit behind the glass, the waiting (Chapter 2)
-    $PXL build art/characters/juno_top.px.js --out build/art/characters --no-preview | tail -n 1     # Juno from above (the Drain Market)
-    $PXL build art/characters/markt_people.px.js --out build/art/characters --no-preview | tail -n 1 # the Drain Market's people from above
+    px art/characters/juno.px.js --out build/art/characters    # 50 px (H1c)
+    px art/characters/feed_people.px.js --out build/art/characters
+    px art/characters/motte.px.js --out build/art/characters        # Motte (H3)
+    px art/characters/bao.px.js --out build/art/characters          # Bao (H3)
+    px art/characters/drone.px.js --out build/art/characters        # the patrol drone (the title)
+    px art/characters/stadt_people.px.js --out build/art/characters # the city's four (Chapter 1)
+    px art/characters/lucky_people.px.js --out build/art/characters # LUCKY STATIC's: Mei and the regulars (Chapter 1)
+    px art/characters/okonkwo.px.js --out build/art/characters      # Okonkwo, job B (Chapter 1)
+    px art/characters/tide_people.px.js --out build/art/characters  # Morrow, the Tidewater boy, Ratz, the patrol car (job B)
+    px art/characters/sable.px.js --out build/art/characters        # Sable, behind the desk in the booth (job A)
+    px art/characters/teo.px.js --out build/art/characters          # Teo, Juno's brother (Chapter 1)
+    px art/characters/schlaefer.px.js --out build/art/characters    # the sleeper behind the laundromat's counter (Chapter 1)
+    px art/characters/ines_waschsalon.px.js --out build/art/characters # Ines in the laundromat, from behind (Chapter 1)
+    px art/characters/haldane.px.js --out build/art/characters      # Frau Haldane asleep on her feet, her papers (Chapter 1)
+    px art/characters/lantern.px.js --out build/art/characters      # Lantern in his wheelchair in his caravan (Chapter 2)
+    px art/characters/quiet.px.js --out build/art/characters        # the Quiet at street size, the leader and his men (Chapter 2)
+    px art/characters/k2_folgen.px.js --out build/art/characters    # Varga's man, Kessler from above (Chapter 2)
+    px art/characters/klinik.px.js --out build/art/characters       # Lull-Klinik 9-Ost: Marit behind the glass, the waiting (Chapter 2)
+    px art/characters/juno_top.px.js --out build/art/characters     # Juno from above (the Drain Market)
+    px art/characters/markt_people.px.js --out build/art/characters # the Drain Market's people from above
     # Ines's handover reaches past her on one side: its anchor keeps her feet where her other sprites have them (15 wide, 22 high)
     echo '{"anchor":[7,22]}' > build/art/characters/anims/ines_feed_give.anchor.json
     # seen from above the ground point is under the figure, in the middle of its frame, not at its foot
@@ -65,32 +72,32 @@ characters() {
 
 ui() {
     rm -rf build/art/ui
-    $PXL build art/ui/zooms.px.js --out build/art/ui --no-preview | tail -n 1
-    $PXL build art/ui/hud.px.js --out build/art/ui --no-preview | tail -n 1
-    $PXL build art/ui/looks.px.js --out build/art/ui --no-preview | tail -n 1
-    $PXL build art/ui/look_strasse.px.js --out build/art/ui --no-preview | tail -n 1   # the look down from the ledge
-    $PXL build art/ui/look_balkon.px.js --out build/art/ui --no-preview | tail -n 1    # the look from Ines' balcony (Chapter 2)
-    $PXL build art/ui/items.px.js --out build/art/ui --no-preview | tail -n 1          # what is in the bag (Chapter 1)
-    $PXL build art/ui/look_zeitung.px.js --out build/art/ui --no-preview | tail -n 1   # Frau Haldane's newspaper, every face marked (Chapter 1)
-    $PXL build art/ui/look_traeger.px.js --out build/art/ui --no-preview | tail -n 1   # the white carriers at the house opposite (Chapter 1)
-    $PXL build art/ui/sump_runner.px.js --out build/art/ui --no-preview | tail -n 1   # the SUMP RUNNER cabinet and its game's pieces (Chapter 2)
+    px art/ui/zooms.px.js --out build/art/ui
+    px art/ui/hud.px.js --out build/art/ui
+    px art/ui/looks.px.js --out build/art/ui
+    px art/ui/look_strasse.px.js --out build/art/ui   # the look down from the ledge
+    px art/ui/look_balkon.px.js --out build/art/ui    # the look from Ines' balcony (Chapter 2)
+    px art/ui/items.px.js --out build/art/ui          # what is in the bag (Chapter 1)
+    px art/ui/look_zeitung.px.js --out build/art/ui   # Frau Haldane's newspaper, every face marked (Chapter 1)
+    px art/ui/look_traeger.px.js --out build/art/ui   # the white carriers at the house opposite (Chapter 1)
+    px art/ui/sump_runner.px.js --out build/art/ui   # the SUMP RUNNER cabinet and its game's pieces (Chapter 2)
     $ATLAS build/art/ui assets/ui.js --only "zoom_*,ui_*,look_*,inv_*"
 }
 
 title() {
     rm -rf build/art/title
-    $PXL build art/ui/splash.px.js --out build/art/title --no-preview | tail -n 1
-    $PXL build art/ui/logo.px.js --out build/art/title --no-preview | tail -n 1
+    px art/ui/splash.px.js --out build/art/title
+    px art/ui/logo.px.js --out build/art/title
     # the menu screen's backdrop: Kowalski Street whole, baked tall and brought down to 320x180
-    $PXL build art/ui/title_bg.px.js --out build/art/title --no-preview | tail -n 1
+    px art/ui/title_bg.px.js --out build/art/title
     node tools/title-backdrop.mjs build/art/title/anims
     $ATLAS build/art/title assets/title.js --only "splash_bg,title_logo,title_bg"
 }
 
 deck() {
     rm -rf build/art/deck
-    $PXL build art/ui/deck.px.js --out build/art/deck --no-preview | tail -n 1
-    $PXL build art/ui/deck_wallpaper.px.js --out build/art/deck --no-preview | tail -n 1
+    px art/ui/deck.px.js --out build/art/deck
+    px art/ui/deck_wallpaper.px.js --out build/art/deck
     # the roof of today comes from the old photo's code (the room dach)
     $ATLAS build/art/deck assets/deck.js --only "deck_*,evi_*,dach_bg,dach_heute,dach_heute_leer,dach_juno,dach_teo"
 }
@@ -98,7 +105,7 @@ deck() {
 intro() {
     rm -rf build/art/intro_game
     for f in art/intro/*.px.js; do
-        $PXL build "$f" --out build/art/intro_game --no-preview | tail -n 1
+        px "$f" --out build/art/intro_game
     done
     $ATLAS build/art/intro_game assets/intro.js --only "intro_*"
 }
@@ -106,7 +113,7 @@ intro() {
 cams() {
     rm -rf build/art/cams
     for f in art/cams/*.px.js; do
-        $PXL build "$f" --out build/art/cams --no-preview | tail -n 1
+        px "$f" --out build/art/cams
     done
     $ATLAS build/art/cams assets/cams.js --only "cam*"
 }
@@ -117,7 +124,7 @@ mock() {
     set -- art/mock/*.px.js
     if [ ! -e "$1" ]; then rm -f assets/mock.js; echo "art/mock/ is empty: no assets/mock.js (index.html loads none)"; return 0; fi
     for f in art/mock/*.px.js; do
-        $PXL build "$f" --out build/art/mock --no-preview | tail -n 1
+        px "$f" --out build/art/mock
     done
     $ATLAS build/art/mock assets/mock.js --only "mock_*"
 }

@@ -63,6 +63,8 @@ const MEASURE = () => {
 };
 
 const lines = [];
+/** @type {string[]} the page's errors (a script that threw, a console.error): the numbers of a room that failed are no measure */
+let errors = [];
 try {
   await chrome.open(pathToFileURL(resolve("index.html")).href + "?manual&nointro&act=kapitel1");
   for (let i = 0; i < 100 && !(await chrome.ev("!!Cutaway.scene.room")); i++) await sleep(100);
@@ -85,7 +87,13 @@ try {
     }
   }
 } finally {
+  errors = [...chrome.errors];
   await chrome.close();
 }
 writeFileSync(`${OUT}/report.txt`, lines.join("\n") + "\n");
 console.log(lines.join("\n"));
+if (errors.length) {
+  for (const e of errors) console.error(e);
+  console.error(`hotspot-audit: ${errors.length} error(s) in the page`);
+  process.exitCode = 1;
+}

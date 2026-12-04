@@ -3,7 +3,7 @@
 // What Juno finds, she can take when she finds it: nothing here waits for an earlier click (CLAUDE.md, conventions). So each thing has its own flag.
 //   got_ausweis, got_haken   Juno has taken the ID, the lift's key (from the prologue on: Chapter 1 keeps them)
 //   window_open, ladder_down   the way up to the roof
-//   traeger     the white carriers, Thursday night: watched | filmed | girl
+//   the white carriers, Thursday night: no flag of their own; filmed, the clip is in the CACHE (cache_clip_traeger)
 //   imai_step   the woman who remembers: 0, 1 she has told it, 2 Juno found the street and the night, 3 she told her (imai_told: truth | dream)
 //   link_cam14, news_who, news_stack   the newspaper war: she has glassed her own block; she has seen who it is; she has seen the stack
 // Each story here is a thread of its own, independent of the others: together they would multiply each other's states beyond what
