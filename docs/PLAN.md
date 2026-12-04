@@ -1,6 +1,6 @@
 # Plan: Glass Sister on Cutaway.js
 
-Status (2026-12-03):
+Status (2026-12-04):
 
 - **Done:** H0, H1, H1c, H2, H2b, H2c; H3 (the prologue solves and plays from the title screen); H4 (Chapter 1, painted, every thread
   solved alone); **H5 (Chapter 2 "Aufnahme")**, played through by the user, his decisions in `docs/story.md` §10h. After the review of
@@ -15,18 +15,24 @@ Status (2026-12-03):
   left open is settled with them (review §4.2): job B ends on Friday, Chapter 2's threads and tools (Sable's search and sale, Frau
   Haldane, the 24-hour shop, the way to Lantern, the forgery's PRÜFEN, anonymising, 4B) end on Monday night, the old unread dots stay
   in their chapters; the world stays (the dead cameras, the tape, the paper boat, the window, the hook).
-- **Open:** E-d (C12, C13: dialogue v2 and the node editor), E-e, C14 (the controller, before R0), R0 (the demo build). Across the
-  chapter line not yet: the prologue into Chapter 1 (87 ways; Chapter 1's runs still begin from its own start).
+- **Open:** E-d (C12, C13: dialogue v2 and the node editor), C14 (the controller, before R0), R0 (the demo build). E-e only in
+  part: the Iso tab was built in the game (`game/editor/iso.js`: a map edited over its picture, New map, "Where from?", the bake as a
+  studio task), not in the engine with a demo room. Across the chapter line not yet: the prologue into Chapter 1 (87 ways; Chapter
+  1's runs still begin from its own start).
 - **Now:** H6 (Chapter 3 "Lull"). Its design is drafted (`docs/kapitel3-design.md`, the user's decisions in story §10l), every new place
   has an approved block sketch or mockup (the dream's three states, the checkpoint's long hall, the basin room, the walkway to the
-  Flutwerk, a maintenance camera, the station), and the build is planned in steps (§4, "H6 in steps"). H6.1 is done; H6.2, the dream as a spike, is built (`game/traum.js`: the three states, one picture, CAM 33, reached through all of
-  them; for now the bed leads in on Tuesday from 01:00 without Lull) and waits for the user to try it by hand. **Next:** H6.3, the pump hall.
+  Flutwerk, a maintenance camera, the station), and the build is planned in steps (§4, "H6 in steps"). H6.1 and H6.2 are done:
+  the dream as a spike (`game/traum.js`: the three states, one picture, CAM 33, reached through all of them; for now the bed leads in
+  on Tuesday from 01:00 without Lull), after the user tried it with its ways in, through and out as he asked (the slow black, the
+  tunnel ending in a white flash, the picture falling out on waking). Beside it, Chapter 2's beginning: in place of the card on black
+  the way home (`game/heimweg.js`, a draft after the user's notes of 2026-12-01 and 12-02: the roof seen from behind, the reverse
+  shot from outside in the rain, its music `heimweg`). **Next:** H6.3, the pump hall.
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and
   after and its own commit (listed there). **Still open:** S8, people who answer nothing in Chapter 2: the user wants lines written
-  for them, proposed on 2026-12-04 and waiting for his approval. Before the next milestone `sh tools/check.sh` and
-  `sh tools/handoff.sh` must run whole: since the sync only validate, the click paths and the solver of Chapter 1's thread imai ran.
+  for them, proposed on 2026-12-04 and waiting for his approval. `sh tools/check.sh` runs whole since 2026-12-04 (its result goes
+  under "Checks"); `sh tools/handoff.sh` is left for the next milestone, by the user's choice.
 - **Checks:** the last full run (2026-11-23): `sh tools/check.sh` ALL PASSED (validate 0 errors, 10 warnings; doc-lint 0 errors; the
   prologue 78612 states; Chapter 1 main 115984, roof 52394, zeitung 41712, imai 37158, traeger 12446, varga 109103, tide 142246, motte
   33430, vesper 34258; Chapter 2 main 215148, stick 93050, lantern 271112, the shop 50020, haldane 104272, teo 22074 and the runs of
@@ -100,25 +106,26 @@ From the engine (`docs/reference.md` there):
 
 ## 2. Engine work (in `B:\Github_my\cutaway\`)
 
-Each item: what it is, its data, and how the tools see it. Order = build order.
+Each item: what it is, its data, and how the tools see it. Order = build order. ✔ built (C1 to C11 in E-a to E-c, C15 on
+2026-11-23); C12 to C14 are open.
 
 | # | Feature | Sketch | Tools |
 |---|---|---|---|
-| **C1** | **Number conditions** | `"chits>=80"`, `"day=2"`, `"tick<88"` beside the existing `"count=3"`; `{ inc, by }` exists | validate parses them |
-| **C2** | **Diagonal facings** | costume keys `se`, `ne` (mirrored to `sw`, `nw`), chosen from the walk direction. Facing `"se"` etc. in scripts. Walking on 2:1 at matched x/y speeds. Back-compat: `right/left/up/down` unchanged. | demo: an iso room |
-| **C3** | **Prop parts and occlusion** | a prop with `parts: [{ image, baseline }]`, or a `front` mask drawn over actors whose feet are above its line, so Juno can walk behind a cart and in front of its wheel | validate: parts inside the prop |
-| **C4** | **Game time and routines** | `Cutaway.time`, separate from the frame clock: a day and a tick (15 min). Script steps `{ time: "+1" }`, `{ time: "22:00" }`, `{ day: "+1", at: "18:00" }`. Conditions `"time>=22:00"`, `"day=2"`. `Cutaway.routine(actor, [{ day, from, to, room, at, path, anim, say, moment }])`: where an actor is and what it does at every tick. An actor's room and position follow the routine when the time changes. Saved with the state. | the solver steps time as an action ("wait one tick", "skip to the next change") and sees the routine's state as a function of the tick |
-| **C5** | **Moments** | named events a routine or script emits (`moment: "kessler_ring"`) with day, tick and room. `Cutaway.moments.log` keeps them. Conditions: `"seen:kessler_ring"`, `"moment:kessler_ring"` (it happened). Generic, so another game can use it for a stage play or a clock tower. | solver: moments are flags with a time |
-| **C6** | **Watching rooms** | a room with `observe: true`: no played actor is drawn or walks. The left click and the hover go to game hooks (`Cutaway.observe.on("click", fn)`), so the game decides tag, zoom or steer. Actors in it run their routines and paths. | play.mjs: clicks in watching rooms |
-| **C7** | **Post-effects** | `room.post: [{ palette: [...], dither: "bayer4" }, { scanlines: 2 }, { noise: 0.05 }, { roll: { speed, depth } }, { vignette: 0.3 }, { bloom }]` over the room and its actors, under the UI. A pure function of the frame clock, so screenshots repeat. `Cutaway.post.add(name, fn)` for a game's own pass. `tape` may become one of them. | off in the Node tools, as fades are |
-| **C8** | **Overheard lines** | `say` with a `from` point (the speaker) and a room `mic: [x, y]` (the camera). The text loses words with distance and noise (`garble: 0..1`, deterministic per line and listener), and can show in a fixed bar instead of over the speaker (`lineAt: "bar"`, a UI hook). | validate: both texts in i18n |
-| **C9** | **Screen-space overlays** | actors' and hotspots' screen boxes and labels as an API for a game's overlay layer (`Cutaway.room.boxes()`), and a z-band for it between post-effects and UI | — |
-| **C10** | **Game settings** | a game adds its own options to the settings pages (`Cutaway.settings.define("violence", { page: "content", pageLabel: "Inhalt", label: "Gewalt", options: [["bars", "mit Balken"], ["shown", "gezeigt"]], default: "bars" })`); conditions `"setting:violence=bars"` | the solver plays with the defaults |
+| **C1** ✔ | **Number conditions** | `"chits>=80"`, `"day=2"`, `"tick<88"` beside the existing `"count=3"`; `{ inc, by }` exists | validate parses them |
+| **C2** ✔ | **Diagonal facings** | costume keys `se`, `ne` (mirrored to `sw`, `nw`), chosen from the walk direction. Facing `"se"` etc. in scripts. Walking on 2:1 at matched x/y speeds. Back-compat: `right/left/up/down` unchanged. | demo: an iso room |
+| **C3** ✔ | **Prop parts and occlusion** | a prop with `parts: [{ image, baseline }]`, or a `front` mask drawn over actors whose feet are above its line, so Juno can walk behind a cart and in front of its wheel | validate: parts inside the prop |
+| **C4** ✔ | **Game time and routines** | `Cutaway.time`, separate from the frame clock: a day and a tick (15 min). Script steps `{ time: "+1" }`, `{ time: "22:00" }`, `{ day: "+1", at: "18:00" }`. Conditions `"time>=22:00"`, `"day=2"`. `Cutaway.routine(actor, [{ day, from, to, room, at, path, anim, say, moment }])`: where an actor is and what it does at every tick. An actor's room and position follow the routine when the time changes. Saved with the state. | the solver steps time as an action ("wait one tick", "skip to the next change") and sees the routine's state as a function of the tick |
+| **C5** ✔ | **Moments** | named events a routine or script emits (`moment: "kessler_ring"`) with day, tick and room. `Cutaway.moments.log` keeps them. Conditions: `"seen:kessler_ring"`, `"moment:kessler_ring"` (it happened). Generic, so another game can use it for a stage play or a clock tower. | solver: moments are flags with a time |
+| **C6** ✔ | **Watching rooms** | a room with `observe: true`: no played actor is drawn or walks. The left click and the hover go to game hooks (`Cutaway.observe.on("click", fn)`), so the game decides tag, zoom or steer. Actors in it run their routines and paths. | play.mjs: clicks in watching rooms |
+| **C7** ✔ | **Post-effects** | `room.post: [{ palette: [...], dither: "bayer4" }, { scanlines: 2 }, { noise: 0.05 }, { roll: { speed, depth } }, { vignette: 0.3 }, { bloom }]` over the room and its actors, under the UI. A pure function of the frame clock, so screenshots repeat. `Cutaway.post.add(name, fn)` for a game's own pass. `tape` may become one of them. | off in the Node tools, as fades are |
+| **C8** ✔ | **Overheard lines** | `say` with a `from` point (the speaker) and a room `mic: [x, y]` (the camera). The text loses words with distance and noise (`garble: 0..1`, deterministic per line and listener), and can show in a fixed bar instead of over the speaker (`lineAt: "bar"`, a UI hook). | validate: both texts in i18n |
+| **C9** ✔ | **Screen-space overlays** | actors' and hotspots' screen boxes and labels as an API for a game's overlay layer (`Cutaway.room.boxes()`), and a z-band for it between post-effects and UI | — |
+| **C10** ✔ | **Game settings** | a game adds its own options to the settings pages (`Cutaway.settings.define("violence", { page: "content", pageLabel: "Inhalt", label: "Gewalt", options: [["bars", "mit Balken"], ["shown", "gezeigt"]], default: "bars" })`); conditions `"setting:violence=bars"` | the solver plays with the defaults |
 | **C12** | **Dialogue v2** (for dialogue as deep as Disco Elysium's; game side: `docs/dialog-design.md`) | Everything optional, so old dialogues stay valid. **(1)** Inner voices are voice-only actors (they exist already: an actor without a costume), so their lines are plain `say` steps. A line may carry its own `if` (`{ say: "haendlerin", text, if: "v_haendlerin>=3" }`); interjections are conditional lines. **(2)** A choice may carry a `tag` shown before its text (`[HÄNDLERIN 3]`), and a `check: { if: cond, pass: goto or script, fail: goto or script, retry: "after:flag" }`. Checks are **deterministic**, never dice, so the solver can follow them; `retry` makes a failed check come back once a flag changes (white checks), and without it the failure stands (red). **(3)** A choice may stay visible but locked while its `if` is false (`show: "locked"`, with a `why` hint). **(4)** Nodes may hold their lines as an ordered list (`lines`: a beat at a time, each with speaker, condition and script) before the choices. **(5)** A **log panel** mode for conversations: the room dims, and a scrolling transcript on one side shows every line in the speaker's colour, with the choices numbered under it (keys 1–9). This is generic: `Cutaway.dialogs.configure({ mode: "log", side, width })`. Lines over heads stay the default. | solver: checks are branches on conditions; validate: tags, check targets, voice actors |
 | **C13** | **Node editor for dialogues** (it replaces the current list view in the editor's centre) | The graph is shown on a pannable, zoomable canvas. **Nodes** are cards with the id, the speaker and the first line, plus a count of choices. **Edges** run from each choice's port to its `goto`: dashed for a check's fail branch, a loop arrow for staying, a mark for `end`. **Editing:** drag a card to move it (its position is saved in the edits layer as `layout`, never in the game's data); drag from a port to a card to set the goto, or onto empty space for a new node; double click (or Enter) opens the node in the inspector, which reuses the existing block editor (choices, `if`, `once`, scripts), so nothing is lost. **Seeing it:** the start node is marked, as are unreachable nodes (red) and what is offered now in the running game (lit). There is a search, folding of node groups (`group: "teo/rent"`) and a minimap. **Auto-layout** (layers left to right from the start) for dialogues without a layout. "Test from here" on a node. Keys: arrows move between cards, Tab steps through choices, N adds a node, Del removes one. | `editor-dialogue.js` and its tests; the editor guide |
 | **C14** | **Controller** | a gamepad moves a pointer that snaps to hotspots; one button acts, one looks, one opens the bag, one the menu: the same `pointer.click` events as mouse and touch, so the game's data doesn't change. What it snaps to is there already: `Cutaway.ui.targets()`, the hotspots and what the layers say (the deck's scroll arrows). The dialogue's choices and the menu's rows still have to say so too. Planned before the demo build R0. | play.mjs can press its buttons |
-| **C15** | **Solver across the chapter line** (stage 2 of the checks, `docs/kapitel2-design.md` §13.7) | `solve` starts from a list of states instead of one: every end state of the act before, cut down to the act's `keep` (the hand-over check and the end states in the graph data exist); a run that solves from each of them, its soft-locks and missing hints reported per start state. Generic, shown in the engine's demo. Built: `--from`, narrowed by `--hold`, `--vary`, `--only` (a later chapter from all ends multiplies its states; a run varies the answers it is about). | before H6 (the user, 2026-11-21); done 2026-11-23 |
-| **C11** | **Tool updates** | solver and play know time, routines, moments and watching rooms. `solve-act` per chapter. | |
+| **C15** ✔ | **Solver across the chapter line** (stage 2 of the checks, `docs/kapitel2-design.md` §13.7) | `solve` starts from a list of states instead of one: every end state of the act before, cut down to the act's `keep` (the hand-over check and the end states in the graph data exist); a run that solves from each of them, its soft-locks and missing hints reported per start state. Generic, shown in the engine's demo. Built: `--from`, narrowed by `--hold`, `--vary`, `--only` (a later chapter from all ends multiplies its states; a run varies the answers it is about). | before H6 (the user, 2026-11-21); done 2026-11-23 |
+| **C11** ✔ | **Tool updates** | solver and play know time, routines, moments and watching rooms. `solve-act` per chapter. | |
 
 Each item gets tests (`node tests/run.mjs`, "all passed"), `npm run check`, a section in the engine's
 `docs/reference.md` (and the editor help rebuilt), and a demo room.
@@ -127,17 +134,16 @@ Each item gets tests (`node tests/run.mjs`, "all passed"), `npm run check`, a se
 
 ### Game plug-ins (`game/`)
 
-| File | What |
+Built, as `CLAUDE.md` (Layout) lists them file by file; the plan's first split came out like this:
+
+| Planned | Built as |
 |---|---|
-| `deck.js` | the deck as a computer (`docs/kapitel0-design.md` §2): a full-screen UI layer with a desktop, icons and one app window (GLASS, CHAT, CACHE, BUCH, KONTO, NETZ, RADIO, MÜLL); the messenger (threads, status, choice replies, attachments, messages timed by the clock); notification cards over every mode; the clip editor (cut, later anonymise, check, splice); actions `{ deck: "chat" }`, `{ mail: id }` |
-| `evi.js` | EVI, the AI on the deck: her figure on the desktop (6 faces, idle, walk, sleep), her lines, the hint button as her head in the satchel |
-| `feed.js` | feed mode on top of C6–C9: tag (max 3), follow (the camera strip), zoom (a zoom window with its own art per target), REC and the 30-minute buffer, steer (camera positions, screens, doors), link (codes), the implant overlay (brackets, tags, labels), the OSD (camera ID, time, REC, thumbnails, the audio bar, the cache) |
-| `ledger.js` | the Kassenbuch: entries with later outcomes (`{ ledger: "kessler_varga", text, chits }`, `{ ledger: ..., outcome: ... }`) |
-| `money.js` | chits as a number flag, buying and trading with traders, the rent |
-| `cast.js`, `places.js`, `rooms/<id>.js`, `cams/<id>.js` | data |
-| `routines/<chapter>.js` | the people's schedules per chapter |
-| `strings/de.js`, later `strings/en.js` | texts |
-| `hints.js`, `music.js`, `sounds.js`, `skin.js`, `font.js` | as in the Loonies |
+| `deck.js`, `evi.js` | as planned: the deck as a computer and its apps (`game/deck.js`, `netz.js`, `radio.js`), EVI and her hints (`game/evi.js`) |
+| `feed.js` | no file of its own: the watched rooms are room data (`game/rooms/cams.js` and the chapters' files), the OSD, the implant overlay and the zoom windows a UI layer (`game/screens.js`), the buffer `game/puffer.js`, the clip editor's PRÜFEN `game/pruefen.js` |
+| `ledger.js`, `money.js` | the Kassenbuch and the registries in `game/nagiwa.js` (`Nagiwa.ledger`, the flags `chits`, `ledger_<id>`), its hidden weights `game/gewicht.js` |
+| `routines/<chapter>.js` | the routines and moments live in each chapter's and thread's own file (`game/prolog.js`, `kapitel1*.js`, `kapitel2*.js`, ...), edited in the Schedule tab |
+| `strings/de.js` | none: the German source text is written inline in the data and translated by the engine (§0, Text) |
+| `cast.js`, `places.js`, `rooms/<id>.js`, `hints.js`, `music.js`, `sounds.js`, `skin.js`, `font.js` | as planned, with `glyphs.js`, `title.js`, `transitions.js`, the intro's files and the editor's two tabs (`game/editor/`) |
 
 ### Art (`art/`)
 
@@ -154,28 +160,28 @@ Each item gets tests (`node tests/run.mjs`, "all passed"), `npm run check`, a se
   the phosphor).
 - `art/ui/`: the deck (desktop, icons, window frame, notification card), EVI, the overlay brackets,
   the cursor, the bag, the name tag.
-- **Fonts:** check that the 5x7 font has Ä Ö Ü ä ö ü ß, and add them if not.
-- Build: `tools/build_art.sh` like the Loonies'.
+- **Fonts:** the 5x7 face has Ä Ö Ü ä ö ü ß, the 3x5 HUD font (capitals) Ä Ö Ü (`game/glyphs.js`, `game/font.js`). ✔
+- Build: `tools/build_art.sh` like the Loonies'. ✔
 
 ## 4. Phases
 
 | Phase | Where | What | Done when |
 |---|---|---|---|
-| **H0** | game | Setup: folders as the Loonies, `index.html`, `tools/sync-engine.sh`, `studio.json`, an empty first room that loads; `git init` | the page opens, validate passes |
-| **H1** | game | Art foundation: `art/lib/iso.js`, `art/lib/feed.js`, the palette; **Juno** in iso (SE, NE, walk, idle, talk) and as a feed figure | Juno walks in a test room |
-| **E-a** | engine | C1, C2, C3 (numbers, diagonal facings, prop parts) | tests, demo room |
-| **E-b** | engine | C4, C5, C6 (time, routines, moments, watching rooms) | tests, demo: a watched square with two people on a schedule |
-| **E-c** | engine | C7, C8, C9, C10, C11 (post-effects, overheard lines, overlays, settings, tools) | tests, solver plays the demo |
-| **H2** | game | **Vertical slice:** prologue steps 0–10. Juno's `flat` with the deck; `cam03` and `cam04`; Kessler and Varga on their routine; tag, listen, zoom, link, REC and the buffer; the clip; choice P1. | it plays through by hand and in `play.mjs`; the solver proves it |
-| **H2c** | game + engine | **The cyberpunk pass** (`docs/style-guide.md` §8a): every part that still looks like the engine's defaults gets the game's look. Done: frames, cards (engine `frame.draw`/`card.draw`, `game/skin.js`), the fonts (`game/font.js`: the 5x7 terminal face as the default, the 3x5 HUD font for the camera display and the deck's header), the cursor, the satchel and the buttons (`art/ui/hud.px.js`, EVI as the hint button), the hover labels and the choice panel (engine `label`, `choices.draw`), the room changes (`game/transitions.js`: glitch scan, jack-in, static), a first set of sounds (`game/sounds.js`, `tools/render-sounds.mjs`), the first music (`game/music.js`: Juno's theme, the feeds' drone), the title screen (`game/title.js`). **The pass is done**; what stays a rule for new work (characters, rooms, animation, words) is in §8a | nothing on screen or in the speakers is an engine default; screenshots of each part next to the mockups |
+| **H0** ✔ | game | Setup: folders as the Loonies, `index.html`, `tools/sync-engine.sh`, `studio.json`, an empty first room that loads; `git init` | the page opens, validate passes |
+| **H1** ✔ | game | Art foundation: `art/lib/iso.js`, `art/lib/feed.js`, the palette; **Juno** in iso (SE, NE, walk, idle, talk) and as a feed figure | Juno walks in a test room |
+| **E-a** ✔ | engine | C1, C2, C3 (numbers, diagonal facings, prop parts) | tests, demo room |
+| **E-b** ✔ | engine | C4, C5, C6 (time, routines, moments, watching rooms) | tests, demo: a watched square with two people on a schedule |
+| **E-c** ✔ | engine | C7, C8, C9, C10, C11 (post-effects, overheard lines, overlays, settings, tools) | tests, solver plays the demo |
+| **H2** ✔ | game | **Vertical slice:** prologue steps 0–10. Juno's `flat` with the deck; `cam03` and `cam04`; Kessler and Varga on their routine; tag, listen, zoom, link, REC and the buffer; the clip; choice P1. | it plays through by hand and in `play.mjs`; the solver proves it |
+| **H2c** ✔ | game + engine | **The cyberpunk pass** (`docs/style-guide.md` §8a): every part that still looks like the engine's defaults gets the game's look. Done: frames, cards (engine `frame.draw`/`card.draw`, `game/skin.js`), the fonts (`game/font.js`: the 5x7 terminal face as the default, the 3x5 HUD font for the camera display and the deck's header), the cursor, the satchel and the buttons (`art/ui/hud.px.js`, EVI as the hint button), the hover labels and the choice panel (engine `label`, `choices.draw`), the room changes (`game/transitions.js`: glitch scan, jack-in, static), a first set of sounds (`game/sounds.js`, `tools/render-sounds.mjs`), the first music (`game/music.js`: Juno's theme, the feeds' drone), the title screen (`game/title.js`). **The pass is done**; what stays a rule for new work (characters, rooms, animation, words) is in §8a | nothing on screen or in the speakers is an engine default; screenshots of each part next to the mockups |
 | **H1c** ✔ | game | **Maßstab und Baukasten** (done 2026-11-04: the flat baked from its map with `art/lib/isokit.js` and `art/kit/flat.kit.px.js`, Juno at 50 px with face B, hood down indoors; the layout measured into `game/rooms/flat.layout.js`; the old art in `art/old/`) (`docs/ideas/iso-tiles.md`, style guide §4): the new scale (30 px per meter of height); the map format and the bake (`art/lib/isomap.js`: a map → picture, props and the measured layout: walk area from the cells, front lines from footprints, spots); the flat first as blocks from its map, then Juno at ~50 px (block sketch, approval, paint), then the kit for the flat painted and the flat baked from its map with the light | the flat plays from its baked map with the new Juno; validate, solve, play pass |
 | **H2b** ✔ | game | **The deck as a computer and EVI** (done 2026-11-04: `game/deck.js`, `game/evi.js`; steps 0a–12 with EVI's lines, the clip editor, the photo with "memory") (`docs/kapitel0-design.md` §2): first the mockup `docs/mockups/mock_f_deck` (desktop, chat, clip editor, EVI's faces at 320x180), then `deck.js` and `evi.js` replace the current one-panel deck; the prologue's steps 0a–12 get EVI's lines; the hints become EVI's | the prologue plays through the new deck by hand and in `play.mjs`; the solver still proves it |
 | **E-d** | engine | C12, C13 (dialogue v2 and the node editor), then a mockup of the log panel at 320x180 | tests; the demo's dialogue in the node view; The Loonies' dialogues load and solve unchanged |
-| **E-e** | engine | The Iso tab (`docs/ideas/iso-tiles.md` §4): the 2:1 grid over a room, paint cells, walls on edges, props from the game's list, an unlit preview, bake through a studio task, reload the art; a demo room from placeholder tiles | tests; the demo's room edited and baked |
-| **H3** | game | The rest of the prologue: the intro "Die letzte Schicht", `kessel_14`, `kessel_lobby`, `kowalski`, Bao, "JUNO.", hints, music | the prologue solves and plays from the title screen |
-| **H4** | game | Chapter 1 (`docs/kapitel1-design.md`): 9 rooms, 12 cameras, three evenings, the Kassenbuch, money, the murder in two variants | `solve-act ch1 --full` |
+| **E-e** (in part) | engine | The Iso tab (`docs/ideas/iso-tiles.md` §4): the 2:1 grid over a room, paint cells, walls on edges, props from the game's list, an unlit preview, bake through a studio task, reload the art; a demo room from placeholder tiles | tests; the demo's room edited and baked. Built in the game instead (`game/editor/iso.js`, `docs/editor-iso.md`): the engine has no Iso tab and no demo room yet |
+| **H3** ✔ | game | The rest of the prologue: the intro "Die letzte Schicht", `kessel_14`, `kessel_lobby`, `kowalski`, Bao, "JUNO.", hints, music | the prologue solves and plays from the title screen |
+| **H4** ✔ | game | Chapter 1 (`docs/kapitel1-design.md`): 9 rooms, 12 cameras, three evenings, the Kassenbuch, money, the murder in two variants | `solve-act ch1 --full` |
 | **R0** | game | The demo build: prologue plus Chapter 1, web and desktop (as the Loonies' release) | built and played through |
-| **H5–H9** | game | Chapters 2–6, each: a design document (German) → art → logic → solve | each chapter solves alone and through to the end; the hand-over is checked (`sh tools/handoff.sh`: nothing read that the act before sets but this one doesn't keep), and from H6 on the solver runs across the chapter line: chapter N from every end state of chapter N−1, cut down to N's `keep` (stage 2 of the checks, 2026-11-14; moved from H5 to H6 by the user, 2026-11-21: C15) |
+| **H5–H9** | game | (H5 ✔, H6 being built) Chapters 2–6, each: a design document (German) → art → logic → solve | each chapter solves alone and through to the end; the hand-over is checked (`sh tools/handoff.sh`: nothing read that the act before sets but this one doesn't keep), and from H6 on the solver runs across the chapter line: chapter N from every end state of chapter N−1, cut down to N's `keep` (stage 2 of the checks, 2026-11-14; moved from H5 to H6 by the user, 2026-11-21: C15) |
 | **H10** | game | The English version | `validate --lang en` complete |
 
 H2 is the important test. It proves the two modes and the watch–record–sell loop before anything
@@ -190,8 +196,8 @@ commit; a thread's solver run comes with the thread; Chapter 2's main way runs o
 
 | Step | What | Checks | Done when |
 |---|---|---|---|
-| **H6.1** | **The act:** `game/kapitel3.js`, the act `kapitel3` on game days 8 and 9 with its `keep` and `leave` (§2.1), `?act=kapitel3`; Chapter 2's end chain goes on into it; the card on black, CIVIC REST in the CHAT, Teo `schläft`, EVI's lines; the bed and the clock's holds for two evenings; nothing else yet. Last, `sh tools/graph.sh kapitel2` once more, so Chapter 2's ends are cut to Chapter 3's `keep` (the ground for its solver: `graph.sh` already writes `build/graph/kapitel2_<run>.js`, the main run's of 2026-11-23 has 432 winning ends in 600 KB; only the cut needs the act). The fewer starts are already built in: Chapter 3 keeps little, flags only the game's own code reads don't count, and each run varies only its own answers (the main run `e2` and `moth_student`, at most 8 starts) | validate; a click path to the second evening; `handoff.sh --only` for what Chapter 2 hands on | Chapter 3 starts from Chapter 2's end and from `?act=kapitel3`; `kapitel2_main.js` holds the ends cut to its `keep` |
-| **H6.2** | **The dream, a spike:** the third mode in `game/traum.js` (§13.1, style guide §9a): the data room drawing the city's feeds as pictures in the void through the dream's ramp, the tunnel as the way into one, the picture made of code over a room, Juno's cyan, the Witness's voices; clicks only, the clock still. A generic piece goes to the engine only if it can be told without this game's words (several rooms as tiles in one, a palette pass) | validate; the whole game with real clicks; screenshots against the mockups at 1x and 3x | one feed reached through all three states, by hand and in `play.mjs` |
+| **H6.1** ✔ | **The act:** `game/kapitel3.js`, the act `kapitel3` on game days 8 and 9 with its `keep` and `leave` (§2.1), `?act=kapitel3`; Chapter 2's end chain goes on into it; the card on black, CIVIC REST in the CHAT, Teo `schläft`, EVI's lines; the bed and the clock's holds for two evenings; nothing else yet. Last, `sh tools/graph.sh kapitel2` once more, so Chapter 2's ends are cut to Chapter 3's `keep` (the ground for its solver: `graph.sh` already writes `build/graph/kapitel2_<run>.js`, the main run's of 2026-11-23 has 432 winning ends in 600 KB; only the cut needs the act). The fewer starts are already built in: Chapter 3 keeps little, flags only the game's own code reads don't count, and each run varies only its own answers (the main run `e2` and `moth_student`, at most 8 starts) | validate; a click path to the second evening; `handoff.sh --only` for what Chapter 2 hands on | Chapter 3 starts from Chapter 2's end and from `?act=kapitel3`; `kapitel2_main.js` holds the ends cut to its `keep` |
+| **H6.2** ✔ | **The dream, a spike:** the third mode in `game/traum.js` (§13.1, style guide §9a): the data room drawing the city's feeds as pictures in the void through the dream's ramp, the tunnel as the way into one, the picture made of code over a room, Juno's cyan, the Witness's voices; clicks only, the clock still. A generic piece goes to the engine only if it can be told without this game's words (several rooms as tiles in one, a palette pass) | validate; the whole game with real clicks; screenshots against the mockups at 1x and 3x | one feed reached through all three states, by hand and in `play.mjs` |
 | **H6.3** | **The pump hall:** `flutwerk_steg` and `becken_raum` on blocks; BECKEN 3's messages, the photo's stamp `'74`, the staff door's keypad with Teo's PIN, Tinte's talk (`Nagiwa.talkTree`, §3.2), `know_flutwerk`, `know_teo_cam`, `link_cam33` for everyone | validate; the main thread's solver; its click path | Juno talks to Tinte and knows where Teo looks |
 | **H6.4** | **OBS-4 and Lull:** PRÜFEN laying data over data (the handbook over the protocols' head, a new kind in `game/pruefen.js`), `know_obs4`; Lull from Marit (she sees the implant) or Sable (100), the thing `lull`, the bed from 01:00 with it | as H6.3 | Juno can take Lull and stay awake |
 | **H6.5** | **The first dream night:** the guided chain (§3.5): the feeds, Juno marked, her name in every voice, CAM 31 as the sleepers see it, the station from above; morning is Wednesday evening | as H6.3 | night 1 plays through and the solver passes it as a chain |
@@ -220,10 +226,8 @@ commit; a thread's solver run comes with the thread; Chapter 2's main way runs o
 
 ## 6. Open
 
-- `git init` for this folder (there is no version control yet).
 - Whether the second deck in Chapter 4 changes the deck's colours (amber) or only its frame.
-- Music: synthesised like the Loonies (the engine's synth), its style to be decided (dark synth, sparse
-  piano, rain).
-- The game's lines in whole sentences (dialog-style-guide §3, decided 2026-11-10): the prologue and Chapter 1 are rewritten (2026-11-10),
-  shown to the user as before and after; what the user still changes in them comes on top. The voices' measures are decided
-  (§3): Morrow, Sable, DER HUNGER and DIE BEOBACHTERIN in telegram style, the Rain Reader lyrical, Aubrecht in long, smooth sentences.
+
+Settled since the plan was written: version control (git, the branch per chapter), the music's style (style guide §8a: dark synth,
+synthesised with the engine's synth, the first themes in `game/music.js`), and the lines in whole sentences (dialog-style-guide §3:
+the prologue and Chapter 1 rewritten on 2026-11-10, every later line written so; the voices' measures decided there).
