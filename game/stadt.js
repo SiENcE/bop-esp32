@@ -184,11 +184,14 @@ Cutaway.actor("imai", { name: "Frau Imai", color: "#c8d8b0", room: "lucky_static
       "Die kenn ich. Die stand in der Schlange vor der Klinik.", "Hinter ihrem Ohr leuchtet der blasse Punkt.", { say: "imai", text: "Sie sind die Glasserin? Danke, dass Sie gekommen sind." }, { say: "imai", text: "Mir glaubt keiner. Ich glaube es ja selbst nicht." },
       { say: "imai", text: "Da ist eine Treppe, und auf den Stufen ist ein großer Fisch. Es regnet von links." }, { say: "imai", text: "Ein Mann fällt die Treppe hinunter, und ein anderer geht einfach weg." },
       "Und wann war das?", { say: "imai", text: "Das war vor einer Woche, im Schlaf. Ich schlafe von drei bis sieben." }, { say: "imai", text: "Ich nehme vier Stunden Lull, wie alle hier." },
-      { set: "imai_step", value: 1 }, "Eine Treppe mit einem Fisch darauf. Das ist CAM 18 am alten Fischmarkt.", "Das könnte ihre Treppe sein, und zu der Kamera hab ich noch Zugang."] },
-    { if: "imai_step=1", then: [{ say: "imai", text: "Haben Sie die Treppe gefunden? Die mit dem großen Fisch auf den Stufen?" }] },
-    { if: "imai_step=2", then: [{ say: "imai", text: "Und, was ist? Bin ich verrückt?" }, { dialog: "imai_wahl" }] },
-    { if: "imai_told=truth", then: [{ say: "imai", text: "Ich hab heute nicht geschlafen. Ich trau mich nicht." }] },
-    { if: "imai_told=dream", then: [{ say: "imai", text: "Ich schlafe wieder gut. Danke. Sie glauben gar nicht, wie gut." }] },
+      { set: "imai_step", value: 1 }, "Eine Treppe mit einem Fisch darauf. Das ist CAM 18 am alten Fischmarkt.", "Das könnte ihre Treppe sein, und zu der Kamera hab ich noch Zugang."],
+    // each stage in the one before's else: a stage set during a talk speaks at the next talk, not at once
+    else: [{ if: "imai_step=1", then: [{ say: "imai", text: "Haben Sie die Treppe gefunden? Die mit dem großen Fisch auf den Stufen?" }],
+      else: [{ if: "imai_step=2", then: [{ say: "imai", text: "Und, was ist? Bin ich verrückt?" }, { dialog: "imai_wahl" }],
+        else: [
+          { if: "imai_told=truth", then: [{ say: "imai", text: "Ich hab heute nicht geschlafen. Ich trau mich nicht." }] },
+          { if: "imai_told=dream", then: [{ say: "imai", text: "Ich schlafe wieder gut. Danke. Sie glauben gar nicht, wie gut." }] },
+        ] }] }] },
   ] });
 Cutaway.dialog("imai_wahl", { main: { choices: [
   { text: "„Sie sind nicht verrückt.“", goto: "end", then: [{ set: "imai_step", value: 3 }, { set: "imai_told", value: "truth" }, { ledger: "imai", value: "truth" }, "Die Treppe gibt es, und den Mann gibt es auch.", "Es war am neunundzwanzigsten Oktober um drei Uhr zwölf.",
