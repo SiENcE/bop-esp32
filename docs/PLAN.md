@@ -23,9 +23,10 @@ Status (2026-12-03):
   them; for now the bed leads in on Tuesday from 01:00 without Lull) and waits for the user to try it by hand. **Next:** H6.3, the pump hall.
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
-  the autosave, AltGr). **Still to fix in the game:** its findings S1 to S7 (reproduced, the fixes planned there), S8 waits for the
-  user's decision (people who answer nothing in Chapter 2), and three tools read only. Before the next milestone `sh tools/check.sh`
-  and `sh tools/handoff.sh` must run whole: since the sync only validate and the click paths ran.
+  the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and
+  after and its own commit (listed there). **Still open:** S8, people who answer nothing in Chapter 2: the user wants lines written
+  for them, proposed on 2026-12-04 and waiting for his approval. Before the next milestone `sh tools/check.sh` and
+  `sh tools/handoff.sh` must run whole: since the sync only validate, the click paths and the solver of Chapter 1's thread imai ran.
 - **Checks:** the last full run (2026-11-23): `sh tools/check.sh` ALL PASSED (validate 0 errors, 10 warnings; doc-lint 0 errors; the
   prologue 78612 states; Chapter 1 main 115984, roof 52394, zeitung 41712, imai 37158, traeger 12446, varga 109103, tide 142246, motte
   33430, vesper 34258; Chapter 2 main 215148, stick 93050, lantern 271112, the shop 50020, haldane 104272, teo 22074 and the runs of

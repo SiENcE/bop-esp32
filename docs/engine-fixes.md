@@ -565,36 +565,36 @@ Die Engine-Tests liefen am 3. Dezember auf einem belasteten Rechner: 875 bestand
 oder Wartezeiten (120 Statisten in unter 0,4 s; die Laufkarte eines großen Raums in unter 2 s; der Inspektor des
 Plugin-Tests). Die ersten beiden scheitern dort am selben Tag auch ohne die Änderungen, der dritte besteht allein.
 
-### Das Spiel: nachgestellt, noch nicht behoben (Stand 3. Dezember 2026, abends)
+### Das Spiel: nachgestellt am 3., behoben am 4. Dezember 2026
 
 Am 3. Dezember wurden auch die Editor-Tabs des Spiels, die Kapiteldaten, die eigenen Bildschirme und die Tools gelesen. Der
-Plan-Tab ist ausprobiert (unten). Die folgenden Befunde sind nachgestellt, aber **noch nicht behoben**: Die Sitzung endete
-vor den Korrekturen. Die Proben liegen in `build/review/` (nicht eingecheckt): `run.mjs` (das Spiel in Node, ein Akt, Flags,
+Plan-Tab ist ausprobiert (unten). Die folgenden Befunde wurden am 3. Dezember nachgestellt und am 4. Dezember behoben, jeder mit
+derselben Probe vorher und nachher und einem eigenen Commit (Spalte rechts); S8 wartet auf die Freigabe der Zeilen. Die Proben liegen in `build/review/` (nicht eingecheckt): `run.mjs` (das Spiel in Node, ein Akt, Flags,
 Klicks, jede gesagte Zeile), `chrome-game.mjs` (`threat`, `sump`, `car`), `iso-probe.mjs` und `plan-save.mjs` (beide auf einer
 Kopie des Spiels: `git worktree add --detach <temp> HEAD`, danach wieder entfernen).
 
-| Nr. | Befund | Stelle | nachgestellt | Korrektur (geplant) |
-|---|---|---|---|---|
-| S1 | Frau Imais Gespräch in Kapitel 1 sagt nach jeder Stufe sofort die Zeile der nächsten: nach ihrer Erzählung „Haben Sie die Treppe gefunden?“, nach „Dann will ich heute Nacht nicht schlafen.“ gleich „Ich hab heute nicht geschlafen.“, nach dem Traum gleich „Ich schlafe wieder gut.“ Die Stufen stehen als Schritte hintereinander statt im `else` der vorigen. | `game/stadt.js`, der Akteur `imai`, `talk` | Node (`run.mjs`) | Die Stufen als Kette aus `if` und `else`, kein Wort geändert. Danach validate, `play.mjs` mit `spiel.json` und dem Klickpfad des Fadens, der Solver des Fadens `imai`, `node tools/doc-lint.mjs --flags`. |
-| S2 | Das Ende von Kapitel 1: Wird während der Drohung ein Stand aus der Drohung geladen (derselbe Raum), läuft ihre Uhr weiter statt neu: Sie endete 8 s nach dem Laden statt nach 22 s, und Ines geht nicht mehr los. Zustand in JS-Variablen (`since`, `said`, `moved`). | `game/kapitel1_ende.js` | Headless-Chrome (`chrome-game.mjs threat`) | Beim Ereignis `loaded` beginnt die Drohung neu. |
-| S3 | SUMP RUNNER nimmt seine Tasten auch unter dem Pausemenü: Die Pfeile, die durch das Menü gehen, bewegen die Ratte, Enter startet ein Spiel; ebenso während Juno ihre Zeile am Spielende sagt (der Kommentar verspricht das Gegenteil). | `game/sump_runner.js`, der Hörer auf `key` | Headless-Chrome (`chrome-game.mjs sump`) | Nur, wenn `Cutaway.ui.canAct()` gilt. |
-| S4 | Jade Row in Kapitel 2, Samstag und Sonntag 00:30 bis 00:45: Das Bild des geparkten Wagens ist weg (Morrows Streifenwagen steht da), sein Hotspot „Der Wagen“ bleibt. Die Bedingung des Hotspots kennt nur Kapitel 1, die des Bilds beide Kapitel. | `game/rooms/jade_row.js` | Node und Headless-Chrome (`chrome-game.mjs car`, mit Bild) | Eine Bedingung für beide. |
-| S5 | Iso-Editor, Boden-Werkzeug: Es bietet jedes Boden-Teil der Kits als Taste an, auch eines mit langem Namen (im 14. Stock „carpet“, der Boden hinter einer Öffnung). Ein Klick schreibt sechs Buchstaben in die Bodenzeile: 12 Zellen werden 17, der Tab nimmt es an. | `game/editor/iso.js` (`paintCell`, die Tasten in `build`) | Headless-Chrome mit dem Studio (`iso-probe.mjs`) | Nur Tasten mit einem Buchstaben anbieten und malen. |
-| S6 | Iso-Editor: Ein gelöschtes Teil einer Liste nimmt den Kommentar der Zeile davor mit und lässt seinen eigenen dort stehen. Nach dem Löschen von Wand 1 der Wohnung trägt Wand 0 den Kommentar „1: the left back wall“. | `game/editor/iso.js` (`removeItem`, ebenso `removeKey`) | wie S5 | Ein Teil auf eigener Zeile geht mit seiner Zeile, seinem Komma und seinem Kommentar. |
-| S7 | Iso-Editor: Eine Pfeiltaste auf einem Teil, das ein Undo gerade entfernt hat, wirft (`Cannot read properties of undefined`), wenn sie vor dem nächsten Aufbau des Inspektors kommt. Von Hand selten. | `game/editor/iso.js` (`key`) | wie S5 | Ist das Teil weg, lässt die Auswahl los. |
-| S8 | In Kapitel 2 (Samstag bis Montag) sagen diese Figuren auf einen Klick oder eine Frage nichts, weil ihre Zeilen nur die Tage von Kapitel 1 kennen: Bao und seine Garküche (außer am Montag nach dem verkauften Tresorcode), die Stammgästin, der Prediger; Mei auf „Was gibt's Neues, Mei?“, die Regenleserin auf „Was schmeckst du heute?“, Motte auf „Was gibt's Neues im Haus?“. | `game/kapitel1_leben.js` (Bao), `game/lucky_static.js`, `game/stadt.js`, `game/regenleserin.js`, `game/motte.js` | Node (`run.mjs`) | **Entscheidung des Nutzers:** neue Zeilen für Kapitel 2 schreiben (Text nach `docs/dialog-style-guide.md`), oder die Fragen an Tagen ohne Antwort nicht anbieten. |
+| Nr. | Befund | Stelle | nachgestellt | Korrektur | Commit |
+|---|---|---|---|---|---|
+| S1 | Frau Imais Gespräch in Kapitel 1 sagt nach jeder Stufe sofort die Zeile der nächsten: nach ihrer Erzählung „Haben Sie die Treppe gefunden?“, nach „Dann will ich heute Nacht nicht schlafen.“ gleich „Ich hab heute nicht geschlafen.“, nach dem Traum gleich „Ich schlafe wieder gut.“ Die Stufen stehen als Schritte hintereinander statt im `else` der vorigen. | `game/stadt.js`, der Akteur `imai`, `talk` | Node (`run.mjs`) | Die Stufen als Kette aus `if` und `else`, kein Wort geändert. Danach validate, `play.mjs` mit `spiel.json` und dem Klickpfad des Fadens, der Solver des Fadens `imai`, `node tools/doc-lint.mjs --flags`. | `9082a3d`: validate, `play.mjs` mit `spiel.json`, `kapitel1_imai` und `kapitel1_imai_traum`, der Faden `imai` im Solver (37158 Zustände wie am 23.11., keine Soft-Locks, jeder Zustand mit Hinweis), `docs/flags.md` neu |
+| S2 | Das Ende von Kapitel 1: Wird während der Drohung ein Stand aus der Drohung geladen (derselbe Raum), läuft ihre Uhr weiter statt neu: Sie endete 8 s nach dem Laden statt nach 22 s, und Ines geht nicht mehr los. Zustand in JS-Variablen (`since`, `said`, `moved`). | `game/kapitel1_ende.js` | Headless-Chrome (`chrome-game.mjs threat`) | Beim Ereignis `loaded` beginnt die Drohung neu. | `0d6434a`: Nach dem Laden geht Ines nach 12 s los, die Drohung endet nach 22 s; validate, `spiel.json`, `kapitel1_main` |
+| S3 | SUMP RUNNER nimmt seine Tasten auch unter dem Pausemenü: Die Pfeile, die durch das Menü gehen, bewegen die Ratte, Enter startet ein Spiel; ebenso während Juno ihre Zeile am Spielende sagt (der Kommentar verspricht das Gegenteil). | `game/sump_runner.js`, der Hörer auf `key` | Headless-Chrome (`chrome-game.mjs sump`) | Nur, wenn `Cutaway.ui.canAct()` gilt. | `cef7fba`: unter dem Menü steht die Ratte, ohne Menü laufen die Pfeile; validate, `spiel.json` |
+| S4 | Jade Row in Kapitel 2, Samstag und Sonntag 00:30 bis 00:45: Das Bild des geparkten Wagens ist weg (Morrows Streifenwagen steht da), sein Hotspot „Der Wagen“ bleibt. Die Bedingung des Hotspots kennt nur Kapitel 1, die des Bilds beide Kapitel. | `game/rooms/jade_row.js` | Node und Headless-Chrome (`chrome-game.mjs car`, mit Bild) | Eine Bedingung für beide. | `307489c`: eine Bedingung `PARKED` für Bild und Hotspot, in beiden Kapiteln geprüft; validate, `kapitel2_main`, `spiel.json` |
+| S5 | Iso-Editor, Boden-Werkzeug: Es bietet jedes Boden-Teil der Kits als Taste an, auch eines mit langem Namen (im 14. Stock „carpet“, der Boden hinter einer Öffnung). Ein Klick schreibt sechs Buchstaben in die Bodenzeile: 12 Zellen werden 17, der Tab nimmt es an. | `game/editor/iso.js` (`paintCell`, die Tasten in `build`) | Headless-Chrome mit dem Studio (`iso-probe.mjs`) | Nur Tasten mit einem Buchstaben anbieten und malen. | `46dfe48` (S5 bis S7 zusammen): validate, `iso-probe.mjs` und `iso-probe2.mjs` (das letzte Teil einer Liste, ein Spot unter mehreren auf einer Zeile) |
+| S6 | Iso-Editor: Ein gelöschtes Teil einer Liste nimmt den Kommentar der Zeile davor mit und lässt seinen eigenen dort stehen. Nach dem Löschen von Wand 1 der Wohnung trägt Wand 0 den Kommentar „1: the left back wall“. | `game/editor/iso.js` (`removeItem`, ebenso `removeKey`) | wie S5 | Ein Teil auf eigener Zeile geht mit seiner Zeile, seinem Komma und seinem Kommentar. | `46dfe48` |
+| S7 | Iso-Editor: Eine Pfeiltaste auf einem Teil, das ein Undo gerade entfernt hat, wirft (`Cannot read properties of undefined`), wenn sie vor dem nächsten Aufbau des Inspektors kommt. Von Hand selten. | `game/editor/iso.js` (`key`) | wie S5 | Ist das Teil weg, lässt die Auswahl los. | `46dfe48` |
+| S8 | In Kapitel 2 (Samstag bis Montag) sagen diese Figuren auf einen Klick oder eine Frage nichts, weil ihre Zeilen nur die Tage von Kapitel 1 kennen: Bao und seine Garküche (außer am Montag nach dem verkauften Tresorcode), die Stammgästin, der Prediger; Mei auf „Was gibt's Neues, Mei?“, die Regenleserin auf „Was schmeckst du heute?“, Motte auf „Was gibt's Neues im Haus?“. | `game/kapitel1_leben.js` (Bao), `game/lucky_static.js`, `game/stadt.js`, `game/regenleserin.js`, `game/motte.js` | Node (`run.mjs`) | **Entscheidung des Nutzers:** neue Zeilen für Kapitel 2 schreiben (Text nach `docs/dialog-style-guide.md`), oder die Fragen an Tagen ohne Antwort nicht anbieten. | offen: Der Nutzer hat am 4.12. Vorschläge für die Zeilen gewünscht; sie sind vorgelegt und warten auf seine Freigabe |
 
-Nur gelesen, nicht nachgestellt:
+Am 3. Dezember nur gelesen, am 4. Dezember nachgestellt und behoben (Commit `930edfe`, mit den Proben im Commit):
 
 - `tools/build_art.sh`: In den Gruppen `characters`, `ui`, `title`, `deck`, `intro`, `cams` und `mock` läuft jeder pxl-Build durch
   `| tail -n 1`. Scheitert pxl, zählt für `set -e` nur `tail`: Das Skript läuft weiter und packt einen Atlas, dem die Bilder der
-  gescheiterten Datei fehlen. Der Raum-Build schreibt in eine Datei und bricht richtig ab. Geplant: die Ausgabe auffangen,
-  bei einem Fehler zeigen und abbrechen.
+  gescheiterten Datei fehlen. Der Raum-Build schreibt in eine Datei und bricht richtig ab. Behoben: Die Funktion `px` fängt die
+  Ausgabe auf, zeigt bei einem Fehler alles und bricht ab.
 - `tools/market-layout.mjs` schreibt das Layout, bevor es prüft, ob jeder Platz auf begehbarem Boden liegt, und meldet den
-  Fehler erst danach. Geplant: erst prüfen, dann schreiben.
-- `tools/hotspot-audit.mjs` gibt Seitenfehler nicht aus und endet immer mit 0.
+  Fehler erst danach. Behoben: erst prüfen, dann schreiben; mit einem Platz neben dem Boden schreibt es nichts und endet mit 1.
+- `tools/hotspot-audit.mjs` gibt Seitenfehler nicht aus und endet immer mit 0. Behoben: Es gibt sie nach dem Bericht aus und endet dann mit 1.
 - Veraltete Kommentare: der Kopf von `game/stadt.js` nennt noch ein Flag für die weißen Träger, das es nicht mehr gibt; die
-  Köpfe von `game/rooms/klinik.js`, `lerche_eg.js` und `shop24.js` sagen „no way in yet“.
+  Köpfe von `game/rooms/klinik.js`, `lerche_eg.js` und `shop24.js` sagen „no way in yet“. Berichtigt: Sie sagen, was der Code heute tut.
 
 Ohne Befund, mit Probe: der Plan-Tab beim Speichern, wenn `docs/plan/stadtplan.js` außerhalb geändert wurde (16 Prüfungen in
 Headless-Chrome auf der Kopie: ohne Änderung von außen, „Leave it“, „Overwrite“, „Reload“, Undo danach, nichts geändert im
@@ -614,7 +614,9 @@ Nicht durchgesehen: `game/places.js` Zahl für Zahl (nur seine Rechenschritte), 
 überflogen, `Cutaway.score.check` lief nicht), und alles außerhalb der Liste (`game/deck.js`, `screens.js`, `pruefen.js`,
 `kapitel3.js`, `traum.js`, `heimweg.js`, `cast.js`, `netz.js`, `radio.js`, `evi.js`).
 
-Seit dem Sync auf `80bfbb3` liefen validate, `play.mjs` mit `spiel.json` und `kapitel3_main`. Die Solver-Läufe und die
-Graph-Daten in `build/graph` sind älter (23. und 25. November; der Prolog vom 2. Dezember): Vor dem nächsten Meilenstein
-müssen `sh tools/check.sh` und `sh tools/handoff.sh` ganz laufen (mehrere Stunden).
+Seit dem Sync auf `80bfbb3` liefen validate, `play.mjs` mit `spiel.json` und `kapitel3_main`; mit den Korrekturen vom
+4. Dezember dazu `kapitel1_main`, `kapitel1_imai`, `kapitel1_imai_traum`, `kapitel2_main` und der Solver des Fadens `imai` in
+Kapitel 1 (sein Graph in `build/graph` ist damit neu). Die übrigen Solver-Läufe und Graph-Daten sind älter (23. und 25. November;
+der Prolog vom 2. Dezember): Vor dem nächsten Meilenstein müssen `sh tools/check.sh` und `sh tools/handoff.sh` ganz laufen
+(mehrere Stunden).
 
