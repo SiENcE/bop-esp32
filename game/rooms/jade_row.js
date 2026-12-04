@@ -7,6 +7,9 @@
   const AJ = Nagiwa.at.jade_row, AW = Nagiwa.at.kowalski, P = Nagiwa.parts.jade_row;
   const SHOP_LOOK = ["Okonkwo verkauft Reis, Batterien und Zigaretten.", "Er steht mit der Lesebrille hinter der Theke.", "Er grüßt mich jeden Abend. Ich hab nie gefragt, warum."];
   const kowalski = Cutaway.room.get("kowalski");
+  // the parked car is there unless a patrol car waits in its place: Revier 9's in Chapter 1 (CAM 07 at 00:30), Morrow's in Chapter 2;
+  // one condition for its picture and its hotspot, so the one never stands without the other
+  const PARKED = { not: { or: [["day>1", "day<4", "time>=00:30", "time<00:45", "!off_tide"], ["day>4", "day<7", "time>=00:30", "time<00:45", "!off_main"]] } };
   // on the street's left end the passage through the building (the street's map: the opening and spot "west")
   kowalski.hotspots.west = { name: "Jade Row", poly: AW.westPoly, walkTo: AW.west, face: "nw",
     look: "Da durch geht's in die Jade Row. Da gibt's Licht und Suppe bis in die Nacht.",
@@ -23,7 +26,7 @@
       // the car parked facing us down the lane (art/mock/jade_row.px.js, JADE_CAR); gone while Revier 9's patrol car waits there in
       // CAM 07 at 00:30 (game/auftrag_tide.js), the user's wish, and in Chapter 2 while Morrow stops there on her round
       { id: "car", image: "jade_row_car", at: AJ.parkedCar, anchor: [0, 0], baseline: 107,
-        if: { not: { or: [["day>1", "day<4", "time>=00:30", "time<00:45", "!off_tide"], ["day>4", "day<7", "time>=00:30", "time<00:45", "!off_main"]] } } },
+        if: PARKED },
       // Chapter 2: Morrow's patrol car behind her while she stops there (game/auftrag_tide.js), painted at its size a little back
       // down the lane (art/characters/tide_people.px.js, streife_nah); a picture, since nobody walks where it stands
       { id: "streife", image: "streife_nah", at: AJ.car, baseline: 128, if: ["day>4", "day<7", "time>=00:30", "time<00:45", "!off_main"] },
@@ -68,7 +71,7 @@
       balcony: { name: "Balkon", poly: AJ.balconyPoly, walkTo: AJ.shop, face: "nw", look: "Über Okonkwo raucht einer und sieht runter. Er macht dasselbe wie ich, nur billiger." },
       night: { name: "NACHTMARKT", poly: AJ.nightPoly, walkTo: AJ.pharmacy, face: "ne", look: "Das heißt Nachtmarkt, sagt Mei. Einen Markt gibt's lange nicht mehr, die Nacht schon." },
       arcade: { name: "Spielautomaten", rect: AJ.arcadeRect, walkTo: AJ.parlour, face: "nw", look: ["SUMP RUNNER gibt's hier als Automat. Der da spielt, seit ich hier wohne.", "Motte wär längst weiter."] },
-      car: { name: "Der Wagen", poly: AJ.carPoly, z: 1, if: { not: ["day>1", "day<4", "time>=00:30", "time<00:45", "!off_tide"] }, walkTo: AJ.far, face: "ne", look: "Der Wagen hat den Motor laufen und das Licht an. Hier hält nur, wer wartet." },
+      car: { name: "Der Wagen", poly: AJ.carPoly, z: 1, if: PARKED, walkTo: AJ.far, face: "ne", look: "Der Wagen hat den Motor laufen und das Licht an. Hier hält nur, wer wartet." },
       screen: { name: "Der große Schirm", rect: AJ.screenRect, walkTo: AJ.far, face: "ne", look: "LULL. FREE. Seit dem Herbst ist es gratis, im ganzen Neunten. Umsonst ist bei Nagi·wa nichts." },
     },
   });
