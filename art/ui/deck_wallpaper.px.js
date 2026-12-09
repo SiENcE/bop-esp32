@@ -30,6 +30,7 @@
 // the dimmed print's own keys: steel a b d g h i l, magenta o p, amber t u, yellow w x U, cyan H I, red L K.
 // Included by art/mockups/mock_f_deck.px.js; its helpers live in the block below (one shared JS scope).
 include("../lib/kanji.js")
+include("../lib/text.js")
 pal({
   k: "#0c0e1a",
   1: "#131a2a", 2: "#1a2337", 3: "#232f47", 4: "#2f3e5a", 5: "#41547a", 6: "#617aa0",
@@ -542,7 +543,12 @@ pal({
   scene("_dach_teo_view", { w: W, h: H, bg: "k" }, stamp("dach_heute", 0, 0), stamp("dach_teo", 109, 106))
   const PHOTOS = []
   const photo = (f) => (PHOTOS[f] ??= (() => { const p = pen(); paint(p, f); return p.buf })())
-  anim("deck_photo", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => { const P = photo(c.frame); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c.px(x, y, P[y][x]) })
+  // the date an old camera stamped into the corner of the print, as on paper pictures of then: '74, the year of the roof (the user allowed
+  // it, 2026-11-24, kapitel3-design §3.2 P2; Teo's PIN is that year). Only in the photo opened whole: the wallpaper's corner is too dark for it
+  anim("deck_photo", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => {
+    const P = photo(c.frame); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c.px(x, y, P[y][x])
+    TXT.draw(c, W - 9, H - 45, "'74", "Q", { font: "hud", align: "right" })   // above the satchel's bar
+  })
 
   // ---------------------------------------------------------------- the photo as the deck shows it
   const DIM = { k: "a", 1: "a", 2: "b", 3: "d", 4: "g", 5: "h", 6: "i", e: "a", f: "b", z: "b", Z: "d", X: "g",

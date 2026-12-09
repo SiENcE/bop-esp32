@@ -178,6 +178,7 @@ for (const k of order) ways.push(map.path({ x: spots.arrive[0], y: spots.arrive[
 for (let i = 1; i < order.length - 1; i++) ways.push(map.path({ x: spots[order[i]][0], y: spots[order[i]][1] }, { x: spots[order[i + 1]][0], y: spots[order[i + 1]][1] }).reduce((a, q) => [...a, [q.x, q.y]], [spots[order[i]]]));
 const keepOff = (p, r) => ways.some((w) => lineDist(p, w) < r) || walkers.some((w) => lineDist(p, [w.at, ...w.path]) < r * 0.6) ||
   Object.values(spots).some((s) => Math.hypot(p[0] - s[0], p[1] - s[1]) < 28) || Math.hypot(p[0] - spots.preacher[0], p[1] - spots.preacher[1]) < 64 ||
+  (p[0] > 1176 && p[1] > 388 && p[1] < 446) ||                      // the way into the Flutwerk's walkway and its stencil (Chapter 3)
   F.BRIDGES.some((bx) => Math.abs(p[0] - bx * S) < 26 && Math.abs(p[1] - F.yw(bx) * S) < 60) ||
   [[0, 0], [-16, 0], [16, 0], [0, -24], [0, 24]].some(([dx, dy]) => F.ground((p[0] + dx) / S, (p[1] + dy) / S).k === "stair");      // the stairs' feet
 // the busker by the middle bridge's south end, beside it (the walkers keep the bridge), playing up towards the market

@@ -31,6 +31,8 @@ Cutaway.moment("k3_anfang", { room: "flat", day: 8, from: "18:00", to: "18:15", 
   { say: "evi", text: "Soll ich dir Bescheid sagen, wenn er sich ändert?" },
   "...",
   "Ja.",
+  { wait: 700 },
+  { notify: "becken3" },
 ] });
 
 // CIVIC REST: Nagi·wa's voice, always kind, always formal, saying nothing (dialog-style-guide §6); no answer goes through
@@ -89,6 +91,11 @@ const HOME = ["door", "door_juno", "stairs", "kessel_door", "deck", "back"];    
 Cutaway.hints([
   { if: "dreaming", about: ["p_cam33", "becken"],
     text: ["Das sind die Kameras der Stadt. Alle auf einmal.", "Eins davon ist die Pumpenhalle. Da hat Teo gearbeitet.", "Flieg in CAM 33 und sieh dir das Becken an."] },
+  // the pump hall and Tinte (game/kapitel3_flutwerk.js, §12): the gate, then Tinte, on either evening until she has told where Teo looks
+  { if: ["!know_flutwerk", "!know_teo_cam"], about: ["steg", "keypad", "photo_stamp", "pad_2", "pad_0", "pad_7", "pad_4"],
+    text: ["Tinte hat geschrieben. Die Tür will Teos Zahl.", "Das Jahr vom Dach. Welches Dach meint er?", "Mach das Foto am Deck ganz auf. Unten rechts steht das Jahr."] },
+  { if: "!know_teo_cam", about: ["steg", "door", "tinte"],
+    text: ["Tinte war dabei, als er umfiel.", "Sie ist im Becken-Raum der Pumpenhalle. Vom Drain-Markt aus, rechts am Wasser.", "Geh durchs Tor zum Becken-Raum und sprich mit Tinte."] },
   { if: ["day=8", "time>=01:00"], about: ["bed", "close", ...HOME],
     text: ["Es ist spät. Du hast seit gestern nicht geschlafen.", "Das Bett ist ab eins offen.", "Geh ins Bett."] },
   { if: "day=8", about: ["wait", "bed", "close", ...HOME],

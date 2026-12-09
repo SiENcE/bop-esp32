@@ -54,6 +54,16 @@ Nagiwa.at = {
   ines_wohnung: fromLayout(Nagiwa.layouts.ines_wohnung),
   // shop24 (art/rooms/shop24.map.js, game/rooms/shop24.layout.js)
   shop24: fromLayout(Nagiwa.layouts.shop24),
+  // becken_raum (art/rooms/becken_raum.map.js, game/rooms/becken_raum.layout.js)
+  becken_raum: fromLayout(Nagiwa.layouts.becken_raum),
+  // the walkway to the Flutwerk's gate (art/rooms/flutwerk_steg.map.js, game/rooms/flutwerk_steg.layout.js): taller than the screen, it
+  // scrolls. Its near end, which the screen cuts, is the way back to the Drain Market (the walkway's planks from v 3 on: above the satchel's bar at the screen's foot)
+  flutwerk_steg: { ...fromLayout(Nagiwa.layouts.flutwerk_steg), backPoly: [116, 232, 164, 256, 136, 270, 60, 270, 55, 262] },
+  // the staff door's keypad, close (game/kapitel3_flutwerk.js draws it): the panel, its display, the keys 1 to 9 in three rows and the
+  // 0 under the 8, the way back; the name the door shows under the panel once it opens
+  // the deck's old photo opened whole (art/ui/deck_wallpaper.px.js): the date stamped into its corner, '74 (Chapter 3, Teo's PIN)
+  deck: { photoStamp: [297, 131, 17, 12] },
+  steg_pad: { panel: [104, 12, 112, 136], display: [114, 20, 92, 18], keys: [118, 46, 26, 20, 4], back: [250, 156, 62, 16], name: [160, 156] },
   // lerche_eg (art/rooms/lerche_eg.map.js, game/rooms/lerche_eg.layout.js)
   // (the street door is a gap in the near wall, south-east: its hotspot drawn on it from the map, u 7.3 to 8.2 at v 4, up to 2 m)
   lerche_eg: { ...fromLayout(Nagiwa.layouts.lerche_eg), doorPoly: [250, 265, 278, 279, 278, 219, 250, 205] },
@@ -322,6 +332,9 @@ Nagiwa.at = {
       pike: [1182, 366], pikeTalk: [1200, 343], datenflossRect: [1172, 352, 60, 30],
       // the raft's middle, where Juno stands to ride out ("Stell dich in die Mitte.") and how far it goes: out under the Ring's last pillar
       flossJuno: [1204, 360], flossOut: 110,
+      // the way to the Flutwerk's walkway (Chapter 3; the user's choice, 2026-12-09): out at the right edge under Data 1C/GB, where the
+      // walk goes on under the roof of the building over it
+      stegRect: [1244, 396, 36, 42], steg: [1262, 416],
       // (the data raft floats on the canal's moving water: a step above the floor's parts, under everyone)
       props: L.parts.filter((/** @type {any} */ p) => p.layer === "under" || p.layer === "raft").map((/** @type {any} */ p) => ({ id: part(p), image: p.name, at: p.at, anchor: [0, 0], baseline: p.layer === "raft" ? 1 : 0 })),
       foreground: [...L.parts.filter((/** @type {any} */ p) => p.layer === "over").map((/** @type {any} */ p) => ({ image: p.name, at: p.at })), { image: "drain_market_over", at: [0, 0] }],

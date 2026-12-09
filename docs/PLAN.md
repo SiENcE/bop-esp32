@@ -1,6 +1,6 @@
 # Plan: Glass Sister on Cutaway.js
 
-Status (2026-12-04):
+Status (2026-12-09):
 
 - **Done:** H0, H1, H1c, H2, H2b, H2c; H3 (the prologue solves and plays from the title screen); H4 (Chapter 1, painted, every thread
   solved alone); **H5 (Chapter 2 "Aufnahme")**, played through by the user, his decisions in `docs/story.md` §10h. After the review of
@@ -17,8 +17,10 @@ Status (2026-12-04):
   in their chapters; the world stays (the dead cameras, the tape, the paper boat, the window, the hook).
 - **Open:** E-d (C12, C13: dialogue v2 and the node editor), C14 (the controller, before R0), R0 (the demo build). E-e only in
   part: the Iso tab was built in the game (`game/editor/iso.js`: a map edited over its picture, New map, "Where from?", the bake as a
-  studio task), not in the engine with a demo room. Across the chapter line not yet: the prologue into Chapter 1 (87 ways; Chapter
-  1's runs still begin from its own start).
+  studio task), not in the engine with a demo room. The prologue into Chapter 1 is checked at the chapter line itself
+  (2026-12-09): every way the prologue ends (87, 54 starts as Chapter 1 keeps them) begun, each still with what it was handed, a move
+  and a hint (the engine's new `--starts-only`, in `tools/check.sh`); Chapter 1 searched from them was measured too long (over an hour
+  with `p1` alone, against nine minutes from its own start), so its runs still begin from its own start.
 - **Now:** H6 (Chapter 3 "Lull"). Its design is drafted (`docs/kapitel3-design.md`, the user's decisions in story §10l), every new place
   has an approved block sketch or mockup (the dream's three states, the checkpoint's long hall, the basin room, the walkway to the
   Flutwerk, a maintenance camera, the station), and the build is planned in steps (§4, "H6 in steps"). H6.1 and H6.2 are done:
@@ -26,7 +28,12 @@ Status (2026-12-04):
   on Tuesday from 01:00 without Lull), after the user tried it with its ways in, through and out as he asked (the slow black, the
   tunnel ending in a white flash, the picture falling out on waking). Beside it, Chapter 2's beginning: in place of the card on black
   the way home (`game/heimweg.js`, a draft after the user's notes of 2026-12-01 and 12-02: the roof seen from behind, the reverse
-  shot from outside in the rain, its music `heimweg`). **Next:** H6.3, the pump hall.
+  shot from outside in the rain, its music `heimweg`). H6.3 is done (2026-12-09, `game/kapitel3_flutwerk.js`): BECKEN 3 writes on
+  Tuesday, the old photo opened whole has its stamp `'74`, the walkway `flutwerk_steg` goes off the Drain Market at its right edge
+  under Data 1C/GB (the user's choice, 2026-12-09; its mouth cut into the pillar's slab, PUMP HALL 3 and an arrow stencilled on the
+  floor before it), the staff door's keypad takes Teo's PIN digit by digit, and in `becken_raum`
+  Tinte tells where Teo looks and opens CAM 33 to everyone (`know_flutwerk`, `know_teo_cam`); both rooms are blocks for the user's
+  approval; Wednesday's clock stops at 00:45 until Juno knows where Teo is (a stand-in until H6.6). **Next:** H6.4, `OBS-4` and Lull.
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and
@@ -208,7 +215,7 @@ commit; a thread's solver run comes with the thread; Chapter 2's main way runs o
 |---|---|---|---|
 | **H6.1** ✔ | **The act:** `game/kapitel3.js`, the act `kapitel3` on game days 8 and 9 with its `keep` and `leave` (§2.1), `?act=kapitel3`; Chapter 2's end chain goes on into it; the card on black, CIVIC REST in the CHAT, Teo `schläft`, EVI's lines; the bed and the clock's holds for two evenings; nothing else yet. Last, `sh tools/graph.sh kapitel2` once more, so Chapter 2's ends are cut to Chapter 3's `keep` (the ground for its solver: `graph.sh` already writes `build/graph/kapitel2_<run>.js`, the main run's of 2026-11-23 has 432 winning ends in 600 KB; only the cut needs the act). The fewer starts are already built in: Chapter 3 keeps little, flags only the game's own code reads don't count, and each run varies only its own answers (the main run `e2` and `moth_student`, at most 8 starts) | validate; a click path to the second evening; `handoff.sh --only` for what Chapter 2 hands on | Chapter 3 starts from Chapter 2's end and from `?act=kapitel3`; `kapitel2_main.js` holds the ends cut to its `keep` |
 | **H6.2** ✔ | **The dream, a spike:** the third mode in `game/traum.js` (§13.1, style guide §9a): the data room drawing the city's feeds as pictures in the void through the dream's ramp, the tunnel as the way into one, the picture made of code over a room, Juno's cyan, the Witness's voices; clicks only, the clock still. A generic piece goes to the engine only if it can be told without this game's words (several rooms as tiles in one, a palette pass) | validate; the whole game with real clicks; screenshots against the mockups at 1x and 3x | one feed reached through all three states, by hand and in `play.mjs` |
-| **H6.3** | **The pump hall:** `flutwerk_steg` and `becken_raum` on blocks; BECKEN 3's messages, the photo's stamp `'74`, the staff door's keypad with Teo's PIN, Tinte's talk (`Nagiwa.talkTree`, §3.2), `know_flutwerk`, `know_teo_cam`, `link_cam33` for everyone | validate; the main thread's solver; its click path | Juno talks to Tinte and knows where Teo looks |
+| **H6.3** ✔ | **The pump hall:** `flutwerk_steg` and `becken_raum` on blocks; BECKEN 3's messages, the photo's stamp `'74`, the staff door's keypad with Teo's PIN, Tinte's talk (`Nagiwa.talkTree`, §3.2), `know_flutwerk`, `know_teo_cam`, `link_cam33` for everyone | validate; the main thread's solver; its click path | Juno talks to Tinte and knows where Teo looks |
 | **H6.4** | **OBS-4 and Lull:** PRÜFEN laying data over data (the handbook over the protocols' head, a new kind in `game/pruefen.js`), `know_obs4`; Lull from Marit (she sees the implant) or Sable (100), the thing `lull`, the bed from 01:00 with it | as H6.3 | Juno can take Lull and stay awake |
 | **H6.5** | **The first dream night:** the guided chain (§3.5): the feeds, Juno marked, her name in every voice, CAM 31 as the sleepers see it, the station from above; morning is Wednesday evening | as H6.3 | night 1 plays through and the solver passes it as a chain |
 | **H6.6** | **The second night and decision 3:** CAM 33 found with `know_teo_cam` (without it a hint, not a lock), Teo on the rim in the picture of code (§3.6, his lines by `teo_talk`), the Witness and `e3` with its three reactions (§3.7) | as H6.3 | every `e3` reachable, none by accident |

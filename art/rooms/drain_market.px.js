@@ -1052,6 +1052,23 @@ const DM = (() => {
     for (let y = TY0; y < TY1; y += 37) o.hline(TX + 6, y, W - TX - 6, "1")
     o.rect(TX, CY0, W - TX, CY1 - CY0, "0"); o.rect(TX, CY0, 2, CY1 - CY0, "5"); o.hline(TX + 14, CY0 + 26, 6, "C"); o.hline(TX + 24, CY0 + 32, 4, "C")
     o.hline(TX, TY0 - 1, W - TX, "k"); o.hline(TX, TY1, W - TX, "k"); o.vline(TX - 1, TY0, TY1 - TY0, "k")
+    // the walkway to the Flutwerk goes in under the slab below the canal (kapitel3_flutwerk.js): its mouth cut dark into the slab,
+    // the planks going in and fading, a lamp on the lip over it; PUMP HALL 3 and an arrow stencilled on the floor before it, worn
+    const MY0 = 400, MY1 = 436, PY0 = MY0 + 7, PY1 = MY1 - 7
+    o.rect(TX, MY0, W - TX, MY1 - MY0, "0"); o.hline(TX, MY0, W - TX, "k"); o.hline(TX, MY1 - 1, W - TX, "k")
+    for (let x = TX; x < W; x++) {
+      const d = x - TX, wood = d < 14 ? (fl(x / 4) % 2 ? "p" : "E") : d < 26 ? (fl(x / 4) % 2 ? "o" : "p") : d < 34 && (x + fl(x / 4)) % 2 ? "o" : null
+      if (!wood) continue
+      for (let y = PY0; y < PY1; y++) o.px(x, y, x % 4 === 3 ? "k" : wood)
+      if (d < 30) { o.px(x, PY0 - 2, d < 16 ? "5" : "4"); o.px(x, PY1 + 1, d < 16 ? "5" : "4") }
+    }
+    o.rect(TX, MY0, 3, MY1 - MY0, "5"); o.rect(TX - 2, MY0 - 4, 6, 3, "k"); o.rect(TX - 1, MY0 - 3, 4, 1, "R")
+    const worn = { px: (x, y, k) => { if (hs(x * 31 + y, 77) > 0.1) bgPen.px(x, y, k) } }
+    const sx = TX - 5 - TXT.measure("PUMP HALL 3", "hud")
+    TXT.draw(worn, sx, MY0 + 6, "PUMP HALL 3", "6", { font: "hud" })
+    const ay = MY0 + 21
+    for (let x = sx; x < TX - 6; x++) { worn.px(x, ay, "6"); worn.px(x, ay + 1, "6") }
+    for (let i = 0; i < 5; i++) { worn.px(TX - 6 - i, ay - i, "6"); worn.px(TX - 6 - i, ay + 1 + i, "6"); worn.px(TX - 7 - i, ay - i, "6"); worn.px(TX - 7 - i, ay + 1 + i, "6") }
   }
   // the heavy cables from rim to rim, junction boxes on them; the taps from the pillar to the stalls
   for (const [x0, y0, x1, y1] of [[98, 0, 300, 720], [1244, 0, 1040, 720], [560, 0, 700, 140]]) {

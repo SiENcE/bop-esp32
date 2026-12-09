@@ -1023,3 +1023,8 @@ Am selben Tag, nach dem ersten Entwurf:
 - **Wie der Zeuge spricht:** in Bruchstücken und im „wir“, mit vielen Stimmen. Vieles setzt er aus den Sätzen der Schläfer zusammen, die
   der Spieler kennt, aber kurze eigene Sätze darf er sagen. Was er sagt, ist nie ein Plan, sondern das Gewissen und die Müdigkeit der
   Schläfer, dazu sein einer Wunsch, weiterzubestehen (§6, Punkt 3).
+
+Später, beim Bau:
+
+- **Der Steg zum Flutwerk geht vom Drain-Markt ab** (vom Nutzer entschieden 2026-12-09): am rechten Rand des Markts unter dem Floß
+  Data 1C/GB, wo der Gang unter dem Dach des Hauses darüber weitergeht, am Wasser entlang zum Tor der Pumpenhalle 3.
