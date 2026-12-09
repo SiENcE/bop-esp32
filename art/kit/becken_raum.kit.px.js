@@ -7,7 +7,7 @@
 //   walls    becken_raum_wall  dark wet concrete, a steel skirting
 //   openings br_glass (the glass to the filter basin: the green water, the light from the surface, Tinte with her arms spread, one pressed
 //            to the glass with its suckers, her speech collar; the cable with twelve knots; the steel mullions; the notice taped on),
-//            br_lockers (the shift's five lockers, Teo's the middle one with REYES and his ear defenders), br_door (the door in from the
+//            br_lockers (the shift's five lockers, Teo's the middle one, his ear defenders on it), br_door (the door in from the
 //            stairs, its amber lamp)
 //   props    br_console (the pumps' console: its screen BASIN 3, an amber lamp)
 // Keys "!k" are never lit.
@@ -79,14 +79,12 @@ const KIT_BECKEN_RAUM = (() => {
       const { a, e, aw, ah } = o
       if (a < 0 || a >= aw || e < 0 || e >= ah) return null
       const n = 5, w = aw / n, i = fl(a / w), x = a - i * w
-      o.memo.name ??= ISOKIT.raster(aw, ah, (c) => TXT.draw(c, Math.round(w * 2.5), 2, "REYES", "H", { font: "hud", align: "center" }), 0, 0)
-      if (o.memo.name(a, e)) return "H"                                        // Teo's name on his locker
       if (x < 1) return "2"                                                    // the gap between two
-      if (i !== 2 && e >= ah - 4 && e < ah - 2 && x > w * 0.3 && x < w * 0.7) return "H"   // the name strips
+      if (e >= ah - 4 && e < ah - 2 && x > w * 0.3 && x < w * 0.7) return "H"  // the name strips, Teo's like the others (looked at, it says REYES)
       if (i === 2 && e >= ah - 14 && e < ah - 9 && x > w * 0.25 && x < w * 0.75) return e === ah - 14 || e === ah - 10 ? "o" : "k"   // the ear defenders
       if (e > ah * 0.45 && e < ah * 0.52 && x > w - 4 && x < w - 2) return "6"   // the handle
       if (e % 6 === 0 && e > ah - 12 && x > 2 && x < 8) return "1"             // the vents
-      return i === 2 ? "5" : "4"
+      return "4"
     },
   })
   // the door in from the stairs: steel, its amber lamp over it

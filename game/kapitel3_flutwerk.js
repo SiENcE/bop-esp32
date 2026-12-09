@@ -118,7 +118,7 @@ Object.assign(becken.hotspots, {
     look: ["Hinter dem Glas ist das Filterbecken. Und Tinte, größer als mein Zimmer.", "Ihr Kragen glimmt, wenn sie redet."],
     use: [{ once: [TI("Du bist die Schwester."), "Ja. Bist du Tinte?", TI("Ja. Komm näher. Das Glas ist dick.")] }, { dialog: "k3_tinte" }] },
   lockers: { name: "Spinde", poly: AB.lockersPoly, walkTo: AB.lockers, face: "nw",
-    look: ["Die Spinde der Schicht. Auf einem steht REYES.", "Sein Gehörschutz hängt noch dran. Er hat ihn nie vergessen."],
+    look: ["Die Spinde der Schicht, jeder mit einem kleinen Namensschild. Auf einem steht REYES.", "Sein Gehörschutz hängt noch dran. Er hat ihn nie vergessen."],
     use: "Abgeschlossen. Und ich will gar nicht wissen, was drin ist." },
   console: { name: "Pult", poly: AB.consolePoly, walkTo: AB.console, face: "ne",
     look: "Ein Pult für die Pumpen. Auf dem Schirm steht B3. Tintes Knoten, über den sie schreibt." },

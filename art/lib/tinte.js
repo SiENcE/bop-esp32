@@ -101,14 +101,18 @@ const TINTE = (() => {
       if (far) { put(ex + 2, ey, "B"); put(ex + 3, ey, "D") }
     }
     ARMS.filter((a) => !a.back).forEach(arm)
-    // the speech collar round her neck, where the arms begin: a band of the old program's steel, its lights her colour
+    // the speech collar round her neck, where the arms begin (story §4: the flood program's, made to give them orders, and she has
+    // spoken through it since): a thin steel band, and at its front the box with the speaker's grille and its light, which glows
+    // her colour when she speaks
     for (let x = 96; x <= 126; x++) {
       const y = R(41 + Math.sin(((x - 96) / 30) * Math.PI) * 2)
-      put(x, y - 1, "3"); put(x, y, "5"); put(x, y + 1, "4"); put(x, y + 2, "2")
-      if ((x - 96) % 4 === 1) put(x, y, talk > 0 ? "!F" : "p")
-      if (talk > 0 && (x - 96) % 4 === 1) put(x, y + 1, "!p")
+      put(x, y, "5"); put(x, y + 1, "3")
     }
-    for (let dx = -2; dx <= 2; dx++) put(111 + dx, 44, talk > 0 ? (Math.abs(dx) < 2 ? "!V" : "!C") : dx % 2 ? "2" : "4")   // the speaker's grille, cyan when it speaks
+    const bx = 107, by = 42
+    for (let y = by; y < by + 6; y++) for (let x = bx; x < bx + 9; x++) put(x, y, y === by ? "5" : y === by + 5 || x === bx || x === bx + 8 ? "2" : "4")
+    for (let y = by + 2; y < by + 5; y++) for (let x = bx + 2; x < bx + 6; x += 2) put(x, y, "2")                 // the grille
+    put(bx + 6, by + 2, talk > 0 ? "!F" : "J"); put(bx + 6, by + 3, talk > 0 ? "!p" : "2")                        // its light
+    if (talk > 0) for (const [dx, dy] of [[5, 2], [7, 2], [6, 1], [6, 4]]) put(bx + dx, by + dy, "!p")
 
     // her rim against the water, then everything into the canvas
     const out = new Map(buf)
