@@ -28,6 +28,7 @@ ISO_MAPS.becken_raum = {
     { id: "glass", wall: 0, from: 0.3, to: 5.8, h: [0.25, 3.0], kit: "br_glass" },
     { id: "lockers", wall: 1, from: 0.2, to: 2.6, h: [0, 1.9], kit: "br_lockers" },
     { id: "door", wall: 1, from: 2.75, to: 3.4, h: [0, 2.2], kit: "br_door" },
+    { id: "sign", wall: 1, from: 1.0, to: 1.45, h: [2.0, 2.45], kit: "br_sign" },
   ],
   props: [
     { id: "console", kit: "br_console", at: [4.8, 0.25], foot: [0.9, 0.55], h: 1.45 },
