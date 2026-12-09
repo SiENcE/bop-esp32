@@ -6,10 +6,13 @@
 // --hold, --vary, --only narrow those starts for a run about a part of the act (the engine's startsFrom): flags no start takes over (Ines'
 // stick, in a run that shuts the main way), the only flags that make starts of their own (the run's own answers), the only ends that count;
 // --workers: threads that search, default one less than the cores, at most 12.
+// --starts-only (with --from): the hand-over alone, without searching the act (the engine's checkStarts): each start begun, nothing it
+// was handed overwritten by the act's start, a move to make and a hint that holds there. Cheap, so it takes every way the act before ends.
 import { writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { makeSolver, loadFor, describe, setSteps } from "../lib/cutaway/tools/lib/solver.mjs";
 import { startsFromArgs, STARTS_OPTIONS } from "../lib/cutaway/tools/lib/starts.mjs";
+import { startsVerdict } from "../lib/cutaway/tools/lib/verdict.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -21,7 +24,10 @@ const kept = opt("--set");
 // (flag, or flag=value: an answer kept from the act before, k1a=lied; read as the engine's tools read it)
 const setup = { page: "index.html", options: { act, demo: { acts: [act] } }, start: setSteps(kept) };
 const starts = await startsFromArgs("index.html", act, args);
-const solver = await makeSolver(loadFor(setup), { workers: Number(opt("--workers", String(Math.min(12, availableParallelism() - 1)))), setup, starts: starts?.map((s) => s.flags) });
+const only = args.includes("--starts-only");
+if (only && !starts) { console.error("--starts-only needs --from: the runs of the act before"); process.exit(2); }
+const solver = await makeSolver(loadFor(setup), { workers: only ? 0 : Number(opt("--workers", String(Math.min(12, availableParallelism() - 1)))), setup, starts: starts?.map((s) => s.flags) });
+if (only) { if (startsVerdict(await solver.checkStarts())) process.exitCode = 1; process.exit(); }
 const t0 = Date.now();
 let shown = 0;
 const progress = (text) => { if (Date.now() - shown > 30000) { shown = Date.now(); process.stderr.write(`  ... ${text}\n`); } };

@@ -20,6 +20,15 @@ version=$(node -p "require('$ENGINE/package.json').version")
 commit=$(git -C "$ENGINE" rev-parse --short HEAD 2>/dev/null || echo "none")
 dirty=$(git -C "$ENGINE" status --porcelain 2>/dev/null | grep -q . && echo " (with uncommitted changes)" || true)
 printf 'Cutaway.js %s, commit %s%s, synced %s\n' "$version" "$commit" "$dirty" "$(date +%Y-%m-%d)" > "$NEW/VERSION.txt"
-rm -rf lib/cutaway
-mv "$NEW" lib/cutaway
+# the swap: the old copy aside first, then the new one in; on Windows a folder something holds open (an editor, a file watcher) can
+# refuse a move for a moment, so each move is tried a few times, and if the new one can't go in the old one comes back
+OLD=lib/cutaway.old
+retry() { for i in 1 2 3 4 5; do mv "$1" "$2" 2>/dev/null && return 0; sleep 1; done; return 1; }
+rm -rf "$OLD"
+if [ -d lib/cutaway ] && ! retry lib/cutaway "$OLD"; then echo "lib/cutaway could not be moved aside; it is as it was, the new copy is in $NEW" >&2; exit 1; fi
+if ! retry "$NEW" lib/cutaway; then
+  [ -d "$OLD" ] && retry "$OLD" lib/cutaway
+  echo "the new copy could not be moved in; lib/cutaway is as it was, the new copy is in $NEW" >&2; exit 1
+fi
+rm -rf "$OLD"
 cat lib/cutaway/VERSION.txt

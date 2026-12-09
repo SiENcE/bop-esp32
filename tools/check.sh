@@ -13,9 +13,16 @@ need() { case "$2" in *"$3"*) ;; *) failed=1; line "$1" "FAILED: $2" ;; esac; }
 out=$(node lib/cutaway/tools/validate.mjs index.html 2>&1 | grep -E " errors?,| errors?$" | tail -1); line validate "$out"; need validate "$out" " 0 errors"
 # the docs against the game: names it knows, values it sets, weekdays that fit their dates (tools/doc-lint.mjs)
 out=$(node tools/doc-lint.mjs 2>&1 | tail -1); line docs "$out"; need docs "$out" " 0 Fehler"
-# the prologue's way with the roof shut (off_roof, as in Chapter 1): open, the roof multiplies its states beyond what the solver can walk
-out=$($C node tools/solve-act.mjs prolog --full --set off_roof 2>&1)
+# the prologue's way with the roof shut (off_roof, as in Chapter 1): open, the roof multiplies its states beyond what the solver can walk;
+# traced (tools/graph.mjs says what the solver says), so that Chapter 1 can be begun from every way it ends
+out=$($C node lib/cutaway/tools/graph.mjs index.html --act prolog --set off_roof --out build/graph/prolog.js 2>&1)
 s=$(echo "$out" | grep -E "from the cache|states in|soft-lock|SOFT|HINTS|^hints|UNSOLV" | tr '\n' ' '); line "prologue solve" "$s"; need "prologue solve" "$s" "no soft-locks"; need "prologue solve" "$s" "every state on the way"
+# the hand-over into Chapter 1 (C15): every way the prologue ends begun as Chapter 1 keeps it, each still with what it was handed, a
+# move and a hint. Chapter 1 searched from all of them would take hours (measured 2026-12-09: over an hour with p1 alone against nine
+# minutes from its own start), so its runs begin from its own start (one answer of p1, the only kept flag that changes what it can do
+besides chits, which it asks only as "chits>=N")
+out=$($C node tools/solve-act.mjs kapitel1 --starts-only --from build/graph/prolog.js 2>&1)
+s=$(echo "$out" | grep -E "from the cache|starts:" | tr '\n' ' '); line "prologue -> kapitel1" "$s"; need "prologue -> kapitel1" "$s" "each with what it was handed"
 # the prologue goes on into Chapter 1: alone (--act) it ends where it would go on; its way is the solver's (the roof open, play.mjs
 # alone would search past its limit)
 out=$($C node lib/cutaway/tools/play.mjs index.html --act prolog --path tools/paths/prolog.json 2>&1 | tail -1); line "prologue clicks" "$out"; need "prologue clicks" "$out" "all passed"
