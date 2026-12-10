@@ -121,7 +121,9 @@ zweite Traumnacht braucht (§3.6): Sonst sucht Juno ihn unter Tausenden.
 **Gebaut** (H6.3, 2026-12-09, `game/kapitel3_flutwerk.js`): `BECKEN 3` meldet sich am Dienstag nach EVIs Zeilen mit den zwei Sätzen von
 P1. Der Stempel `'74` steht auf dem ganz geöffneten Foto rechts über dem Streifen der Tasche (ganz unten öffnet ein Klick die Tasche);
 ein Klick darauf: „Vierundsiebzig.“ – „Papa hat das gemacht. Das Jahr vom Dach.“ Der Steg (`flutwerk_steg`) und der Becken-Raum
-(`becken_raum`) sind Blöcke nach den freigegebenen Skizzen, gemalt wird in H6.11. Das Zahlenfeld ist ein eigener Bildschirm (`steg_pad`):
+(`becken_raum`) sind auf den Linien der freigegebenen Skizzen gemalt (2026-12-10, vorgezogen aus H6.11), Tinte groß nach ihrer eigenen
+Skizze (`art/lib/tinte.js`, vom Nutzer abgenommen), mit dem Sprechkragen als Stahlband mit Lautsprecherkästchen; Teos Spind trägt nur ein
+kleines Namensschild wie die anderen, man findet ihn beim Ansehen. Das Zahlenfeld ist ein eigener Bildschirm (`steg_pad`):
 Die Ziffern erscheinen, wie sie getippt werden, und erst die vierte sagt, ob die Zahl stimmt (`steg_pin` zählt mit, solange das Feld
 offen ist); mit 2074 zeigt das Feld `REYES, T. - SHIFT B`, und Juno geht hinunter. Tintes Gespräch hat oben drei Themen: „Wo ist er
 jetzt?“ (`know_teo_cam`, CAM 33 offen für jeden), „Was ist passiert?“ mit den drei Fragen von oben darunter, „Ich hol ihn zurück.“; die

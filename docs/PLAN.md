@@ -32,8 +32,8 @@ Status (2026-12-09):
   Tuesday, the old photo opened whole has its stamp `'74`, the walkway `flutwerk_steg` goes off the Drain Market at its right edge
   under Data 1C/GB (the user's choice, 2026-12-09; its mouth cut into the pillar's slab, PUMP HALL 3 and an arrow stencilled on the
   floor before it), the staff door's keypad takes Teo's PIN digit by digit, and in `becken_raum`
-  Tinte tells where Teo looks and opens CAM 33 to everyone (`know_flutwerk`, `know_teo_cam`); both rooms are blocks for the user's
-  approval; Wednesday's clock stops at 00:45 until Juno knows where Teo is (a stand-in until H6.6). **Next:** H6.4, `OBS-4` and Lull.
+  Tinte tells where Teo looks and opens CAM 33 to everyone (`know_flutwerk`, `know_teo_cam`); both rooms were painted on their blocks' lines on 2026-12-10 (taken ahead from H6.11), Tinte large from her own
+  sketch (`art/lib/tinte.js`); Wednesday's clock stops at 00:45 until Juno knows where Teo is (a stand-in until H6.6). **Next:** H6.4, `OBS-4` and Lull.
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and
