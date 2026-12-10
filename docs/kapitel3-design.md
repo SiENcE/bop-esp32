@@ -311,6 +311,14 @@ Eine Kette wie das Ende von Kapitel 1 und 2, an der nur `moth_student` verzweigt
 
 Kein Kampf, kein Timing (story §10, `CLAUDE.md`): Die Flucht sind Klicks in einer Kette, die immer gelingt.
 
+**Gebaut** (H6.7a, `game/kapitel3_razzia.js`): Nach der Antwort an den Zeugen reißt mit `moth_student` das Bild in Streifen, und EVIs
+große Karte kommt; Juno wacht am Bett auf („Die Treppe. Vierzehn Stockwerke, dann sind sie hier.“). Ohne die Warnung wacht sie auf, als die
+Tür bricht: der Anführer im Rahmen im Licht des Flurs, sein Mann schon im Raum, sie am Fenster (die offene Tür vorerst als Block,
+`art/mock/razzia.px.js`). Die Wohnung und der Sims sind für die Kette eigene Räume (`flat_razzia`, `sims_flucht`), in denen nur das
+Fenster und die Leiter gehen. Das Fenster: offen, mit der Warnung aufgedrückt, sonst eingeschlagen; mit der Warnung bricht die Tür erst
+hinter ihr, als sie auf dem Sims steht. Die Leiter: unten oder zum Springen zu hoch. Danach endet das Kapitel bis H6.7b und H6.7c noch
+mit dem Platzhalter.
+
 ### 3.9 Das Ende: das Feuer
 
 Vom Sims sieht Juno noch einmal durch ihr Fenster. Die Quiet hat das Deck aufgebrochen, und dann brennt es: Sie verbrennen, was Juno

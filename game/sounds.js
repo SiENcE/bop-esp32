@@ -87,6 +87,14 @@
     noise: { filter: "highpass", from: 2600, to: 6000, ms: 1300, gain: 0.16 } });
   S("traum_fall", { tone: { wave: "sawtooth", from: 820, to: 40, ms: 3200, attack: 300, gain: 0.035 },
     noise: { filter: "bandpass", from: 2800, to: 220, q: 1.3, ms: 3300, attack: 400, gain: 0.08 } });
+  // the raid (game/kapitel3_razzia.js): EVI's alarm, two quick rising pips three times; the door broken in, a heavy blow, the frame
+  // splintering after it; the window's glass breaking, a crack and the pieces falling
+  S("evi_alarm", { tone: [0, 260, 520].flatMap((at) => [{ wave: "square", from: 988, to: 1319, ms: 90, gain: 0.07, at }, { wave: "square", from: 1319, to: 1760, ms: 90, gain: 0.07, at: at + 110 }]) });
+  S("tuer_bricht", { tone: [{ wave: "sine", from: 120, to: 38, ms: 260, gain: 0.42 }, { wave: "triangle", from: 70, to: 40, ms: 400, gain: 0.2, at: 40 }],
+    noise: [{ filter: "lowpass", from: 900, to: 200, ms: 220, gain: 0.34 }, { filter: "bandpass", from: 2400, q: 2, ms: 60, gain: 0.14, at: 120 },
+      { filter: "bandpass", from: 1800, q: 2, ms: 50, gain: 0.12, at: 210 }, { filter: "bandpass", from: 3000, q: 3, ms: 40, gain: 0.1, at: 300 }] });
+  S("glas_bricht", { tone: { wave: "triangle", from: 2600, to: 1900, ms: 120, gain: 0.05 },
+    noise: [{ filter: "highpass", from: 3000, ms: 160, gain: 0.26 }, ...[90, 180, 250, 340, 430].map((at, i) => ({ filter: "bandpass", from: 4200 - i * 400, q: 6, ms: 30, gain: 0.1, at }))] });
 
   // ---------------------------------------------------------------- ambience (loops)
   S("rain_glass", { loop: { noise: { filter: "lowpass", freq: 3200, q: 0.5 }, gain: 0.045, crackle: 0.25 } });     // on the window, drops tapping

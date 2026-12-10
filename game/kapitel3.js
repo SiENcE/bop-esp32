@@ -1,7 +1,7 @@
 // Nagiwa: Chapter 3 "Lull" (docs/kapitel3-design.md): the frame, step H6.1 of docs/PLAN.md. Two evenings on game days 8 and 9
 // (Tuesday 13 and Wednesday 14 November); Teo already lies on the station. What there is so far: the act with what Chapter 2 hands on
 // (§2.1), the start (the card, the line on black, CIVIC REST in the CHAT, EVI), the two dream nights from 01:00 on Tuesday and Wednesday
-// (H6.5, H6.6) with decision 3 at the end of the second; the raid and the fire are still to come (H6.7), a stand-in ends it there.
+// (H6.5, H6.6) with decision 3 at the end of the second; the raid follows it (game/kapitel3_razzia.js, H6.7).
 //   e3   what Juno answers the Witness: help | brother | same (§3.7); it goes on to the finale (story §8)
 // Its start rebuilds what earlier code reads (p1 from the Kassenbuch, the CACHE's notes), as Chapter 2's does.
 "use strict";
@@ -148,11 +148,7 @@ Cutaway.room.get("traum_cam33").hotspots.teo.use = [
   "Ihr wollt beides. Das geht nicht.",
   Z("bleib."),
   { dialog: "k3_zeuge" },
-  // the raid (H6.7) is still to come: for now the chapter ends here
-  { wait: 900 },
-  { music: { stop: true, fade: 2 } },
-  { fade: "out", ms: 1500 },
-  { end: "Kapitel 3: Lull (wird gebaut)" },
+  // the raid follows (game/kapitel3_razzia.js puts its steps here)
 ];
 bed.use = [{ if: ["day=8", "time>=01:00", "!bed_closed"], then: [
   { if: "!has:lull", then: ["Ich lieg da und denk an Teo. So schlaf ich heute nicht."],
@@ -167,7 +163,8 @@ Cutaway.moment("one_wed", { room: "deck", day: 9, from: "00:45", to: "01:00", if
 
 // ---- hints (EVI's): every state on the way needs one
 const HOME = ["door", "door_juno", "stairs", "kessel_door", "deck", "back"];       // the way back to the deck
-Cutaway.hints([
+// (a list of its own, so the raid, game/kapitel3_razzia.js, can put its own before it: an act's hints are set at once)
+Nagiwa.k3Hints = [
   // the first night is led: wherever Juno is, her brackets show where it goes on
   { if: ["dreaming", "day=8"], about: ["p_kowalski", "selbst", "teo_bett"],
     text: ["Hier schläft alles. Nur deine Klammern sind wach.", "Deine Klammern sind cyan. Sie zeigen, wo es weitergeht.", "Klick, was in deinen Klammern steht."] },
@@ -191,7 +188,8 @@ Cutaway.hints([
     text: ["Teo ist da drin. Und jetzt weißt du, wo.", "Mit Lull kommst du zu ihm.", "Geh ins Bett und schlaf mit Lull."] },
   { if: "day=9", about: ["wait", "bed", "close", ...HOME],
     text: ["Die in Weiß sind jetzt im Haus.", "Ab eins geht das Bett auf. Dann zu Teo.", "Warte bis eins und geh ins Bett."] },
-], { act: "kapitel3" });
+];
+Cutaway.hints(Nagiwa.k3Hints, { act: "kapitel3" });
 
 // ---- the act. It begins from a clean state, whichever way: what Chapter 2 hands on comes along in `keep` (§2.1), and from the title
 // screen it stands on the plain way through Chapter 2 (its main click path: the clip sold to Vesper) and through Chapter 1 before it

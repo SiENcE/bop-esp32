@@ -39,6 +39,9 @@ Nagiwa.at = {
   // behind the leaf), where he stands (map [1.0, 3.95]) and where Juno steps back to ([2.0, 3.5]), both in the room past the leaf
   flat: { ...fromLayout(Nagiwa.layouts.flat), doorOpen: Nagiwa.layouts.flat.openings.door.slice(0, 2), doorLeafFront: [14, 155, 43, 170], doorSide: [68, 157],
     doorway: [38, 145], visitTeo: [57, 166], visitJuno: [104, 174] },
+  // the raid (game/kapitel3_razzia.js, the room flat_razzia; the approved mockup mock_h_tuer): where the broken door's blocks lie over
+  // the flat's picture, the leader in its frame, his man already in the room, Juno at the window
+  razzia: { doorAt: [10, 78], chef: [27, 153], mann: [82, 171], juno: [251, 164] },
   // the 14th floor's landing (art/rooms/kessel_14.map.js, game/rooms/kessel_14.layout.js)
   kessel_14: fromLayout(Nagiwa.layouts.kessel_14),
   // the lobby (art/rooms/kessel_lobby.map.js, game/rooms/kessel_lobby.layout.js)

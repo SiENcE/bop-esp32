@@ -44,8 +44,13 @@ Status (2026-12-09):
   (2026-12-10): on Wednesday the bed opens at 01:00 again and asks `know_teo_cam` („Tausend Bilder, und ich weiß nicht, in welchem er
   ist.“); in CAM 33 Teo sits on the rim as in the mockup (his lines by `teo_talk`, the talk `k3_teo`), then the Witness takes her back into
   the room of pictures and asks her to stay; her answer is `e3` (help: the pictures stand still and glow; brother: Teo's own voice, „ich will
-  nicht, ju.“; same: the pictures go out one by one), and a stand-in ends the chapter where the raid will begin. **Next:** H6.7, the raid
-  and the fire.
+  nicht, ju.“; same: the pictures go out one by one). H6.7 is built in three steps (the mockups approved 2026-12-10,
+  `docs/mockups/mock_h_*_x3.png`; Mama's scarf dropped): **H6.7a done**, the raid (`game/kapitel3_razzia.js`): with `moth_student` the
+  dream tears in bands and EVI breaks in with her large card („Juno! Motte sagt, sie kommen! Die Treppe!“), Juno wakes before the door and
+  goes out of the window, the door breaking behind her; without it she wakes as the door breaks (the broken door still blocks,
+  `art/mock/razzia.px.js`), the leader in the frame, his man in the room, and she is at the window (the glass broken when it was never
+  opened: „Kein Riegel. Keine Zeit.“); both over the ledge and up the ladder (jumping for it when it hangs high), where a stand-in still
+  ends the chapter. **Next:** H6.7b, the fire seen from the ledge, then H6.7c, the raw EVI and the roof.
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and

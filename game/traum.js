@@ -497,7 +497,25 @@ function shot(id, draw, over) {
 Cutaway.events.on("frame.screen", (/** @type {CanvasRenderingContext2D} */ ctx) => {
   const r = /** @type {any} */ (Cutaway.scene.room), draw = r?.dream && SHOTS[r.dream];
   if (draw) draw(ctx, Nagiwa.intro?.p ?? 0, Cutaway.clock.time);
+  if (draw && tear >= 0) tearDraw(ctx, Cutaway.clock.time - tear);
 });
+// ---- the dream torn open from outside (the raid with Motte's warning, kapitel3-design §3.8, the approved mockup mock_h_warnung): dark
+// bands cut across the picture one after another, their edges dashed in EVI's mint and the alarm's red; `{ dream_tear: true }`, only a
+// look, gone with the room
+let tear = -1;
+Cutaway.events.on("room.enter", () => { tear = -1; });
+Cutaway.script.action("dream_tear", (s) => { tear = s.dream_tear ? Cutaway.clock.time : -1; });
+const TEAR = [[96, 2], [37, 4], [139, 3], [71, 3], [18, 2], [58, 1], [166, 1]];
+const dash = (/** @type {number} */ a, /** @type {number} */ b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function tearDraw(/** @type {CanvasRenderingContext2D} */ ctx, /** @type {number} */ age) {
+  const n = Math.min(TEAR.length, Math.floor(age / 160) + 1), wob = Math.floor(age / 100);
+  for (let i = 0; i < n; i++) {
+    const [y, h] = TEAR[i], dy = dash(i, wob) < 0.2 ? 1 : 0;
+    ctx.fillStyle = "#0c0e1a"; ctx.fillRect(0, y + dy, W, h);
+    ctx.fillStyle = y % 2 ? "#ff3a3a" : "#8ef5d8";
+    for (let x = 0; x < W; x += 8) if (dash(x >> 3, y) < 0.7) ctx.fillRect(x, y + dy, 8, 1);
+  }
+}
 const hud = (/** @type {CanvasRenderingContext2D} */ ctx, /** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, align = "left") =>
   Cutaway.font.get("hud").draw(ctx, s, x, y, { color: CYAN[2], outline: RAMP[0], align });
 const [TEO_NAME, STREET, TEO_BED_NAME] = Cutaway.i18n.declare("dream", ["TEO", "KOWALSKI", "T. REYES"]);

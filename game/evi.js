@@ -131,6 +131,37 @@ Cutaway.script.action("notify", (s) => {
       Cutaway.assets.draw(ctx, "ui_evi", bag.x - 32, y - bob, { anchor: [0, 0], t: Cutaway.clock.time });
     },
   });
+
+  // ---------------------------------------------------------------- the alarm (every mode, even the dream)
+  // Not a message: EVI breaks in herself, large, her worried face and the whole of what she says in her mint, under a header naming who
+  // it comes from (kapitel3-design §3.8, the user's choice of the large card, 2026-12-10, docs/mockups/mock_h_warnung_x3.png).
+  //   { evi_alarm: "text", from: "MOTTE" }   shows it (both texts declared where they are written); { evi_alarm: false } takes it away
+  // Only a look, like the message card: no state. It jolts in once, a pixel or two off, then holds.
+  /** @type {{text: string, from: string, since: number} | null} */
+  let alarm = null;
+  Cutaway.script.action("evi_alarm", (s) => { alarm = s.evi_alarm ? { text: String(s.evi_alarm), from: String(s.from ?? ""), since: Cutaway.clock.time } : null; });
+  Cutaway.events.on("room.enter", () => { alarm = null; });
+  const AL = { x: 10, y: 12, w: 164, h: 64 };
+  Cutaway.ui.addLayer({
+    z: 59,
+    render(/** @type {CanvasRenderingContext2D} */ ctx) {
+      if (!alarm) return;
+      const age = Cutaway.clock.time - alarm.since, jolt = age < 260 ? [3, -2, 1, 0][Math.floor(age / 65)] : 0;
+      const x = AL.x + jolt, y = AL.y, { w, h } = AL, hud = Cutaway.font.get("hud"), f = Cutaway.ui.font(), t = Nagiwa.t;
+      ctx.fillStyle = "#0c0e1a"; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = "#8ef5d8"; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
+      ctx.fillStyle = "#3d8f7c"; ctx.fillRect(x + 1, y + 1, w - 2, 9);
+      hud.draw(ctx, `EVI  //  ${t(alarm.from).toUpperCase()}`, x + 4, y + 3, { color: "#0c0e1a" });
+      Cutaway.assets.draw(ctx, "evi_besorgt", x + 4, y + 12, { anchor: [0, 0], scale: 2, t: Cutaway.clock.time });
+      // her words broken over the lines beside her face, at the words
+      const lines = [];
+      for (const word of t(alarm.text).split(" ")) {
+        const cur = lines[lines.length - 1];
+        if (cur !== undefined && f.measure(`${cur} ${word}`) <= w - 64) lines[lines.length - 1] = `${cur} ${word}`; else lines.push(word);
+      }
+      lines.slice(0, 4).forEach((s, i) => f.draw(ctx, s, x + 58, y + 18 + i * 11, { color: "#8ef5d8" }));
+    },
+  });
 })();
 
 // ---- EVI's hints fit where Juno is (the user, 2026-11-19: a camera's step only when Juno is in that camera, otherwise where to go). A
