@@ -999,8 +999,9 @@ Die Gliederung von Kapitel 3 (`docs/kapitel3-design.md`), vom Nutzer entschieden
 Am selben Tag, nach dem ersten Entwurf:
 
 - **Tintes Faden geht weiter:** Ob sie bleibt, verkauft wird oder geht (`tinte`), nehmen die Kapitel 4 bis 6 mit; „verzögern“ gibt es nicht.
-- **Mit Mottes Warnung rettet Juno Mamas Schal** aus der Wohnung (den aus ihrem Entwurf an Teo); er geht als Ding weiter und kann in
-  Kapitel 4 bei Teo zählen. Ohne die Warnung verbrennt er.
+- ~~Mit Mottes Warnung rettet Juno Mamas Schal~~ (zurückgenommen 2026-12-10 vom Nutzer: Lag er in der Wohnung, hätte der Spieler ihn
+  längst gefunden und sich gefragt, wozu er da ist, und spielerisch hat er keinen Sinn; mit der Warnung geht Juno ohne Eile, aber sie
+  nimmt nichts mit). Mamas Schal bleibt nur im Entwurf an Teo im MÜLL.
 - **Auf dem Taschen-Deck läuft nach dem Brand nur die rohe EVI** (geändert am selben Tag, bis dahin: es behält CACHE und BUCH). Alles
   andere schmilzt mit dem großen Deck: der CACHE mit den Clips, das BUCH, GLASS, NETZ, RADIO und der MÜLL. Mit Mottes Backup kommt in
   Kapitel 4 alles zurück: Juno spielt es ins neue Deck ein, und alles ist wieder da, auch EVI ganz (§10k). Ohne Backup bringt der Zeuge

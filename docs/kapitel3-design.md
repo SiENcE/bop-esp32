@@ -3,7 +3,7 @@
 Stand: Entwurf (2026-11-24). Nichts davon ist gebaut. Entschieden hat der Nutzer am 2026-11-24 die Gliederung in vier Punkten (story
 §10l): Das Kapitel beginnt am Dienstagabend, Teo liegt da schon auf der Station; Juno kommt nicht in den Fünften hinauf, die Station sieht
 sie erst im Traum; es sind zwei Abende; die Nebenfäden sind Morrows Tochter, Ratz' Kolonie und Tinte, die ins Meer soll. Am selben Tag dazu: Tintes Faden geht über das
-Kapitel hinaus (ohne „verzögern“); mit Mottes Warnung rettet Juno Mamas Schal; Ratz' Kolonie liegt weiter unten als die Krone. Nach dem
+Kapitel hinaus (ohne „verzögern“); mit Mottes Warnung rettet Juno Mamas Schal (zurückgenommen 2026-12-10, §3.8); Ratz' Kolonie liegt weiter unten als die Krone. Nach dem
 ersten Entwurf, auch am selben Tag: Auf dem Taschen-Deck läuft nach dem Brand nur die rohe EVI, alles andere ist weg, bis Mottes Backup es
 in Kapitel 4 zurückbringt (§3.9); das Tor öffnet Teos eigene PIN, das Jahr vom Dach, und das Foto bekommt dafür einen Datumsstempel
 (§3.2); Morrows Tochter heißt Raya Morrow (§6.1); Tintes Abschied kauft Sable (§6.3); der Zeuge spricht in Bruchstücken im „wir“, oft mit den Sätzen der Schläfer (§3.5).
@@ -302,9 +302,9 @@ Eine Kette wie das Ende von Kapitel 1 und 2, an der nur `moth_student` verzweigt
   Das Bild aus Code reißt in Streifen, und ihre Warnung kommt als große Karte mit ihrem besorgten Gesicht über den Traum, nicht als die
   kleine Nachrichtenkarte (vom Nutzer entschieden 2026-12-10, `docs/mockups/mock_h_warnung_x3.png`).
   Juno ist wach, bevor die Tür bricht, und geht durchs Fenster, über den Sims, die Leiter hinauf aufs Dach, ohne Eile, die sie
-  hinterher noch spürt. **Eine Sache nimmt sie mit** (vom Nutzer entschieden 2026-11-24): **Mamas Schal**, den sie hinter dem Schrank
-  gefunden hat (der Entwurf an Teo im MÜLL, `kapitel2-design` §6.6). Er ist ein Ding in der Tasche, und das Flag `got_schal` geht weiter:
-  In Kapitel 4 kann er bei Teo zählen (Entscheidung 4). Ohne die Warnung verbrennt er mit allem anderen.
+  hinterher noch spürt. Sie nimmt nichts mit: Mamas Schal, den sie nach dem Entwurf vom 2026-11-24 retten sollte, ist gestrichen (vom
+  Nutzer zurückgenommen 2026-12-10: Lag er in der Wohnung, hätte der Spieler ihn längst gefunden und sich gefragt, wozu er da ist, und
+  spielerisch hat er keinen Sinn). Er bleibt nur im Entwurf an Teo im MÜLL (`kapitel2-design` §6.6).
 - **Ohne:** Juno wacht auf, als die Tür aufbricht. Weiße Masken im Licht des Decks. Sie ist am Fenster, bevor sie denkt, und draußen.
   Hat sie das Fenster nie geöffnet, schlägt sie es ein („Kein Riegel. Keine Zeit.“); hängt die Leiter noch oben, springt sie danach.
   Die Zeilen lesen, wie es in Kapitel 1 war, der Ablauf nicht: So kann hier nichts hängen bleiben.
@@ -514,7 +514,7 @@ und 2.
 
 Neu im Hauptfaden: `know_flutwerk`, `know_teo_cam`, `link_cam33` (für jeden), `know_obs4`, das Ding `lull`, ein Schritt-Flag für die
 Traumnächte und `e3`. In den Fäden `morrow_kind`, `ratz_kolonie` und `tinte` mit je einem Schritt. Weiter gehen davon nur `e3`,
-`morrow_kind`, `ratz_kolonie`, `tinte` und `got_schal`, dazu das Kassenbuch. Die Traumnacht 1 ist eine Kette und kostet fast
+`morrow_kind`, `ratz_kolonie` und `tinte`, dazu das Kassenbuch. Die Traumnacht 1 ist eine Kette und kostet fast
 nichts; was in Nacht 2 frei ist (die Bilder, die Juno ansieht), ist eine Ansicht, kein Zustand, außer dem, was sie findet.
 
 ## 12. Hinweise
