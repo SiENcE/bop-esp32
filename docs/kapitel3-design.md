@@ -299,6 +299,8 @@ Eine Kette wie das Ende von Kapitel 1 und 2, an der nur `moth_student` verzweigt
 - **Mit Mottes Warnung** (`moth_student`, story §7): Motte schläft nicht, wenn seine Mutter schläft, und sitzt nachts auf seiner Bank.
   Die Kamera im Flur ist seit Montag tot (`cam14`, `kapitel2-design` §4), aber Motte nicht: Er sieht die in Weiß die Treppe heraufkommen.
   Seit dem Backup kennt sein Tideboy das Taschen-Deck, und EVI reißt Juno aus dem Traum: „Juno! Motte sagt, sie kommen! Die Treppe!“
+  Das Bild aus Code reißt in Streifen, und ihre Warnung kommt als große Karte mit ihrem besorgten Gesicht über den Traum, nicht als die
+  kleine Nachrichtenkarte (vom Nutzer entschieden 2026-12-10, `docs/mockups/mock_h_warnung_x3.png`).
   Juno ist wach, bevor die Tür bricht, und geht durchs Fenster, über den Sims, die Leiter hinauf aufs Dach, ohne Eile, die sie
   hinterher noch spürt. **Eine Sache nimmt sie mit** (vom Nutzer entschieden 2026-11-24): **Mamas Schal**, den sie hinter dem Schrank
   gefunden hat (der Entwurf an Teo im MÜLL, `kapitel2-design` §6.6). Er ist ein Ding in der Tasche, und das Flag `got_schal` geht weiter:
@@ -312,7 +314,13 @@ Kein Kampf, kein Timing (story §10, `CLAUDE.md`): Die Flucht sind Klicks in ein
 ### 3.9 Das Ende: das Feuer
 
 Vom Sims sieht Juno noch einmal durch ihr Fenster. Die Quiet hat das Deck aufgebrochen, und dann brennt es: Sie verbrennen, was Juno
-gesehen hat. Auf dem großen Bildschirm ist zuletzt EVIs Gesicht, im Glitch, dann ist er schwarz (story §7). Aus der Tasche, im
+gesehen hat. Auf dem großen Bildschirm ist zuletzt EVIs Gesicht, im Glitch, dann ist er schwarz (story §7). Hier hält Juno nichts
+mehr auf Abstand (vom Nutzer entschieden 2026-12-10, statt einer kühlen Zeile):
+
+> Juno: „Nein ... bitte nicht.“\
+> Juno: „Da drin ist alles, was ich hab.“
+
+Dann eine Pause, in der nichts kommt. Aus der Tasche, im
 Taschen-Deck, eine rohe, gedrosselte EVI (story §10k), ihre Zeilen zerhackt (Vorschläge):
 
 > EVI: „J-Juno. Hier ist es ... eng.“\
