@@ -16,6 +16,9 @@
 //   inv_funk        the same radio with Pike's battery in it: the screen lit green with his zigzag wave, a cyan light on
 //   inv_akku        a battery from Pike's bank: a block with its poles (the red plus), a cyan charge bar
 //   inv_endstufe    the output stage from a flood warning mast: a module with its cooling fins on top, a socket at its side, an amber band
+// Chapter 3 (the block the user chose, art/test/inventar_k3_blocks.px.js, 2026-12-10: A):
+//   inv_lull        a blister card of Lull: two patches in pressed bubbles, the left one there (Teo's shape: the oval pale disc, its
+//                   darker rim, the brighter stripe), the right one taken and its foil torn; grey print and Nagi·wa's small ring
 //
 // One frame each (anims, as the engine's item icons are), no pivot: the bar draws them by their top left.
 // The review sheets are in items_review.px.js.
@@ -31,6 +34,7 @@ pal({
   r: "#7e1420", q: "#ff3a3a",                                                    // red: the system says no (and a battery's plus pole)
   h: "#0e1a16", f: "#2a5a42", F: "#8acfae",                                      // the radio's screen: dark glass, lit, its wave
   s: "#93583f", S: "#d79676", i: "#f0a0c0", I: "#a85878", j: "#ffd8e8",          // skin; Ines' pink
+  p: "#3d6690", l: "#c8e8ff",                                                    // Lull's patch: its rim, its face (its stripe V)
 })
 
 const INV_ICON = (name, rows) => anim(name, { w: 18, h: 13, frames: 1, fps: 1, outline: "k" }, grid(0, 0, rows))
@@ -194,3 +198,19 @@ INV_ICON("inv_endstufe", `
   .L66666666666664..
   .444444444444444..
   ..................`)
+
+// ---------------------------------------------------------------- a blister card of Lull
+INV_ICON("inv_lull", `
+  ..................
+  .WWWWWWWWWWWWWWWw.
+  .WWWpppWWWWxxxWWwx
+  .WWpVllpWWxwWWxWwx
+  .WWpVlWpWWxWwWxWwx
+  .WWpVllpwWxWWwxWwx
+  .WWpVllpwWxwWWxWwx
+  .WWWpppwWWWxxxwWwx
+  .WWWWwwWWWWWWWWWwx
+  .WxxxxxxWWWWWWmMwx
+  .WxxxxWWWWWWWWMmwx
+  .wwwwwwwwwwwwwwwwx
+  ..xxxxxxxxxxxxxxxx`)
