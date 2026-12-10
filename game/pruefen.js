@@ -194,7 +194,7 @@
     const [bx, by, bw, bh] = L.button, hot = G.inRect(p.x, p.y, L.button), label = t(over ? "NEBENEINANDER" : "ÜBEREINANDER");
     G.chamfer(ctx, bx, by, bw, bh, 2, hot ? C.cyanDark : C.cyanDeep, C.cyan, C.cyanPale);
     G.small(ctx, label, bx + bw / 2, by + 3, C.cyanPale, "center");
-    drawTools(ctx);
+    if (c.clip) drawTools(ctx);              // opened from a clip, it is the clip editor's tool; from a note (OBS-4), the window alone
   }
 
   /** two clips, one timeline @param {CanvasRenderingContext2D} ctx @param {ClipsCheck} c */

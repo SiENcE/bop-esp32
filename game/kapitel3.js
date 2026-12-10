@@ -45,12 +45,13 @@ Nagiwa.threads.civic_rest = [
   { from: "civic_rest", if: "day>7", text: "NICHT ZUSTELLBAR" },
 ];
 
-// ---- Tuesday night: the dream (game/traum.js). For now (H6.2, the spike) the bed leads into it from 01:00 without Lull, until H6.4
-// puts the patch before it and H6.5 tells the first night: the data room, CAM 33 through the tunnel, the basin, and Juno wakes on
-// Wednesday evening. While she dreams the clock stands
+// ---- Tuesday night: the dream (game/traum.js). The bed leads into it from 01:00 with Lull behind the ear, and only once Juno knows
+// that her implant is the same and keeps her awake (OBS-4, game/kapitel3_lull.js). H6.5 tells the first night: the data room, CAM 33
+// through the tunnel, the basin, and Juno wakes on Wednesday evening. While she dreams the clock stands
 const bed = Cutaway.room.get("flat").hotspots.bed;
-bed.use = [{ if: ["day=8", "time>=01:00", "!bed_closed"], then: [
-  "Genug für heute.",
+const DREAM = [
+  "Mit Lull schlafen.",
+  "Ich kleb es mir hinters Ohr. Neben das andere.",
   // the screen goes black slowly, and the music already turns into the dream's while it does; the dream comes in bent and dark
   { music: { stop: true, fade: 3 } }, { music: { theme: "glass", intensity: 0.15, fade: 5 } },
   { fade: "out", ms: 3500 },
@@ -59,6 +60,10 @@ bed.use = [{ if: ["day=8", "time>=01:00", "!bed_closed"], then: [
   { wait: 700 },
   { dream: "in", ms: 4500, ease: "out" },
   { say: "zeuge", text: "wir haben dich gesehen. jede nacht." },
+];
+bed.use = [{ if: ["day=8", "time>=01:00", "!bed_closed"], then: [
+  { if: "!has:lull", then: ["Ich lieg da und denk an Teo. So schlaf ich heute nicht."],
+    else: [{ if: "!know_obs4", then: ["Ich nehm das nicht. Dann lieg ich da wie die anderen."], else: DREAM }] },
 ], else: bed.use }];
 Cutaway.room.get("traum_cam33").hotspots.becken.use = [
   "Teo hat hier gesessen. Auf dem Rand.",
@@ -86,7 +91,7 @@ Cutaway.moment("k3_platzhalter", { room: "deck", day: 9, from: "00:45", to: "01:
   { end: "Kapitel 3: Lull (wird gebaut)" },
 ] });
 
-// ---- hints (EVI's), so far only the clock: every state on the way needs one
+// ---- hints (EVI's): every state on the way needs one
 const HOME = ["door", "door_juno", "stairs", "kessel_door", "deck", "back"];       // the way back to the deck
 Cutaway.hints([
   { if: "dreaming", about: ["p_cam33", "becken"],
@@ -96,6 +101,11 @@ Cutaway.hints([
     text: ["Tinte hat geschrieben. Die Tür will Teos Zahl.", "Das Jahr vom Dach. Welches Dach meint er?", "Mach das Foto am Deck ganz auf. Unten rechts steht das Jahr."] },
   { if: "!know_teo_cam", about: ["steg", "door", "tinte"],
     text: ["Tinte war dabei, als er umfiel.", "Sie ist im Becken-Raum der Pumpenhalle. Vom Drain-Markt aus, rechts am Wasser.", "Geh durchs Tor zum Becken-Raum und sprich mit Tinte."] },
+  // OBS-4 and Lull (game/kapitel3_lull.js, §12): both before the first night, in either order
+  { if: ["day=8", "!know_obs4"], about: ["app_cache", "cache_note_obs_handbook", "pruef_obs4_over", "pruef_obs4_spot0", "close", ...HOME],
+    text: ["Ines' Tabellen haben oben eine Kopfzeile. Die hast du noch nicht gelesen.", "Das Wort darin kennst du. Aus deinem Handbuch.", "Leg die Protokolle mit PRÜFEN neben das Beobachter-Handbuch."] },
+  { if: ["day=8", "!has:lull"], about: ["pflegerin", "steg", "alley", "curtain", "sable", "door", "door_juno", "stairs", "kessel_door", "back"],
+    text: ["Lull kostet nichts. Das sagen alle.", "In der Klinik sitzt ab sieben Marit. Oder Sable hat welches.", "Hol dir Lull in der Klinik und kleb es dir ab eins im Bett hinters Ohr."] },
   { if: ["day=8", "time>=01:00"], about: ["bed", "close", ...HOME],
     text: ["Es ist spät. Du hast seit gestern nicht geschlafen.", "Das Bett ist ab eins offen.", "Geh ins Bett."] },
   { if: "day=8", about: ["wait", "bed", "close", ...HOME],

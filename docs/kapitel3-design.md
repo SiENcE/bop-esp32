@@ -180,6 +180,17 @@ dieses Wissen holt Juno sich Lull zwar (es kostet nichts, und was man findet, ka
 Das Ding ist `lull`, eine Packung Pflaster. Am Bett ab 01:00, mit `know_obs4`: „Mit Lull schlafen.“ Juno klebt es sich hinters Ohr, neben
 das Implantat. Von nun an trägt sie beides (in den Nahaufnahmen zu sehen, unter der Kapuze nicht).
 
+**Gebaut** (H6.4, 2026-12-10, `game/kapitel3_lull.js`): Am Dienstag öffnet das Beobachter-Handbuch im CACHE PRÜFEN, solange
+`know_obs4` fehlt: links der Kopf der Protokolle (englisch, Technik der Stadt: `SECTOR`, `FIRMWARE: OBS-4`, `WAKE LAYER: REMOVED`, `SYNC`),
+rechts das Handbuch (deutsch: `SITZ: HINTER DEM OHR`, `PROTOKOLL: OBS-4`, `WACH-EBENE: AKTIV`, `HANDSHAKE: ANLAGE C`). Nebeneinander sagt
+keins etwas; „Übereinander“ legt sie zeilenweise ineinander, und nur in einer Zeile steht dasselbe Wort an derselben Stelle, `OBS-4`, hell.
+Ein Klick darauf sind die vier Zeilen von §3.4. Ohne Clip zeigt das Fenster die Werkzeuge des Clip-Editors nicht. Lull ist `lull` (das
+Symbol A der drei Skizzen, eine Blisterkarte, `art/test/inventar_k3_blocks.px.js`). Marit gibt es ab sieben im eigenen Gespräch
+(`k3_marit`, die Szene oben), Sable fragt man „Hast du Lull?“ (zu teuer: „In der Klinik kostet es nichts. Da schreiben sie dich
+auf.“), Kassenbuch `sable_lull` ohne Gewicht. Das Bett ab 01:00: ohne Lull „Ich lieg da und denk an Teo. So schlaf ich heute nicht.“,
+mit Lull ohne `know_obs4` die Zeile von §3.4, mit beidem „Mit Lull schlafen.“ – „Ich kleb es mir hinters Ohr. Neben das andere.“ und
+der Traum. Die Hinweise von §12 stehen vor denen fürs Bett.
+
 **Der Traum ist ein dritter Modus** (story §10k), und er kam **zuerst als Mockup** zur Freigabe: `docs/mockups/mock_g_traum_*_x3.gif`
 (Quelle `art/mockups/mock_g_traum.px.js`). Der Nutzer wollte ihn außergewöhnlich, anders als alles im Spiel, cyberpunkig, wie ein
 Cyberspace, und hat am 2026-11-24 die drei Varianten **zusammen** gewählt, als die drei Zustände des Traums (Style Guide §9a):
@@ -499,8 +510,8 @@ Vorläufig, beim Bau zu prüfen:
    Hintergründe der Kameras aus den Atlanten, einmal über ihre Stufe in der Phosphor-Rampe in die Rampe des Traums umgerechnet; der Tunnel
    ist der Fortschritt eines `float` (wie im Vorspann); die Stimmen des Zeugen zeichnet der Traum versetzt in Magenta hinter die weiße Zeile,
    die die Engine zeichnet. Die Bilder hängen als Hotspots mit ihrem Umriss im Raum (`Nagiwa.at.traum`). Solange `dreaming` gilt, steht die
-   Uhr (auch für den Solver), und der Traum hat seinen eigenen Hinweis. Bis H6.4 Lull davorsetzt, führt das Bett am Dienstag ab 01:00
-   ohne Lull hinein: Datenraum, CAM 33 durch den Tunnel, das Becken, und Juno wacht am Mittwochabend auf. Kein Raum des Traums ist ein
+   Uhr (auch für den Solver), und der Traum hat seinen eigenen Hinweis. Seit H6.4 führt das Bett am Dienstag ab 01:00 mit Lull
+   und `know_obs4` hinein: Datenraum, CAM 33 durch den Tunnel, das Becken, und Juno wacht am Mittwochabend auf. Kein Raum des Traums ist ein
    Zustand für sich (+28 Zustände). Die Übergänge, wie vom Nutzer am 25.11. gewünscht (Stilführer §9a): langsam
    schwarz, während die Musik schon umschaltet, der Datenraum dunkel und verbogen eingeblendet, im Traum keine Sprechgeräusche; der Tunnel
    doppelt so lang mit einem weißen Blitz ins Bild aus Code; beim Aufwachen fällt das Bild spaltenweise aus dem Schirm, Junos Umriss zuletzt,

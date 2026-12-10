@@ -5,7 +5,8 @@
 // own thread's flags (CLAUDE.md: threads share no flag), and each says its chapter in its own condition (day<5, day>4), so every option
 // of hers stands here, not patched in by the chapter that came later. What she sells comes with its thread's flags:
 //   code_cam15 (job A, game/auftrag_varga.js), link_cam51 (Frau Haldane's son, game/kapitel2_haldane.js), code_cam33 (Teo, game/kapitel2_teo.js), know_pike=sable (the way to
-//   Lantern, game/kapitel2_lantern.js), e2=sable (decision 2), ledger_shop24=sold (the 24-hour shop, game/kapitel2_laden.js)
+//   Lantern, game/kapitel2_lantern.js), e2=sable (decision 2), ledger_shop24=sold (the 24-hour shop, game/kapitel2_laden.js); in Chapter 3
+//   lull, grey, with ledger_sable_lull (game/kapitel3_lull.js; money never blocks: the clinic gives it free)
 "use strict";
 
 (function () {
@@ -34,12 +35,13 @@ const SABLE_CLIP = [{ set: "e2", value: "sable" },
 const BACK = { text: "Was anderes.", silent: true, goto: "main" };
 
 Cutaway.dialog("sable", {
-  // Chapter 1 shows the first, third and fifth, Chapter 2 the second, fourth and fifth: the same three places
+  // Chapter 1 shows the first, third and sixth, Chapter 2 the second, fourth and sixth, Chapter 3 the fifth and sixth
   main: [
     { text: "„Hast du den Code für die Kamera im Morpheus? CAM 15.“", if: ["day<5", "varga_step", "!code_cam15"], goto: "code", then: [S("Achtzig. Oder was, das achtzig wert ist.")] },
     { text: "„Ich such was.“", if: ["day>4", "day<8", { or: [HOSTEL, SWAMP, PUMP] }], goto: "search", then: [S("Suchen kostet. Was?")] },
     { text: "„Du hast Varga meinen Namen gegeben.“", if: "day<5", then: [S("Verkauft. Geben tu ich nichts."), "Für wie viel?", S("Das kostet extra.")] },
     { text: "„Ich hab was zu verkaufen.“", if: ["day>4", "day<8", { or: [CLIP, SHOP] }], goto: "sell", then: [S("Zeig.")] },
+    { text: "„Hast du Lull?“", if: ["day>7", "!has:lull"], goto: "lull", then: [S("Lull ohne Nagi·wa. Hundert.")] },
     { text: "„Was verkaufst du sonst noch?“", then: [S("Steht an der Wand. Namen, Adressen."), "Und Geheimnisse?", S("Frag. Fragen kostet schon.")] },
     { text: "Bis dann.", silent: true, goto: "end" },
   ],
@@ -99,6 +101,12 @@ Cutaway.dialog("sable", {
     { text: "„Nein. Das Flüstern schneid ich vorher raus.“", if: "!off_lantern", goto: "end",
       then: [{ cache: "clip_ines_cut" }, { sfx: "glitch" }, "Ich schneid das Flüstern raus. Dann weiß keiner von der Sechs.", ...SABLE_CLIP] },
     { text: "„Doch nicht.“", goto: "main", then: [S("Ich hab Zeit. Die Aufnahme nicht.")] },
+  ],
+  // ---- Chapter 3: Lull, grey, without a number (kapitel3-design §3.5)
+  lull: [
+    { text: "„Hier sind hundert.“", if: "chits>=100", goto: "end", then: [{ ledger: "sable_lull", value: "paid" }, { give: "lull" },
+      S("Nett."), "Grau, ohne Nummer. Keiner schreibt auf, dass ich's hab."] },
+    { text: "„Das ist mir zu teuer.“", goto: "main", then: [S("In der Klinik kostet es nichts. Da schreiben sie dich auf.")] },
   ],
   // ---- Chapter 1, job A: the Morpheus' camera
   code: [
