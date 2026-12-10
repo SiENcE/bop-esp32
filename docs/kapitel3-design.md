@@ -170,8 +170,8 @@ dieses Wissen holt Juno sich Lull zwar (es kostet nichts, und was man findet, ka
 
 **Zwei Wege** (story §7), beide jederzeit:
 
-- **Die Klinik**, gratis, ab 19:00 bei Marit (`kapitel2-design` §3.2). Sie erkennt die Frau mit dem falschen Namen wieder („Ada Novak,
-  nicht wahr?“). Diesmal muss sie hinters Ohr, um das Pflaster zu setzen, und sie sieht das Implantat. Eine Pause. „Da sitzt schon
+- **Die Klinik**, gratis, ab 19:00 bei Marit (`kapitel2-design` §3.2). Sie fragt nach dem Namen und glaubt den falschen nicht („Name?“ –
+  „Ada Novak.“ – „Ada Novak, nicht wahr?“; so passt es, ob Juno in Kapitel 2 dort war oder nicht). Diesmal muss sie hinters Ohr, um das Pflaster zu setzen, und sie sieht das Implantat. Eine Pause. „Da sitzt schon
   was.“ – Juno: „Ein altes. Das durfte ich behalten.“ – Marit: „...“ – „Ich hab nichts gesehen.“ Sie gibt ihr die Packung: „Nicht
   länger als vier Stunden. Das sagen wir allen. Keiner hält sich dran.“
 - **Sable**, grau, ohne Nummer: „Lull ohne Nagi·wa. Hundert.“ Eine Nebenaufgabe im Sinn von story §10j (Geld blockiert nie, denn die
@@ -186,7 +186,8 @@ rechts das Handbuch (deutsch: `SITZ: HINTER DEM OHR`, `PROTOKOLL: OBS-4`, `WACH-
 keins etwas; „Übereinander“ legt sie zeilenweise ineinander, und nur in einer Zeile steht dasselbe Wort an derselben Stelle, `OBS-4`, hell.
 Ein Klick darauf sind die vier Zeilen von §3.4. Ohne Clip zeigt das Fenster die Werkzeuge des Clip-Editors nicht. Lull ist `lull` (das
 Symbol A der drei Skizzen, eine Blisterkarte, `art/test/inventar_k3_blocks.px.js`). Marit gibt es ab sieben im eigenen Gespräch
-(`k3_marit`, die Szene oben), Sable fragt man „Hast du Lull?“ (zu teuer: „In der Klinik kostet es nichts. Da schreiben sie dich
+(`k3_marit`, die Szene oben; zuerst fragt sie „Name?“, und erst auf „Ada Novak.“ kommt ihr „Ada Novak, nicht wahr?“, skeptisch: so passt es,
+ob Juno in Kapitel 2 in der Klinik war oder nicht, die Entscheidung des Nutzers vom 2026-12-10), Sable fragt man „Hast du Lull?“ (zu teuer: „In der Klinik kostet es nichts. Da schreiben sie dich
 auf.“), Kassenbuch `sable_lull` ohne Gewicht. Das Bett ab 01:00: ohne Lull „Ich lieg da und denk an Teo. So schlaf ich heute nicht.“,
 mit Lull ohne `know_obs4` die Zeile von §3.4, mit beidem „Mit Lull schlafen.“ – „Ich kleb es mir hinters Ohr. Neben das andere.“ und
 der Traum. Die Hinweise von §12 stehen vor denen fürs Bett.
@@ -229,6 +230,18 @@ wie der Schirm im Prolog. Er zeigt ihr den Mord aus CAM 31, wie er ihn den Schl�
 mir.“ – „wir haben es gesehen. jede nacht.“ Zuletzt treibt sie über die Station im Fünften: Reihen von Schläfern in weißem Licht, und
 einer davon ist Teos Körper. Sie ruft ihn, und nichts antwortet. Dann sind die vier Stunden um. (Beim ersten Mal treibt man nur, sagt
 Marit, und so ist es.)
+
+**Gebaut** (H6.5, 2026-12-10, `game/traum.js`, die Zeilen in `game/kapitel3.js`): Drei Klicks, jeder auf das, was Junos cyan Klammern
+halten (ein Hinweis sagt genau das). Im Datenraum hängt vorn links statt `cam04` ihre Straße, ein Bild ohne Kamera (`KOWALSKI`): die
+Kowalski-Straße mit ihr darin, wie die Schläfer sie gesehen haben; `cam04` hängt jetzt hinten. Durch den Tunnel kommt Juno in das Bild aus
+Code (`traum_kowalski`), „Keine Kamera hängt so tief. Das sehen die, die schlafen.“, und darin steht sie selbst, fest gezeichnet wie Teo im
+Mockup, mit vier weißen Ecken um den Kopf. Ein Klick auf sie: „Das bin ich. Am Sonntag, vor dem Haus.“ – „Die haben mich markiert. Alle, die
+schlafen.“; dann der Zeuge, „juno.“, „wir zeigen dir was.“, und mit einem weißen Blitz CAM 31 als Code (`traum_cam31`), Ines unten an der
+Kante und der mit der Maske, der hochsieht, beide weiß markiert: „um drei. jede nacht.“ – „Das hat keiner. Außer mir.“ – „wir haben es
+gesehen. jede nacht.“ Zuletzt die Station (`traum_station`, die Betten des Mockups, im Spiel berechnet): ein Bett vorn in Junos Klammern,
+`T. REYES`; ein Klick: „Teo.“ – „Teo, ich bin's. Ich bin hier.“ – „...“ – „Er hört nicht. Hier hört keiner.“, und sie wacht am Mittwochabend
+auf. CAM 33 steht im Datenraum, ist aber erst in der zweiten Nacht zu erreichen („Da will ich hin. Aber ich komm nicht hin.“ – „Ich treib nur.“).
+Menschen in einem Bild aus Code (hier Juno, Ines, der Maskierte) sind feste Figuren über dem Code, mit dunklem Rand, wie Teo im Mockup.
 
 ### 3.6 Die zweite Traumnacht: Teo
 

@@ -46,8 +46,7 @@ Nagiwa.threads.civic_rest = [
 ];
 
 // ---- Tuesday night: the dream (game/traum.js). The bed leads into it from 01:00 with Lull behind the ear, and only once Juno knows
-// that her implant is the same and keeps her awake (OBS-4, game/kapitel3_lull.js). H6.5 tells the first night: the data room, CAM 33
-// through the tunnel, the basin, and Juno wakes on Wednesday evening. While she dreams the clock stands
+// that her implant is the same and keeps her awake (OBS-4, game/kapitel3_lull.js). While she dreams the clock stands
 const bed = Cutaway.room.get("flat").hotspots.bed;
 const DREAM = [
   "Mit Lull schlafen.",
@@ -59,15 +58,13 @@ const DREAM = [
   { goto: "traum", transition: false },
   { wait: 700 },
   { dream: "in", ms: 4500, ease: "out" },
-  { say: "zeuge", text: "wir haben dich gesehen. jede nacht." },
+  "Lang, kurz, kurz, lang. Das Pflaster klopft hinterm Ohr.",
+  "Und überall Bilder. Die Kameras der Stadt, alle auf einmal.",
 ];
-bed.use = [{ if: ["day=8", "time>=01:00", "!bed_closed"], then: [
-  { if: "!has:lull", then: ["Ich lieg da und denk an Teo. So schlaf ich heute nicht."],
-    else: [{ if: "!know_obs4", then: ["Ich nehm das nicht. Dann lieg ich da wie die anderen."], else: DREAM }] },
-], else: bed.use }];
-Cutaway.room.get("traum_cam33").hotspots.becken.use = [
-  "Teo hat hier gesessen. Auf dem Rand.",
-  { say: "zeuge", text: "hier ist es still." },
+// ---- the first night (§3.5, H6.5): an arrival, led and without a branch. Her own street through the sleepers' eyes, herself in it
+// marked; the Witness notices her and says her name in every voice, shows her the murder in CAM 31 as he shows it to the sleepers, and
+// last she drifts over the station in the Fifth, where Teo's body lies and doesn't answer. Then the four hours are up
+const WAKE = [
   // waking: the picture made of code falls out of the screen, Juno's outline a moment longer, then black and the evening's card
   { music: { stop: true, fade: 3 } }, { sfx: "traum_fall" },
   { dream: "out", ms: 3200, ease: "in" },
@@ -80,6 +77,41 @@ Cutaway.room.get("traum_cam33").hotspots.becken.use = [
   { evening_card: true },
   { fade: "in", ms: 700 },
   { wake: true },
+];
+Cutaway.room.get("traum_kowalski").hotspots.selbst.use = [
+  "Das bin ich. Am Sonntag, vor dem Haus.",
+  "Vier kleine Ecken um mein Gesicht. Weiße, nicht meine.",
+  "Die haben mich markiert. Alle, die schlafen.",
+  { wait: 800 },
+  { say: "zeuge", text: "juno." },
+  "Das hab ich schon mal gehört. Auf meinem Schirm.",
+  { say: "zeuge", text: "wir zeigen dir was." },
+  { sfx: "traum_blitz" }, { dream: "flash", ms: 1800, ease: "out", wait: false }, { goto: "traum_cam31", transition: false }, { wait: 1500 },
+  "Die alte Metro. Ines.",
+  { say: "zeuge", text: "um drei. jede nacht." },
+  "Das hat keiner. Außer mir.",
+  { say: "zeuge", text: "wir haben es gesehen. jede nacht." },
+  { wait: 900 },
+  { goto: "traum_station", transition: "dissolve" }, { wait: 1200 },
+  "Betten. Reihen von Betten, in weißem Licht.",
+  "Die Station im Fünften. Und da liegt er.",
+];
+Cutaway.room.get("traum_station").hotspots.teo_bett.use = [
+  "Teo.",
+  "Teo, ich bin's. Ich bin hier.",
+  "...",
+  "Er hört nicht. Hier hört keiner.",
+  ...WAKE,
+];
+bed.use = [{ if: ["day=8", "time>=01:00", "!bed_closed"], then: [
+  { if: "!has:lull", then: ["Ich lieg da und denk an Teo. So schlaf ich heute nicht."],
+    else: [{ if: "!know_obs4", then: ["Ich nehm das nicht. Dann lieg ich da wie die anderen."], else: DREAM }] },
+], else: bed.use }];
+// CAM 33 and the basin are the second night's (H6.6): until it comes, its way out is the first night's
+Cutaway.room.get("traum_cam33").hotspots.becken.use = [
+  "Teo hat hier gesessen. Auf dem Rand.",
+  { say: "zeuge", text: "hier ist es still." },
+  ...WAKE,
 ];
 Nagiwa.holds.push(() => (Cutaway.state.flag("dreaming") ? "Im Traum gibt es keine Uhr." : null));
 
@@ -94,6 +126,9 @@ Cutaway.moment("k3_platzhalter", { room: "deck", day: 9, from: "00:45", to: "01:
 // ---- hints (EVI's): every state on the way needs one
 const HOME = ["door", "door_juno", "stairs", "kessel_door", "deck", "back"];       // the way back to the deck
 Cutaway.hints([
+  // the first night is led: wherever Juno is, her brackets show where it goes on
+  { if: ["dreaming", "day=8"], about: ["p_kowalski", "selbst", "teo_bett"],
+    text: ["Hier schläft alles. Nur deine Klammern sind wach.", "Deine Klammern sind cyan. Sie zeigen, wo es weitergeht.", "Klick, was in deinen Klammern steht."] },
   { if: "dreaming", about: ["p_cam33", "becken"],
     text: ["Das sind die Kameras der Stadt. Alle auf einmal.", "Eins davon ist die Pumpenhalle. Da hat Teo gearbeitet.", "Flieg in CAM 33 und sieh dir das Becken an."] },
   // the pump hall and Tinte (game/kapitel3_flutwerk.js, §12): the gate, then Tinte, on either evening until she has told where Teo looks

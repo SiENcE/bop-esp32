@@ -426,9 +426,17 @@ Nagiwa.at.traum = {
     { cam: "cam22", img: ["cam22_bg"], x: -4.3, y: 1.7, z: 7, w: 1.6, h: 0.9, yaw: 0.5, ph: 4.0 },
     { cam: "cam03", img: ["cam03_bg"], x: 5.3, y: -0.2, z: 7.2, w: 1.6, h: 0.9, yaw: -0.6, ph: 5.0 },
     { cam: "cam21", img: ["cam21_bg"], x: -5.2, y: -0.1, z: 6.8, w: 1.6, h: 0.9, yaw: 0.6, ph: 1.9 },
-    { cam: "cam04", img: ["cam04_bg"], x: -2.2, y: 0.45, z: 3.9, w: 1.6, h: 0.9, yaw: 0.35, ph: 0.0 },
+    { cam: "cam04", img: ["cam04_bg"], x: 3.4, y: 4.4, z: 13, w: 1.6, h: 0.9, yaw: -0.1, ph: 0.0 },
+    // not a camera: Kowalski Street as the sleepers saw it on Sunday, Juno in it in front of her block (the first night's way in)
+    { cam: "kowalski", img: { bg: ["kowalski_bg"], crop: [48, 0], sprites: [["juno_idle_se", 196, 132]] }, x: -2.2, y: 0.45, z: 3.9, w: 1.6, h: 0.9, yaw: 0.35, ph: 0.0 },
     { cam: "cam33", img: ["cam33_bg", "cam33_pause"], x: 1.95, y: 0.5, z: 3.6, w: 1.6, h: 0.9, yaw: -0.3, ph: 2.6 },
   ],
   juno: { raum: [112, 186], tunnel: [160, 179], code: [58, 186] },
   cam33: { becken: [136, 78, 194, 126], beckenPoly: [146, 80, 184, 80, 194, 92, 194, 114, 184, 126, 146, 126, 136, 114, 136, 92] },
+  // the first night (kapitel3-design §3.5): Juno in Kowalski Street's picture (where she stands in it, in the picture's pixels), CAM 31 as
+  // the Witness shows it (Ines down at the edge, the masked one looking up), the station in the Fifth seen from one of its cameras (the
+  // mockup's: its camera, the beds' rows and columns, Teo's bed by its row and column)
+  kowalski: { juno: [148, 132] },
+  cam31: { sprites: [["ines_feed_down", 151, 117], ["ashe_feed_look", 120, 104]] },
+  station: { cam: [0, 4.6, -1.4], pitch: 42, rows: 6, cols: [-1.9, 0, 1.9], teo: [1, 0] },   // teo: [column, row]
 };

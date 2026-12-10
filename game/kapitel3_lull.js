@@ -82,6 +82,8 @@ Nagiwa.deckParts.push((hs) => {
 const M = (/** @type {string} */ text) => ({ say: "marit", text });
 Nagiwa.talkTree("k3_marit", [
   ["„Ich kann nicht schlafen.“", [
+    M("Name?"),
+    "Ada Novak.",
     M("Ada Novak, nicht wahr?"),
     "Ja.",
     M("Diesmal muss ich hinters Ohr. Sonst sitzt das Pflaster nicht."),
