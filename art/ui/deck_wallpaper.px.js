@@ -253,7 +253,7 @@ pal({
     }
     // the far towers, standing in the smog: a shade darker than the air, their feet lost in it
     const far = [[96, 106, 44], [164, 174, 50], [198, 208, 56], [210, 222, 40], [222, 230, 62], [244, 254, 54], [256, 270, 42], [270, 278, 58], [6, 18, 48], [60, 72, 52],
-      ...(sitting ? [[286, 298, 48], [302, 310, 60], [318, 332, 38], [336, 344, 56], [376, 386, 46], [392, 402, 62]] : [])]
+      ...(c.w === WIDE ? [[286, 298, 48], [302, 310, 60], [318, 332, 38], [336, 344, 56], [376, 386, 46], [392, 402, 62]] : [])]
     for (const [x0, x1, top] of [...FAR3, ...far]) for (let y = top; y < HZ + 4; y++) for (let x = x0; x < x1; x++)
       c.px(x, y, tone(SMOG, smog(x, y) * 4 - 1.2 + Math.max(0, y - HZ + 10) * 0.05, x, y))
     for (const [x0, x1, top] of far) for (let y = top + 3; y < HZ - 2; y += 3) for (let x = x0 + 1; x < x1 - 1; x += 2) if (hash(x * 7, y) < 0.06) c.px(x, y, "O")
@@ -360,8 +360,9 @@ pal({
     }
     c.rect(96, 49, 9, 57, "n"); c.rect(96, 49, 9, 1, "M"); c.rect(96, 105, 9, 1, "M"); c.rect(104, 49, 1, 57, "k")
     "NOODLES".split("").forEach((ch, i) => c.text(99, 52 + i * 7, ch, today && (i === 1 || i === 2) ? "n" : i === 3 && stutter ? "M" : "m"))
-    // further on, only in the wider look from the ledge: a block with a sign of its own, selling what the screen sells, the city's own English
-    if (sitting) {
+    // further on, only in the wide city of today (beyond the room's right edge, in the look from the ledge): a block with a sign of its
+    // own, selling what the screen sells, the city's own English
+    if (c.w === WIDE) {
       c.rect(346, 44, 26, SEAT - 44, "1"); c.rect(346, 44, 2, SEAT - 44, "2"); c.rect(346, 44, 26, 1, "3")
       for (let y = 52; y < SEAT; y += 7) for (let x = 349; x < 358; x += 2) if (hash(x * 3, y) < 0.22) c.px(x, y, hash(y, x) < 0.75 ? "P" : "Q")
       for (let y = 46; y < 92; y++) for (let x = 352; x < 372; x++) {
@@ -406,7 +407,7 @@ pal({
     // rain over everything from the ring's rim down to the parapet's top, but the two of them: thin streaks slanting down to the
     // right, a step lighter than what they fall in front of (so brightest before the lights), 7.5 px a
     // frame: each drop falls the picture's height once a loop
-    for (let i = 0, drops = sitting ? 197 : 150; i < drops; i++) {
+    for (let i = 0, drops = c.w === WIDE ? 197 : 150; i < drops; i++) {
       const y0 = (Math.floor(hash(i, 12) * H) + Math.floor(7.5 * f)) % H, x0 = Math.floor(hash(i, 11) * (c.w + 45)) - 45
       for (let d = 0; d < 3; d++) { const y = y0 + d, x = x0 + Math.floor(y / 4); if (y > rim(x) + 1 && y < SEAT) { const k = c.key(x, y); if (lit[k]) c.px(x, y, lit[k]) } }
     }
@@ -438,7 +439,7 @@ pal({
       // Juno, grown up, alone where the two of them sat
       if (sitting && !nobody) c.grid(JUNO_NOW, 197, 101)
       // today's new screens further on
-      if (sitting) for (const [x, y, w, h, k, l, phase] of [[312, 92, 14, 8, "M", "m", 5], [334, 104, 10, 6, "c", "v", 13], [388, 90, 12, 8, "c", "v", 19]]) {
+      if (c.w === WIDE) for (const [x, y, w, h, k, l, phase] of [[312, 92, 14, 8, "M", "m", 5], [334, 104, 10, 6, "c", "v", 13], [388, 90, 12, 8, "c", "v", 19]]) {
         c.rect(x, y, w, h, k); c.rect(x + 1, y + 1, w - 2, 1, l); c.rect(x + 2, y + 3, w - 5, 1, l)
         const line = (f + phase) % FRAMES * h / FRAMES | 0
         for (let i = 0; i < w; i++) c.px(x + i, y + line, lit[c.key(x + i, y + line)])
@@ -453,7 +454,8 @@ pal({
       const h = (f * 0.5 + j * 2) % 12, y = Math.round(127 - h), x = 240 + Math.round(Math.sin(h * 0.6 + 1) * 1.2 + h * 0.08)
       if (h < 10) { c.px(x, y, h < 6 ? "5" : "4"); if (h < 7) c.px(x, y - 1, "4") }
     }
-    { const dx = Math.round(1.5 * wave(f, FRAMES)), dy = Math.round(0.7 * wave(f, 12, 0.25)); c.grid(CAM, nearR - 9 + dx, 104 + dy); c.px(nearR - 8 + dx, 106 + dy, f % 12 < 2 ? "q" : "r") }
+    // the drone hovers at the picture's right edge in each look (the room dach has it as a hotspot there, game/places.js droneRect)
+    { const cx = c.w === WIDE && !sitting ? W - 31 : nearR - 9, dx = Math.round(1.5 * wave(f, FRAMES)), dy = Math.round(0.7 * wave(f, 12, 0.25)); c.grid(CAM, cx + dx, 104 + dy); c.px(cx + 1 + dx, 106 + dy, f % 12 < 2 ? "q" : "r") }
 
     // puddles in the tar: they mirror what stands above the parapet's foot (the ledge, the two of them, the
     // glow), a step darker; the rain's ripples drift through them and the hood's reflection trembles
@@ -466,7 +468,9 @@ pal({
       }
   }
   // the roof today (they go into the deck's atlas with the photo, tools/build_art.sh deck)
-  const today = (c, sitting, nobody = false) => { const p = pen(sitting ? WIDE : W), from = sitting ? SIT_FROM : 0; paint(p, c.frame, true, sitting, nobody); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c.px(x, y, p.buf[y][x + from]) }
+  // both looks are cut from one wide city (the user, 2026-12-10: the room's right edge showed the near tower where the look from the
+  // ledge shows the city): the room from its left end, the look from the ledge SIT_FROM further on, where the near tower stands at its edge
+  const today = (c, sitting, nobody = false) => { const p = pen(WIDE), from = sitting ? SIT_FROM : 0; paint(p, c.frame, true, sitting, nobody); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c.px(x, y, p.buf[y][x + from]) }
   anim("dach_bg", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => today(c, false))
   anim("dach_heute", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => today(c, true))
   // the way home at Chapter 2's beginning flies over her into the city (game/heimweg.js): the same view without her, and she
