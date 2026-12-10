@@ -142,12 +142,5 @@ Nagiwa.talkTree("k3_tinte", [
   ["„Ich hol ihn zurück.“", [TI("..."), TI("Er wollte nicht mehr wach sein. Das hat er gesagt. Mir, nicht dir."), "Wann?", TI("Oft.")]],
 ], "„Ich komm wieder.“");
 
-// ---- Wednesday night needs to know where Teo is (§3.6): the clock stops at 00:45 until Tinte has told it. (A stand-in until H6.6 builds
-// the second dream night, which finds Teo only with know_teo_cam)
-const [WHERE] = Cutaway.i18n.declare("waiting", ["Ich weiß nicht, wo ich Teo heute Nacht suchen soll. Tinte weiß es."]);
-Nagiwa.holds.push((/** @type {number} */ to) => {
-  const S = Cutaway.state;
-  if (Cutaway.time.now.day !== 9 || S.flag("know_teo_cam") || S.flag("off_main") || !(to > Cutaway.time.parse("00:45"))) return null;
-  return WHERE;
-});
+// (Wednesday night needs to know where Teo is: the bed asks know_teo_cam, game/kapitel3.js)
 })();

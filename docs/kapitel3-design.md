@@ -127,8 +127,8 @@ kleines Namensschild wie die anderen, man findet ihn beim Ansehen. Das Zahlenfel
 Die Ziffern erscheinen, wie sie getippt werden, und erst die vierte sagt, ob die Zahl stimmt (`steg_pin` zählt mit, solange das Feld
 offen ist); mit 2074 zeigt das Feld `REYES, T. - SHIFT B`, und Juno geht hinunter. Tintes Gespräch hat oben drei Themen: „Wo ist er
 jetzt?“ (`know_teo_cam`, CAM 33 offen für jeden), „Was ist passiert?“ mit den drei Fragen von oben darunter, „Ich hol ihn zurück.“; die
-Frage nach dem Schwarm heißt „Wie ist das, wenn sie schlafen?“, weil Tinte das Wort Juno gegenüber noch nicht gesagt hat. Bis H6.6 die
-zweite Traumnacht baut, hält die Uhr am Mittwoch um 00:45, solange Juno nicht weiß, wo Teo ist („Tinte weiß es.“).
+Frage nach dem Schwarm heißt „Wie ist das, wenn sie schlafen?“, weil Tinte das Wort Juno gegenüber noch nicht gesagt hat. Seit H6.6 fragt das
+Bett am Mittwoch ab 01:00 danach, ob Juno weiß, wo Teo ist („Tinte weiß, wohin er schaut.“).
 
 ### 3.3 Der Kontrollpunkt der Transitachse
 
@@ -263,6 +263,13 @@ Teo ist warm und stolz wie immer und will, dass sie bleibt (story §7). Sein Ges
 Wie es mit Teo weitergeht, entscheidet Kapitel 4 (Entscheidung 4, ihn gegen seinen Willen wecken oder lassen). Hier gibt es nichts zu
 gewinnen: Er kommt nicht mit, und Juno weiß jetzt, warum. Kein neues Flag; was Kapitel 4 braucht, ist `teo_talk`.
 
+**Gebaut** (H6.6, 2026-12-10, `game/traum.js`, die Zeilen in `game/kapitel3.js`): Am Mittwoch geht das Bett ab 01:00 wieder auf (die Uhr
+hält dort), „Mit Lull schlafen. Noch einmal.“, ohne `know_teo_cam`: „Tausend Bilder, und ich weiß nicht, in welchem er ist.“ – „Tinte weiß,
+wohin er schaut.“ Im Datenraum hat jetzt CAM 33 Junos Klammern; „Wieder die Bilder. Diesmal treib ich nicht.“ Im Bild aus Code sitzt Teo
+wie im Mockup auf dem Rand, Juno weiter vorn mit den weißen Ecken der Schläfer. Ein Klick auf ihn: seine zwei Zeilen, die nach `teo_talk`,
+dann sein Gespräch (`k3_teo`) mit den drei Themen oben („...“: „Du musst nichts sagen. Hier muss keiner was.“) und „Ich kann nicht bleiben,
+Teo.“ als Weg hinaus.
+
 ### 3.7 Entscheidung 3: was Juno dem Zeugen sagt
 
 Danach kommt der Zeuge, und diesmal will er etwas: dass sie bleibt, wie Teo es will, und dass sie sieht, was er ist (story §6, Punkt 3).
@@ -278,6 +285,12 @@ nicht mehr aufwachen.“ Juno antwortet, und das ist Entscheidung 3 (story §7),
 Flag `e3` = help | brother | same. Es geht über die Kapitel bis zum Finale (story §8: mit dem Gewicht des Kassenbuchs entscheidet es, ob
 der Zeuge ihr vertraut). Für das Vertrauen zählt `help` am meisten, `brother` ist neutral (dann entscheidet das Kassenbuch) und `same`
 am wenigsten (Vorschlag; die Grenzen legt Kapitel 6 fest). Kaum hat sie geantwortet, beginnt die Razzia.
+
+**Gebaut** (H6.6): Nach Teo holt der Zeuge Juno mit einem weißen Blitz in den Datenraum zurück: „bleib. wie er.“ – „wir sagen nichts über
+die nachbarn.“ – „wir wollen nicht mehr aufwachen.“ – Juno: „Ihr wollt beides. Das geht nicht.“ – „bleib.“ Dann die drei Antworten ohne
+Weg zurück (`k3_zeuge`): **helfen** lässt die Bilder stillstehen und wärmer leuchten, „wach.“; **den Bruder** bringt Teos Stimme unter den
+vielen, „ich will nicht, ju.“; **wie die** lässt die Bilder eines nach dem anderen ausgehen, die nächsten zuerst. Bis H6.7 endet das Kapitel
+danach mit der Karte „Kapitel 3: Lull (wird gebaut)“.
 
 ### 3.8 Die Razzia
 

@@ -1,8 +1,9 @@
 // Nagiwa: Chapter 3 "Lull" (docs/kapitel3-design.md): the frame, step H6.1 of docs/PLAN.md. Two evenings on game days 8 and 9
 // (Tuesday 13 and Wednesday 14 November); Teo already lies on the station. What there is so far: the act with what Chapter 2 hands on
-// (§2.1), the start (the card, the line on black, CIVIC REST in the CHAT, EVI), the bed on Tuesday from 01:00, and on Wednesday night
-// a stand-in for the end that is still to come (the dream, decision 3, the raid and the fire: H6.5 to H6.7).
-// No flag of its own yet. Its start rebuilds what earlier code reads (p1 from the Kassenbuch, the CACHE's notes), as Chapter 2's does.
+// (§2.1), the start (the card, the line on black, CIVIC REST in the CHAT, EVI), the two dream nights from 01:00 on Tuesday and Wednesday
+// (H6.5, H6.6) with decision 3 at the end of the second; the raid and the fire are still to come (H6.7), a stand-in ends it there.
+//   e3   what Juno answers the Witness: help | brother | same (§3.7); it goes on to the finale (story §8)
+// Its start rebuilds what earlier code reads (p1 from the Kassenbuch, the CACHE's notes), as Chapter 2's does.
 "use strict";
 
 (function () {
@@ -46,7 +47,8 @@ Nagiwa.threads.civic_rest = [
 ];
 
 // ---- Tuesday night: the dream (game/traum.js). The bed leads into it from 01:00 with Lull behind the ear, and only once Juno knows
-// that her implant is the same and keeps her awake (OBS-4, game/kapitel3_lull.js). While she dreams the clock stands
+// that her implant is the same and keeps her awake (OBS-4, game/kapitel3_lull.js); on Wednesday from 01:00 again, once she knows where
+// Teo looks (know_teo_cam). While she dreams the clock stands
 const bed = Cutaway.room.get("flat").hotspots.bed;
 const DREAM = [
   "Mit Lull schlafen.",
@@ -103,25 +105,65 @@ Cutaway.room.get("traum_station").hotspots.teo_bett.use = [
   "Er hört nicht. Hier hört keiner.",
   ...WAKE,
 ];
+// ---- the second night (§3.6, §3.7, H6.6): Juno can move now. In CAM 33 Teo sits on the rim and wants her to stay; then the Witness wants
+// the same and what the sleepers want doesn't fit together, and Juno answers him: decision 3 (e3). The raid that follows is H6.7's
+const DREAM2 = [
+  "Mit Lull schlafen. Noch einmal.",
+  { music: { stop: true, fade: 3 } }, { music: { theme: "glass", intensity: 0.15, fade: 5 } },
+  { fade: "out", ms: 3500 },
+  { set: "dreaming" },
+  { goto: "traum", transition: false },
+  { wait: 700 },
+  { dream: "in", ms: 4500, ease: "out" },
+  "Wieder die Bilder. Diesmal treib ich nicht.",
+];
+const T = (/** @type {string} */ text) => ({ say: "teo", text });
+const Z = (/** @type {string} */ text) => ({ say: "zeuge", text });
+Nagiwa.talkTree("k3_teo", [
+  ["„Komm mit. Bitte.“", [T("Wohin? Zur Schicht?"), T("Ich bin nicht krank, Ju. Ich bin nur nicht mehr müde.")]],
+  ["„Ich bleib ein bisschen.“", ["Er rückt zur Seite, wie auf dem Dach.", T("Da. Unser Platz.")]],
+  ["„...“", [T("Du musst nichts sagen. Hier muss keiner was.")]],
+], "„Ich kann nicht bleiben, Teo.“");
+// decision 3, never by accident (story §5): three answers, no way back; each with what the Witness does (the user, 2026-11-24)
+Cutaway.dialog("k3_zeuge", { main: [
+  { text: "„Ich helfe dir.“", goto: "end", then: [{ set: "e3", value: "help" }, { dream_mood: "warm" }, { wait: 1400 }, Z("wach."),
+    "Die Bilder stehen still. Und sie sind warm."] },
+  { text: "„Gib mir meinen Bruder zurück.“", goto: "end", then: [{ set: "e3", value: "brother" }, { wait: 600 },
+    { say: "teo", text: "ich will nicht, ju." }, "Das war Teo. Unter all den anderen.", "Er hält ihn nicht fest. Teo will bleiben."] },
+  { text: "„Du bist genau wie die.“", goto: "end", then: [{ set: "e3", value: "same" }, { dream_mood: "out" }, { wait: 4200 },
+    "Ein Bild nach dem anderen geht aus. Wie damals in der Halle."] },
+] });
+Cutaway.room.get("traum_cam33").hotspots.teo.use = [
+  T("Ju. Du bist ja wach."),
+  T("Hier ist es still. Hörst du? Keine Pumpen."),
+  { if: "teo_talk=papa", then: [T("Papa ist nicht hier. Ich hab gesucht. Aber die Halle ist hier, und von oben ist sie schön.")] },
+  { if: "teo_talk=essen", then: [T("Hier hat keiner Hunger. Das ist das Beste.")] },
+  { if: "teo_talk=schicht", then: [T("Hier gibt's keine Schicht. Und keiner fragt, ob ich wach bin.")] },
+  { dialog: "k3_teo" },
+  // the Witness takes her back into the room of pictures: he wants what Teo wants, and the sleepers' two wishes don't fit
+  { sfx: "traum_blitz" }, { dream: "flash", ms: 1800, ease: "out", wait: false }, { goto: "traum", transition: false }, { wait: 1200 },
+  Z("bleib. wie er."),
+  Z("wir sagen nichts über die nachbarn."),
+  Z("wir wollen nicht mehr aufwachen."),
+  "Ihr wollt beides. Das geht nicht.",
+  Z("bleib."),
+  { dialog: "k3_zeuge" },
+  // the raid (H6.7) is still to come: for now the chapter ends here
+  { wait: 900 },
+  { music: { stop: true, fade: 2 } },
+  { fade: "out", ms: 1500 },
+  { end: "Kapitel 3: Lull (wird gebaut)" },
+];
 bed.use = [{ if: ["day=8", "time>=01:00", "!bed_closed"], then: [
   { if: "!has:lull", then: ["Ich lieg da und denk an Teo. So schlaf ich heute nicht."],
     else: [{ if: "!know_obs4", then: ["Ich nehm das nicht. Dann lieg ich da wie die anderen."], else: DREAM }] },
-], else: bed.use }];
-// CAM 33 and the basin are the second night's (H6.6): until it comes, its way out is the first night's
-Cutaway.room.get("traum_cam33").hotspots.becken.use = [
-  "Teo hat hier gesessen. Auf dem Rand.",
-  { say: "zeuge", text: "hier ist es still." },
-  ...WAKE,
-];
+], else: [{ if: ["day=9", "time>=01:00"], then: [
+  // Wednesday is the last evening (its bed is closed for sleeping through), but the dream is no sleep: it needs to know where Teo looks
+  { if: "!know_teo_cam", then: ["Tausend Bilder, und ich weiß nicht, in welchem er ist.", "Tinte weiß, wohin er schaut."], else: DREAM2 },
+], else: bed.use }] }];
 Nagiwa.holds.push(() => (Cutaway.state.flag("dreaming") ? "Im Traum gibt es keine Uhr." : null));
-
-// ---- Wednesday night: a stand-in for what comes (the second dream night, decision 3, the raid and the fire, H6.6 and H6.7). Never
-// watched: it happens as its window ends, as Chapter 2's end does
-Cutaway.moment("k3_platzhalter", { room: "deck", day: 9, from: "00:45", to: "01:00", if: "~never", unseen: [
-  "Die warten, bis ich schlafe.",
-  { fade: "out", ms: 1500 },
-  { end: "Kapitel 3: Lull (wird gebaut)" },
-] });
+// the bed opens at 01:00 on Wednesday too: the clock stops there
+Cutaway.moment("one_wed", { room: "deck", day: 9, from: "00:45", to: "01:00", if: "~never", unseen: [] });
 
 // ---- hints (EVI's): every state on the way needs one
 const HOME = ["door", "door_juno", "stairs", "kessel_door", "deck", "back"];       // the way back to the deck
@@ -129,8 +171,8 @@ Cutaway.hints([
   // the first night is led: wherever Juno is, her brackets show where it goes on
   { if: ["dreaming", "day=8"], about: ["p_kowalski", "selbst", "teo_bett"],
     text: ["Hier schläft alles. Nur deine Klammern sind wach.", "Deine Klammern sind cyan. Sie zeigen, wo es weitergeht.", "Klick, was in deinen Klammern steht."] },
-  { if: "dreaming", about: ["p_cam33", "becken"],
-    text: ["Das sind die Kameras der Stadt. Alle auf einmal.", "Eins davon ist die Pumpenhalle. Da hat Teo gearbeitet.", "Flieg in CAM 33 und sieh dir das Becken an."] },
+  { if: "dreaming", about: ["p_cam33", "teo"],
+    text: ["Teo ist in einem dieser Bilder.", "Tinte hat gesagt, wohin er schaut. In die Pumpenhalle.", "Flieg in CAM 33 und sprich mit Teo."] },
   // the pump hall and Tinte (game/kapitel3_flutwerk.js, §12): the gate, then Tinte, on either evening until she has told where Teo looks
   { if: ["!know_flutwerk", "!know_teo_cam"], about: ["steg", "keypad", "photo_stamp", "pad_2", "pad_0", "pad_7", "pad_4"],
     text: ["Tinte hat geschrieben. Die Tür will Teos Zahl.", "Das Jahr vom Dach. Welches Dach meint er?", "Mach das Foto am Deck ganz auf. Unten rechts steht das Jahr."] },
@@ -145,8 +187,10 @@ Cutaway.hints([
     text: ["Es ist spät. Du hast seit gestern nicht geschlafen.", "Das Bett ist ab eins offen.", "Geh ins Bett."] },
   { if: "day=8", about: ["wait", "bed", "close", ...HOME],
     text: ["Teo liegt auf der Station. Besuchen darf man nicht.", "Heute Nacht passiert hier nichts mehr.", "Warte bis eins und geh ins Bett."] },
-  { if: "day=9",                                   // only the clock is left: no `about` (the solver's waits have no id)
-    text: ["Die in Weiß sind jetzt im Haus.", "Heute Nacht passiert etwas.", "Warte bis Mitternacht."] },
+  { if: ["day=9", "time>=01:00"], about: ["bed", "close", ...HOME],
+    text: ["Teo ist da drin. Und jetzt weißt du, wo.", "Mit Lull kommst du zu ihm.", "Geh ins Bett und schlaf mit Lull."] },
+  { if: "day=9", about: ["wait", "bed", "close", ...HOME],
+    text: ["Die in Weiß sind jetzt im Haus.", "Ab eins geht das Bett auf. Dann zu Teo.", "Warte bis eins und geh ins Bett."] },
 ], { act: "kapitel3" });
 
 // ---- the act. It begins from a clean state, whichever way: what Chapter 2 hands on comes along in `keep` (§2.1), and from the title

@@ -5,7 +5,7 @@
 //     rises like a sun; a thread from every picture to it, pulses running along; Lull's beat falls in columns like code. A click on
 //     a picture flies into it.
 //   the tunnel (`traum_tunnel`): walls of camera pictures, flown through toward the eye ({ float: [0, 1], ms }, game/intro.js).
-//   the picture made of code (`traum_<cam>`): the place built only from the falling beat, and in it what Juno looks for.
+//   the picture made of code (`traum_<cam>`): the place built only from the falling beat, and in it what Juno looks for (Teo on CAM 33's rim).
 // Each is a room the game draws itself (`dream: "<shot>"`, the shot's progress the intro's `float`) with no actor drawn (`observe`): Juno is the one cyan thing, an outline from
 // behind. The pictures are the cameras' own (one place, one picture), read once into the dream's ramp. Only the dream's ramp and
 // Juno's cyan, no phosphor, no OSD. The Witness speaks in lowercase, white, with voices offset behind him in magenta (drawn here
@@ -345,14 +345,19 @@ function threads(/** @type {number} */ f) {                     // from every pi
 // the second CAM 33 (H6.6)
 const TARGET = () => (Cutaway.state.test("day>8") ? "cam33" : "kowalski");
 function drawA(/** @type {number} */ f) {
-  roomA(f);
+  const still = mood.kind === "warm", gone = mood.kind === "out" ? Math.floor((Cutaway.clock.time - mood.since) / 420) : -1;
+  const fp = still ? 0 : f;                                            // still: the pictures stop drifting, the beat stops falling
+  roomA(fp);
   eye(W / 2, HZ - 20, 44, 19, f, { cut: true, clip: HZ });
-  rain(f, { where: (/** @type {number} */ x, /** @type {number} */ y) => y < HZ + 30 });
-  for (const p of [...A.panels].sort((a, b) => b.z - a.z)) panel(p, f);
-  threads(f);
+  if (!still) rain(f, { where: (/** @type {number} */ x, /** @type {number} */ y) => y < HZ + 30 });
+  // out: one after another, nearest first; a picture gone leaves its box dark and no thread
+  const order = [...A.panels].sort((a, b) => a.z - b.z), out = (/** @type {any} */ p) => gone >= 0 && order.indexOf(p) < gone;
+  for (const p of [...A.panels].sort((a, b) => b.z - a.z)) { panel(p, fp); if (out(p)) { const [x0, y0, x1, y1] = p.box; for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) if (key(x, y) < 10) put(x, y, dk(key(x, y) - 7)); } }
+  if (still) for (let i = 0; i < W * H; i++) { const k = B()[i]; if (k > 1 && k < 9) B()[i] = k + 1; }
+  if (!still && gone < A.panels.length) threads(f);
   A.panels.forEach((/** @type {any} */ p, /** @type {number} */ i) => {
     const [x0, y0, x1, y1] = p.box;
-    if (p.cam === TARGET()) marks(x0 - 2, y0 - 2, x1 + 2, y1 + 2, cU, 5);
+    if (p.cam === TARGET()) { if (!mood.kind) marks(x0 - 2, y0 - 2, x1 + 2, y1 + 2, cU, 5); }   // once he has her answer, nothing more to fly into
     else if (ih(i, 1) < 0.8) { const x = Math.round(x0 + (x1 - x0) * 0.42), y = Math.round(y0 + (y1 - y0) * 0.4); marks(x, y, x + 4, y + 6, 9, 1); }
   });
   juno(A.juno.raum, f);
@@ -396,7 +401,7 @@ function drawB(/** @type {number} */ f, /** @type {number} */ p) {
 
 // ---- C: the picture made of code: each column a stream, its glyphs as bright as the picture under them, flaring where a head passes;
 // `after` draws what lies on it (brackets, marks) before Juno's outline
-function drawC(/** @type {Float32Array | null} */ img, /** @type {number} */ f, /** @type {() => void} */ after) {
+function drawC(/** @type {Float32Array | null} */ img, /** @type {number} */ f, /** @type {() => void} */ after, junoAt = A.juno.code) {
   for (let x = 0; x < W; x += 3) {
     const s = ih(x, 7) < 0.5 ? 5 : 10, P = 240, head = (Math.floor(ih(x, 3) * P) + f * s) % P;
     for (let y = 0; y < H; y++) {
@@ -410,9 +415,63 @@ function drawC(/** @type {Float32Array | null} */ img, /** @type {number} */ f, 
   const ppl = img && PEOPLE.get(img);
   if (ppl) for (let i = 0; i < W * H; i++) if (ppl[i] >= 0) B()[i] = (i + f) % W % 4 === 0 && ppl[i] > 0 ? ppl[i] - 1 : ppl[i];
   after();
-  juno(A.juno.code, f);
+  juno(junoAt, f);
   glitch(f);
 }
+
+// ---- Teo on the rim of CAM 33 (the mockup's C1): the rim solid across the bottom, Teo from behind in the dream's colours, his legs over
+// the edge, the patch behind his left ear on Lull's beat; drawn at twice his grid, he is what the picture is about.
+// d hair, e its light, s skin, g/G the ear defenders round his neck, w the shirt, v the orange vest, V its reflective band, P the patch
+const TEO = [
+  ".......dddddd.......",
+  ".....dddddddddd.....",
+  "....ddddddeddddd....",
+  "....dddddddddddd....",
+  "...sdddddddddddds...",
+  "...sdddddddddddds...",
+  "...Pdddddddddddd....",
+  ".....dddddddddd.....",
+  "......ssssssss......",
+  "....gggggggggggg....",
+  "...gGGGGGGGGGGGGg...",
+  "..wwvvvvvvvvvvvvww..",
+  ".wwwvvvvvvvvvvvvwww.",
+  ".wwwvvvvvvvvvvvvwww.",
+  "wwwwvvvvvvvvvvvvwwww",
+  "wwwwvvvvvvvvvvvvwwww",
+  "wwwwvvvvvvvvvvvvwwww",
+  "wwwwVVVVVVVVVVVVwwww",
+  "wwwwvvvvvvvvvvvvwwww",
+  "wwwwvvvvvvvvvvvvwwww",
+  ".wwwvvvvvvvvvvvvwww.",
+  ".sssvvvvvvvvvvvvsss.",
+  "..ssvvvvvvvvvvvvss..",
+  "....vvvvvvvvvvvv....",
+];
+const TEO_K = /** @type {Record<string, number>} */ ({ d: 2, e: 3, s: 8, g: 5, G: 6, w: 4, v: 7, V: 9 });
+function teo(/** @type {number[]} */ [x0, y0], /** @type {number} */ f, S = 2) {
+  const m = (/** @type {number} */ i, /** @type {number} */ j) => j >= 0 && j < TEO.length && i >= 0 && i < TEO[j].length && TEO[j][i] !== ".";
+  const at = (/** @type {number} */ X, /** @type {number} */ Y) => m(Math.floor((X - x0) / S), Math.floor((Y - y0) / S));
+  for (let Y = y0 - 1; Y < y0 + TEO.length * S + 1; Y++) for (let X = x0 - 1; X < x0 + 20 * S + 1; X++) {
+    const i = Math.floor((X - x0) / S), j = Math.floor((Y - y0) / S);
+    if (!m(i, j)) { if (at(X - 1, Y) || at(X + 1, Y) || at(X, Y - 1) || at(X, Y + 1)) put(X, Y, 0); continue; }
+    const k = TEO[j][i];
+    put(X, Y, k === "P" ? (beat(f) ? 9 : 6) : TEO_K[k]);
+  }
+}
+function rim(/** @type {number} */ top) {                          // the shaft's rim: a ledge across the bottom, its edge lit
+  for (let y = top; y < H; y++) for (let x = 0; x < W; x++) {
+    const e = y - top - Math.round(Math.sin(x / 40) * 1.5);
+    if (e >= 0) put(x, y, e === 0 ? 7 : e === 1 ? 6 : (x + y * 3) % 11 === 0 ? 4 : 3);
+  }
+}
+
+// ---- what the Witness does at Juno's answer (decision 3, kapitel3-design §3.7), in the data room; only a look, no state:
+//   warm  the pictures stand still and glow warmer
+//   out   they go out one after another, as in the observation hall when she was dismissed
+const mood = { kind: "", since: 0 };
+Cutaway.events.on("room.enter", () => { mood.kind = ""; });
+Cutaway.script.action("dream_mood", (s) => { mood.kind = String(s.dream_mood); mood.since = Cutaway.clock.time; });
 const panelPic = (/** @type {string} */ cam) => { const p = A.panels.find((/** @type {any} */ q) => q.cam === cam); return p ? pic(p.img) : null; };
 /** where Juno's face is in Kowalski Street's picture: the sleepers' marks go round it, and her own click */
 const FACE = () => {
@@ -441,15 +500,20 @@ Cutaway.events.on("frame.screen", (/** @type {CanvasRenderingContext2D} */ ctx) 
 });
 const hud = (/** @type {CanvasRenderingContext2D} */ ctx, /** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, align = "left") =>
   Cutaway.font.get("hud").draw(ctx, s, x, y, { color: CYAN[2], outline: RAMP[0], align });
-const [BASIN, STREET, TEO] = Cutaway.i18n.declare("dream", ["BECKEN 3", "KOWALSKI", "T. REYES"]);
+const [TEO_NAME, STREET, TEO_BED_NAME] = Cutaway.i18n.declare("dream", ["TEO", "KOWALSKI", "T. REYES"]);
 const dt = (/** @type {string} */ s) => Nagiwa.t(s, { part: "dream" });
 shot("traum_raum", (f) => drawA(f), (ctx) => {
-  for (const p of A.panels) if (p.cam === TARGET() && p.box)
+  for (const p of A.panels) if (p.cam === TARGET() && p.box && !mood.kind)
     hud(ctx, Nagiwa.cams[p.cam] ? `CAM ${Nagiwa.cams[p.cam].id}` : dt(STREET), p.box[2] + 2, p.box[1] - 9, "right");
 });
 shot("traum_tunnel", (f, p) => drawB(f, p));
-shot("traum_cam33", (f) => drawC(panelPic("cam33"), f, () => { const b = A.cam33.becken; marks(b[0], b[1], b[2], b[3], cU, 5); }),
-  (ctx) => { const b = A.cam33.becken; hud(ctx, dt(BASIN), b[0], b[3] + 2); });
+// the second night: Teo on the rim of CAM 33, in Juno's brackets; she herself marked by the sleepers
+const C33 = A.cam33;
+shot("traum_cam33", (f) => drawC(panelPic("cam33"), f, () => {
+  rim(C33.rim); teo(C33.teo, f);
+  const [x0, y0, x1, y1] = C33.teoBox, [m0, n0, m1, n1] = C33.marked;
+  marks(x0, y0, x1, y1, cU, 5); marks(m0, n0, m1, n1, 9, 3);
+}, C33.juno), (ctx) => hud(ctx, dt(TEO_NAME), C33.teoBox[0], C33.teoBox[1] - 8));
 // the first night: her street with her in it, marked by the sleepers (white); CAM 31 as the Witness shows it; the station, Teo's bed hers
 shot("traum_kowalski", (f) => drawC(panelPic("kowalski"), f, () => { const [x0, y0, x1, y1] = FACE(); marks(x0, y0, x1, y1, 9, 3); }));
 // the sleepers' marks over the people in a picture: a box round each figure, from its frame and its anchor (bottom centre)
@@ -461,7 +525,7 @@ const markPeople = (/** @type {any[][]} */ sprites) => {
 };
 shot("traum_cam31", (f) => drawC(pic({ bg: ["cam31_bg"], sprites: A.cam31.sprites }), f, () => markPeople(A.cam31.sprites)));
 shot("traum_station", (f) => drawC(station(), f, () => { const [x0, y0, x1, y1] = TEO_BED; marks(x0, y0, x1, y1, cU, 4); }),
-  (ctx) => hud(ctx, dt(TEO), TEO_BED[2] + 4, TEO_BED[1]));
+  (ctx) => hud(ctx, dt(TEO_BED_NAME), TEO_BED[2] + 4, TEO_BED[1]));
 
 // ---- the Witness: lowercase, white; behind his line the dream dims and the other voices say it too, offset, in magenta
 let speaker = "";
@@ -503,7 +567,7 @@ for (const p of A.panels) {
 Cutaway.room("traum", { ...ROOM, name: "Traum", dream: "traum_raum", hotspots });
 Cutaway.room("traum_tunnel", { ...ROOM, name: "Traum", dream: "traum_tunnel" });
 Cutaway.room("traum_cam33", { ...ROOM, name: "CAM 33", dream: "traum_cam33", hotspots: {
-  becken: { name: "Becken 3", poly: A.cam33.beckenPoly, look: "Das Becken. Von oben ist es ein Loch aus Licht." } } });
+  teo: { name: "Teo", poly: C33.teoPoly, look: ["Teo, auf dem Rand. Die Beine über dem Schacht.", "Hinterm linken Ohr das Pflaster. Es klopft im Takt."] } } });
 // the first night's rooms: what is said in them is the chapter's (game/kapitel3.js); here only where they can be clicked
 const [fx0, fy0, fx1, fy1] = [A.kowalski.juno[0] - 9, A.kowalski.juno[1] - 44, A.kowalski.juno[0] + 9, A.kowalski.juno[1] + 1];
 Cutaway.room("traum_kowalski", { ...ROOM, name: "Kowalski-Straße", dream: "traum_kowalski", hotspots: {

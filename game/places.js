@@ -415,7 +415,7 @@ Nagiwa.at.cam07v = (() => {
 // The dream (game/traum.js, style guide §9a), as the mockup laid it out (art/mockups/mock_g_traum.px.js). The data room: the horizon's
 // row, and the cameras' pictures hanging in its space (x right, y up, z ahead, in the dream camera's units; w x h their size, yaw their
 // turn, ph where their bob begins); their hotspots are their outlines as the dream camera sees them at rest. Juno's outline stands at
-// `juno` (its middle, its feet) in each state. The picture made of code: what can be clicked in CAM 33 (the basin, Juno's brackets).
+// `juno` (its middle, its feet) in each state.
 Nagiwa.at.traum = {
   horizon: 74, focal: 170,
   panels: [
@@ -432,7 +432,10 @@ Nagiwa.at.traum = {
     { cam: "cam33", img: ["cam33_bg", "cam33_pause"], x: 1.95, y: 0.5, z: 3.6, w: 1.6, h: 0.9, yaw: -0.3, ph: 2.6 },
   ],
   juno: { raum: [112, 186], tunnel: [160, 179], code: [58, 186] },
-  cam33: { becken: [136, 78, 194, 126], beckenPoly: [146, 80, 184, 80, 194, 92, 194, 114, 184, 126, 146, 126, 136, 114, 136, 92] },
+  // the second night in CAM 33 (the mockup's round 2): the shaft's rim across the bottom, Teo on it from behind (his grid's corner, drawn
+  // at twice its size), his brackets and his outline; Juno's outline further in, with the sleepers' marks round her head
+  cam33: { rim: 158, teo: [186, 112], teoBox: [182, 108, 229, 162], juno: [96, 186], marked: [86, 136, 106, 156],
+    teoPoly: [198, 112, 214, 112, 218, 118, 218, 130, 226, 138, 226, 160, 186, 160, 186, 138, 194, 130, 194, 118] },
   // the first night (kapitel3-design §3.5): Juno in Kowalski Street's picture (where she stands in it, in the picture's pixels), CAM 31 as
   // the Witness shows it (Ines down at the edge, the masked one looking up), the station in the Fifth seen from one of its cameras (the
   // mockup's: its camera, the beds' rows and columns, Teo's bed by its row and column)
