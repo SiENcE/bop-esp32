@@ -151,15 +151,17 @@ function head(c, view, way, f) {
   if (way === "A") {
     if (se) {
       // dark hair over the crown and the back of the head, a sheen of the light on it; the mask turned to the lower right, smooth to
-      // the chin, its far rim in shade, the light on the brow and the cheek; the two slits level, nothing in them
+      // the chin, its far rim in shade, the light on the brow and the cheek; the two slits level, nothing in them. At the eyes the mask
+      // is a pixel wider, and the collar's point beside it gets its dark edge, so the near slit ends in white and doesn't run on into
+      // the collar's outline (the user chose this of four, 2026-12-10, art/test/quiet_augen.px.js 1C)
       g(c, hx - 5, hy - 5, [
         "...aaaa...",
         ".aAAaaaMM.",
         "aAaaamMMWM",
         "aaaamMMWMM",
-        "aaaamMMMMM",
-        "aaaameeMee",
-        ".aaamMMMMW",
+        "aaaamMMMMMM",
+        "aaaameeMeeM",
+        ".aaamMMMMWWk",
         ".aaamMMMMm",
         "..aamMMMMm",
         "...amMMMm.",
