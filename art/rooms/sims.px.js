@@ -181,14 +181,14 @@ const SIMS = (() => {
       rect(x + 1, SIGN.top - 3, SIGN.w - 3, SIGN.bottom - SIGN.top + 6, "k"); rect(x + 2, SIGN.top - 2, SIGN.w - 5, SIGN.bottom - SIGN.top + 4, "1")   // the letter's can
       vline(x + 2, SIGN.top - 2, SIGN.bottom - SIGN.top + 4, "2")
       const [edge, core] = s === "on" ? ["m", "N"] : s === "dim" ? ["M", "m"] : s === "try" ? ["M", "I"] : ["n", "i"]
-      for (const poly of STROKES[ch]) for (let p = 1; p < poly.length; p++) line(x + 5 + poly[p - 1][0], SIGN.top + poly[p - 1][1], x + 5 + poly[p][0], SIGN.top + poly[p][1], edge, 1)
-      for (const poly of STROKES[ch]) for (let p = 1; p < poly.length; p++) line(x + 5 + poly[p - 1][0], SIGN.top + poly[p - 1][1], x + 5 + poly[p][0], SIGN.top + poly[p][1], core, 0)
+      for (const poly of STROKES[ch]) for (let p = 1; p < poly.length; p++) line(x + 4 + poly[p - 1][0], SIGN.top + 2 + poly[p - 1][1], x + 4 + poly[p][0], SIGN.top + 2 + poly[p][1], edge, 1)
+      for (const poly of STROKES[ch]) for (let p = 1; p < poly.length; p++) line(x + 4 + poly[p - 1][0], SIGN.top + 2 + poly[p - 1][1], x + 4 + poly[p][0], SIGN.top + 2 + poly[p][1], core, 0)
       if (s !== "dead") for (let yy = SIGN.top - 2; yy < SIGN.bottom + 2; yy++) for (let xx = x + 3; xx < x + SIGN.w - 3; xx++) {
         const here = KB[yy * W + xx]; if (here !== "1" && here !== "2") continue
         let d = 9; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const q = KB[(yy + b) * W + xx + a]; if (q === edge) d = Math.min(d, Math.max(Math.abs(a), Math.abs(b))) }
         if (d === 1) KB[yy * W + xx] = s === "on" ? "M" : "n"; else if (d === 2 && s === "on") KB[yy * W + xx] = dz(xx, yy) < 0.5 ? "M" : "n"
       }
-      if (s === "dead") { const g = i * 7 % 30 + 4; px(x + 5, SIGN.top + g, "1"); px(x + 5, SIGN.top + g + 1, "k") }   // a cracked tube
+      if (s === "dead") { const g = i * 7 % 30 + 4; px(x + 4, SIGN.top + 2 + g, "1"); px(x + 4, SIGN.top + 3 + g, "k") }   // a cracked tube
       rect(x + 9, SIGN.bottom + 3, 3, 1, "3")                                                         // its electrode box under it
     })
     // the transformer: a grey box, its vents, its amber lamp (blinks)
