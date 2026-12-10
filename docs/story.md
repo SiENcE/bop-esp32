@@ -481,9 +481,9 @@ Das Design entsteht in `docs/kapitel3-design.md` (Entscheidungen in §10l).
 - **Entscheidung 3:** was Juno dem Zeugen sagt. „Ich helfe dir", „Gib mir meinen Bruder zurück" oder
   „Du bist genau wie die." Das bestimmt, wie der Zeuge im Finale handelt. Nach „Ich helfe dir" meldet er Nagi·wa nicht mehr, was
   die Schläfer an Juno markieren, und in Kapitel 4 findet die Quiet sie schwerer (§10l).
-- **Das Ende:** Juno entkommt aus dem Kessel-Block. Ihre Wohnung ist ausgebrannt, ihr großes Deck ist
-  geschmolzen, und sie hat nur noch das Taschen-Deck und ihr Implantat. **Von EVI ist nur ein Rest
-  übrig** (§10k). Das letzte, was das große Deck zeigt, bevor es schmilzt, ist EVIs Gesicht im Glitch.
+- **Das Ende:** Juno entkommt aus dem Kessel-Block. Die Quiet nimmt ihr großes Deck mit, denn darauf ist alles, dann brennt ihre
+  Wohnung aus, und sie hat nur noch das Taschen-Deck und ihr Implantat. **Von EVI ist nur ein Rest
+  übrig** (§10k). Das letzte, was das große Deck zeigt, bevor sie es abziehen, ist EVIs Gesicht im Glitch.
 
 ### Kapitel 4: Die Quiet (gejagt, ~2 Std.)
 
@@ -977,8 +977,8 @@ Aus `docs/ideen2.md` (Ideen aus dem Review vom 2026-11-22), vom Nutzer entschied
   schutzlos liegt, solange sie sieht: eine Kapsel im Morpheus, Lanterns Bett, Okonkwos Hinterzimmer oder Sables Hinterzimmer; welcher,
   legt das Design von Kapitel 4 fest.
 - **EVI nach dem Brand** (vom Nutzer entschieden 2026-11-23): EVI läuft unterwegs wie immer auf dem Taschen-Deck (§10b), und das hat
-  Juno in der Tasche, als sie aus dem Kessel-Block flieht. Mit dem großen Deck schmelzen EVIs Rechenkraft und der größte Teil ihrer
-  Daten; auf dem kleinen Gerät läuft bis zum neuen Deck in Kapitel 4 nur noch eine rohe, gedrosselte EVI. Sie glitcht mehr, tut
+  Juno in der Tasche, als sie aus dem Kessel-Block flieht. Mit dem großen Deck verliert sie EVIs Rechenkraft und den größten Teil ihrer
+  Daten (die Quiet nimmt es mit, 2026-12-11); auf dem kleinen Gerät läuft bis zum neuen Deck in Kapitel 4 nur noch eine rohe, gedrosselte EVI. Sie glitcht mehr, tut
   seltsame Dinge und gibt verschlüsselte Tipps, ist aber da und bleibt der Hinweisknopf. Was sie Seltsames tut, ist nur zu sehen und
   ändert nichts, was das Spiel braucht; ihre Hinweise bleiben lösbar (die dritte Stufe ist durch den Glitch hindurch zu verstehen).
   Mottes Backup hat er in Kapitel 2 vom Taschen-Deck gezogen, mit EVIs KI-Daten: Mit ihm wird sie im neuen Deck wieder ganz EVI, ohne
@@ -1003,7 +1003,7 @@ Am selben Tag, nach dem ersten Entwurf:
   längst gefunden und sich gefragt, wozu er da ist, und spielerisch hat er keinen Sinn; mit der Warnung geht Juno ohne Eile, aber sie
   nimmt nichts mit). Mamas Schal bleibt nur im Entwurf an Teo im MÜLL.
 - **Auf dem Taschen-Deck läuft nach dem Brand nur die rohe EVI** (geändert am selben Tag, bis dahin: es behält CACHE und BUCH). Alles
-  andere schmilzt mit dem großen Deck: der CACHE mit den Clips, das BUCH, GLASS, NETZ, RADIO und der MÜLL. Mit Mottes Backup kommt in
+  andere geht mit dem großen Deck verloren: der CACHE mit den Clips, das BUCH, GLASS, NETZ, RADIO und der MÜLL. Mit Mottes Backup kommt in
   Kapitel 4 alles zurück: Juno spielt es ins neue Deck ein, und alles ist wieder da, auch EVI ganz (§10k). Ohne Backup bringt der Zeuge
   zurück, was er gesehen hat, EVI mit Lücken und das Kassenbuch; Junos Clips bleiben verloren, auch der aus CAM 31, und der Beweis für
   „Licht aus“ sind dann Ines' Protokolle (§8).
@@ -1026,6 +1026,15 @@ Am selben Tag, nach dem ersten Entwurf:
   Schläfer, dazu sein einer Wunsch, weiterzubestehen (§6, Punkt 3).
 
 Später, beim Bau:
+
+- **Die Quiet nimmt Junos Deck mit** (vom Nutzer entschieden 2026-12-11, bis dahin: es schmilzt im Feuer): Darauf ist alles, was Juno
+  gesehen hat, und das suchen sie. Sie ziehen es ab und nehmen es mit, dann zünden sie die Wohnung an. **Mit Mottes Warnung** wacht Juno
+  ein paar Minuten vor ihnen auf und kann in der Wohnung noch etwas tun: das Deck löschen, die Clips und die Chats, damit die Quiet einen
+  leeren Kasten bekommt (`deck_wiped`, weiter nach Kapitel 4; was es dort ändert, legt Kapitel 4 fest). Vor der Tür kommt die Quiet
+  die Treppe herauf, der einzige Weg ist das Fenster, und als sie hinaussteigt, öffnet die Quiet hinter ihr die Tür. **Ohne Warnung**
+  steigt Juno von selbst aus dem Fenster, und der Spieler spielt erst auf dem Sims weiter. Vom Sims führt kein Weg zurück. Das Fenster
+  öffnet sie wie immer mit dem Ausweis aus dem Prolog, ohne ihn bricht sie es auf. Es gibt nur eine EVI: Die kleine läuft im
+  Taschen-Deck, fast alle ihre Daten waren auf dem großen und kommen erst mit Mottes Backup zurück.
 
 - **Der Steg zum Flutwerk geht vom Drain-Markt ab** (vom Nutzer entschieden 2026-12-09): am rechten Rand des Markts unter dem Floß
   Data 1C/GB, wo der Gang unter dem Dach des Hauses darüber weitergeht, am Wasser entlang zum Tor der Pumpenhalle 3.

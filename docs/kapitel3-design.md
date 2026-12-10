@@ -22,7 +22,7 @@ Feed-Modus und Zeit: `docs/kapitel0-design.md` §2–4. Wie die Texte klingen: `
 | Orte, Straßenmodus | aus Kapitel 1 und 2 die Wohnung, der Kessel-Block, die Kowalski-Straße, die Gasse, der Drain-Markt, Sables Bude, die Klinik, Sims und Dach; neu der Becken-Raum der Pumpenhalle 3 (`becken_raum`) und der Kontrollpunkt (`transit_neun`), §9 |
 | Kameras | aus Kapitel 2, `cam33` jetzt für jeden; neu die Kameras der Station im Fünften (nur im Traum) und alte Wartungskameras in den Rohren (Ratz, §6.2) |
 | Entscheidungen | **Entscheidung 3** (was Juno dem Zeugen sagt), dazu die Wahlen der Nebenfäden |
-| Ende | Die Quiet stürmt die Wohnung, während Juno träumt; die Wohnung brennt aus, das große Deck schmilzt, und EVI läuft roh auf dem Taschen-Deck weiter |
+| Ende | Die Quiet stürmt die Wohnung, während Juno träumt; die Quiet nimmt das große Deck mit, die Wohnung brennt aus, und EVI läuft roh auf dem Taschen-Deck weiter |
 
 **Was die Bibel hier heißt** (§6): Teo ist ein Sinker, weil ein Teil von ihm nicht mehr in die Pumpenhalle will; der Zeuge hat ihn
 behalten. Der Zeuge hat keinen eigenen Willen, er hat den der Schläfer (bis auf den einen, weiterzubestehen, story §6, Punkt 3), und
@@ -73,6 +73,7 @@ story §10h):
   Aufgabe), `chits` und das Kassenbuch (es liest `ledger_haldane` für Farbe), die Clips im CACHE, `got_ausweis` und `got_haken` (die
   Gegenstände gibt der Start zurück);
 - was nur durchgeht, für Kapitel 4: `forgery_proven` (Morrow), `k1b` als `warned` (Okonkwos Hinterzimmer, story §10k);
+- was dieses Kapitel weitergibt: `deck_wiped` (Juno hat das Deck vor der Quiet gelöscht, nur mit der Warnung, §3.8);
 - was zurückbleibt (`leave`): alles andere aus Kapitel 2, auch `link_cam33`, denn Tinte öffnet die Kamera hier jedem (§3.2), und
   `window_open` und `ladder_down`, denn die Flucht ist eine Kette, die nicht davon abhängt (§3.8).
 
@@ -301,12 +302,17 @@ Eine Kette wie das Ende von Kapitel 1 und 2, an der nur `moth_student` verzweigt
   Seit dem Backup kennt sein Tideboy das Taschen-Deck, und EVI reißt Juno aus dem Traum: „Juno! Motte sagt, sie kommen! Die Treppe!“
   Das Bild aus Code reißt in Streifen, und ihre Warnung kommt als große Karte mit ihrem besorgten Gesicht über den Traum, nicht als die
   kleine Nachrichtenkarte (vom Nutzer entschieden 2026-12-10, `docs/mockups/mock_h_warnung_x3.png`).
-  Juno ist wach, bevor die Tür bricht, und geht durchs Fenster, über den Sims, die Leiter hinauf aufs Dach, ohne Eile, die sie
-  hinterher noch spürt. Sie nimmt nichts mit: Mamas Schal, den sie nach dem Entwurf vom 2026-11-24 retten sollte, ist gestrichen (vom
+  Juno ist ein paar Minuten vor der Quiet wach und kann in der Wohnung noch etwas tun (vom Nutzer entschieden 2026-12-11): Die Quiet
+  sucht das Deck, denn darauf ist alles, und nimmt es mit. Juno kann es vorher löschen, die Clips und die Chats, damit sie einen leeren
+  Kasten bekommen (`deck_wiped`, weiter nach Kapitel 4). Die Tür geht nicht mehr, da kommen sie herauf; der einzige Weg ist das
+  Fenster, und als sie hinaussteigt, öffnet die Quiet hinter ihr die Tür. Dann über den Sims, die Leiter hinauf aufs Dach, ohne Eile, die
+  sie hinterher noch spürt. Sie nimmt nichts mit: Mamas Schal, den sie nach dem Entwurf vom 2026-11-24 retten sollte, ist gestrichen (vom
   Nutzer zurückgenommen 2026-12-10: Lag er in der Wohnung, hätte der Spieler ihn längst gefunden und sich gefragt, wozu er da ist, und
   spielerisch hat er keinen Sinn). Er bleibt nur im Entwurf an Teo im MÜLL (`kapitel2-design` §6.6).
-- **Ohne:** Juno wacht auf, als die Tür aufbricht. Weiße Masken im Licht des Decks. Sie ist am Fenster, bevor sie denkt, und draußen.
-  Hat sie das Fenster nie geöffnet, schlägt sie es ein („Kein Riegel. Keine Zeit.“); hängt die Leiter noch oben, springt sie danach.
+- **Ohne:** Juno wacht auf, als die Tür aufbricht. Weiße Masken im Licht des Decks. Sie ist am Fenster, bevor sie denkt, und draußen:
+  Sie steigt von selbst hinaus, und der Spieler spielt erst auf dem Sims weiter.
+- **Beide:** Das Fenster öffnet sie wie immer mit dem Ausweis aus dem Prolog im Spalt; ohne ihn bricht sie es auf („Kein Ausweis, keine
+  Zeit. Dann eben so.“). Vom Sims führt kein Weg zurück in die Wohnung. Hängt die Leiter noch oben, springt sie danach.
   Die Zeilen lesen, wie es in Kapitel 1 war, der Ablauf nicht: So kann hier nichts hängen bleiben.
 
 Kein Kampf, kein Timing (story §10, `CLAUDE.md`): Die Flucht sind Klicks in einer Kette, die immer gelingt.
@@ -314,15 +320,16 @@ Kein Kampf, kein Timing (story §10, `CLAUDE.md`): Die Flucht sind Klicks in ein
 **Gebaut** (H6.7a, `game/kapitel3_razzia.js`): Nach der Antwort an den Zeugen reißt mit `moth_student` das Bild in Streifen, und EVIs
 große Karte kommt; Juno wacht am Bett auf („Die Treppe. Vierzehn Stockwerke, dann sind sie hier.“). Ohne die Warnung wacht sie auf, als die
 Tür bricht: der Anführer im Rahmen im Licht des Flurs, sein Mann schon im Raum, sie am Fenster (die offene Tür vorerst als Block,
-`art/mock/razzia.px.js`). Die Wohnung und der Sims sind für die Kette eigene Räume (`flat_razzia`, `sims_flucht`), in denen nur das
-Fenster und die Leiter gehen. Das Fenster: offen, mit der Warnung aufgedrückt, sonst eingeschlagen; mit der Warnung bricht die Tür erst
-hinter ihr, als sie auf dem Sims steht. Die Leiter: unten oder zum Springen zu hoch. Danach endet das Kapitel bis H6.7b und H6.7c noch
+`art/mock/razzia.px.js`), und sie steigt von selbst hinaus. Die Wohnung und der Sims sind für die Kette eigene Räume (`flat_razzia`,
+`sims_flucht`). Mit der Warnung gehen in der Wohnung das Deck (löschen oder nicht, eine Wahl), die Tür (zu) und das Fenster; die Tür geht
+erst hinter ihr auf, als sie auf dem Sims steht. Das Fenster: offen, mit dem Ausweis aufgedrückt oder aufgebrochen. Die Leiter: unten oder zum Springen zu hoch. Danach endet das Kapitel bis H6.7b und H6.7c noch
 mit dem Platzhalter.
 
 ### 3.9 Das Ende: das Feuer
 
-Vom Sims sieht Juno noch einmal durch ihr Fenster. Die Quiet hat das Deck aufgebrochen, und dann brennt es: Sie verbrennen, was Juno
-gesehen hat. Auf dem großen Bildschirm ist zuletzt EVIs Gesicht, im Glitch, dann ist er schwarz (story §7). Hier hält Juno nichts
+Vom Sims sieht Juno noch einmal durch ihr Fenster. Die Quiet zieht das Deck ab und nimmt es mit (2026-12-11), und dann brennt es:
+Sie verbrennen, was übrig ist. Auf dem großen Bildschirm ist zuletzt EVIs Gesicht, im Glitch, dann ist er schwarz, als sie es abziehen
+(story §7). Hier hält Juno nichts
 mehr auf Abstand (vom Nutzer entschieden 2026-12-10, statt einer kühlen Zeile):
 
 > Juno: „Nein ... bitte nicht.“\
@@ -342,7 +349,7 @@ Dann sitzt Juno oben auf ihrem Platz vom Foto (`dach_sitzen`), auf dem Teo am Mo
 ist der Platz wieder leer. Unten brennt ihr Fenster, über ihr die Unterseiten der Ringe. Abblende. „Kapitel 4: Die Quiet“.
 
 **Was das Taschen-Deck behält** (vom Nutzer entschieden 2026-11-24, statt des ersten Entwurfs, der CACHE und BUCH behielt): nur die
-rohe EVI. Alles andere ist mit dem großen Deck weg: der CACHE mit den Clips, das BUCH, GLASS mit der Karte, NETZ, RADIO und der MÜLL mit
+rohe EVI. Alles andere ist mit dem großen Deck weg, das die Quiet mitnimmt: der CACHE mit den Clips, das BUCH, GLASS mit der Karte, NETZ, RADIO und der MÜLL mit
 den Entwürfen an Teo. Bis zum neuen Deck in Kapitel 4 hat Juno nur das, was sie weiß. **Mit Mottes Backup kommt alles zurück**
 (`moth_student`, story §10k): Das Backup hat Motte in Kapitel 2 vom Taschen-Deck gezogen; Juno baut sich in Kapitel 4 ein neues Deck
 zusammen und spielt es ein, und dann ist alles wieder da, auch EVI ganz. **Ohne Backup** bringt der Zeuge zurück, was er gesehen hat:

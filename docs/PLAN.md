@@ -47,9 +47,10 @@ Status (2026-12-09):
   nicht, ju.“; same: the pictures go out one by one). H6.7 is built in three steps (the mockups approved 2026-12-10,
   `docs/mockups/mock_h_*_x3.png`; Mama's scarf dropped): **H6.7a done**, the raid (`game/kapitel3_razzia.js`): with `moth_student` the
   dream tears in bands and EVI breaks in with her large card („Juno! Motte sagt, sie kommen! Die Treppe!“), Juno wakes before the door and
-  goes out of the window, the door breaking behind her; without it she wakes as the door breaks (the broken door still blocks,
-  `art/mock/razzia.px.js`), the leader in the frame, his man in the room, and she is at the window (the glass broken when it was never
-  opened: „Kein Riegel. Keine Zeit.“); both over the ledge and up the ladder (jumping for it when it hangs high), where a stand-in still
+  has a few minutes in the flat (the Quiet take the deck, the user 2026-12-11: she may wipe it first, `deck_wiped`, for Chapter 4; the door
+  is theirs), then out of the window, the door opening behind her; without it she wakes as the door breaks (the broken door still blocks,
+  `art/mock/razzia.px.js`), the leader in the frame, his man in the room, and she is out of the window by herself, play going on on the
+  ledge; the window opens with the prologue's ID or is broken open; no way back from the ledge; both over the ledge and up the ladder (jumping for it when it hangs high), where a stand-in still
   ends the chapter. **Next:** H6.7b, the fire seen from the ledge, then H6.7c, the raw EVI and the roof.
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and

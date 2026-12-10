@@ -131,7 +131,7 @@ der Zeuge mit vielen Stimmen (Frau Haldanes ist darunter), Teo, der ruhig eine K
 zurückwill. Währenddessen
 stürmt die Quiet den Block; Motte warnt Juno, wenn sie nett zu ihm war, sonst flieht sie über das Dach.
 **Entscheidung 3:** was sie dem Zeugen sagt („Ich helfe dir", „Gib mir meinen Bruder zurück", „Du bist genau
-wie die"). Am Ende ist die Wohnung ausgebrannt, das große Deck geschmolzen, und **von EVI ist nur ein Rest übrig**: Auf dem
+wie die"). Am Ende hat die Quiet das große Deck mitgenommen, die Wohnung ist ausgebrannt, und **von EVI ist nur ein Rest übrig**: Auf dem
 Taschen-Deck läuft sie roh weiter, glitchig und mit verschlüsselten Tipps.
 
 **Kapitel 4 „Die Quiet"** (gejagt). Juno taucht auf dem Drain-Markt und in den Sümpfen unter, Ratz führt sie

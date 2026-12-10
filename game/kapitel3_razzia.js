@@ -1,12 +1,15 @@
-// Nagiwa: Chapter 3's raid (docs/kapitel3-design.md §3.8, H6.7a), right after decision 3 in the second dream night. A chain like the
-// ends of Chapter 1 and 2, branching only on moth_student, and always won: no fight, no timing (story §10).
+// Nagiwa: Chapter 3's raid (docs/kapitel3-design.md §3.8, H6.7a), right after decision 3 in the second dream night. The Quiet come for
+// Juno's deck, where everything is (the user, 2026-12-11): they take it, then burn the rest. Always won: no fight, no timing (story §10).
 //   with Motte's warning   the picture of code tears, EVI breaks in large ("Juno! Motte sagt, sie kommen! Die Treppe!"); Juno wakes
-//                          before the door breaks and goes out of the window without haste; on the ledge she hears the door go
+//                          a few minutes ahead of them and may still wipe the deck (the clips and the chats: deck_wiped, for Chapter 4,
+//                          so the Quiet take an empty box); the door is theirs, the only way is the window, and as she climbs out they
+//                          open the door behind her
 //   without it             she wakes as the door breaks: the leader in the frame in the hall's light, one of his men in the room; she
-//                          is at the window before she thinks
-// Both go on over the ledge and up the ladder. The flat and the ledge are rooms of their own for the chain (as Chapter 1's end has
-// flat_danach), so nothing else can be clicked on the way. The fire, the raw EVI and the roof come after (H6.7b, H6.7c); a stand-in
-// ends the chapter at the ladder until then.
+//                          is out of the window before she thinks, and play goes on only on the ledge
+// The window opens with the prologue's ID in its gap, as it always has, or is broken open without it. There is no way back in from the
+// ledge. The flat and the ledge are rooms of their own for the chain (as Chapter 1's end has flat_danach), so nothing else can be
+// clicked on the way. The fire, the raw EVI and the roof come after (H6.7b, H6.7c); a stand-in ends the chapter at the ladder until then.
+//   deck_wiped   Juno wiped the deck before the Quiet took it (only with the warning); it goes on to Chapter 4
 "use strict";
 
 (function () {
@@ -20,22 +23,35 @@ for (const [id, costume, look] of /** @type {[string, any, string[]][]} */ ([
   ["razzia_mann", MAN, ["Einer in Weiß. In meiner Wohnung."]],
 ])) Cutaway.actor(id, { name: "In Weiß", color: "#f0f0f0", lit: false, costume, look, talk: ["Nein."] });
 
-// ---- the flat for the raid: the flat's picture and light, only the window to click
+// ---- out of the window: with the ID in the gap as always, or broken open; then the ledge
+const OUT = [
+  { if: "window_open", then: ["Es ist noch offen."],
+    else: [{ if: "has:ausweis", then: ["Der Ausweis in den Spalt und hoch.", "Klick."],
+      else: [{ sfx: "glas_bricht" }, "Kein Ausweis, keine Zeit. Dann eben so."] }] },
+  { goto: "sims_flucht", at: AS.window, face: "se" },
+];
+// ---- wiping the deck (with the warning): never by accident, so a choice; what she wipes is what the Quiet would read
+Cutaway.dialog("k3_loeschen", { main: [
+  { text: "Alles löschen.", silent: true, goto: "end", then: [{ set: "deck_wiped" }, { sfx: "type" }, "Die Clips. Alle markieren und weg.",
+    { sfx: "type" }, "Die Chats. Alle, mit denen ich je geschrieben hab. Weg.", "Jetzt holen die sich einen leeren Kasten."] },
+  { text: "Keine Zeit.", silent: true, goto: "end", then: ["Keine Zeit. Raus hier."] },
+] });
+
+// ---- the flat for the raid: the flat's picture and light; with the warning the deck, the door and the window to click
 Cutaway.room("flat_razzia", { name: "Junos Wohnung", background: "flat_bg", walk: AF.walk, holes: AF.holes,
   props: [...AF.props, { id: "tuer_auf", image: "mock_razzia_tuer", at: AR.doorAt, anchor: [0, 0], baseline: 0, if: "!moth_student" }],
   light: { ambient: 0.38, color: "#8a9cff", lamps: AF.lamps.map((/** @type {any} */ { bake, ...lamp }) => lamp) },
   ambience: ["deck_fans", "rain_glass"], music: { stop: true },
   hotspots: {
     window: { name: "Fenster", poly: AF.windowPoly, walkTo: AF.window, face: "ne",
-      look: [{ if: "moth_student", then: ["Das Fenster. Wie mit Teo, aufs Dach."], else: ["Das Fenster. Sonst ist da nichts mehr."] }],
-      use: [
-        { if: "window_open", then: ["Es ist noch offen."],
-          else: [{ if: "moth_student", then: ["Der Riegel klemmt. Ich drück, bis er nachgibt."],
-            else: [{ sfx: "glas_bricht" }, "Kein Riegel. Keine Zeit."] }] },
-        { goto: "sims_flucht", at: AS.window, face: "se" },
-        // with the warning the door goes only now, behind her
-        { if: "moth_student", then: [{ wait: 700 }, { sfx: "tuer_bricht" }, { wait: 500 }, "Da sind sie. Genau jetzt."] },
-      ] },
+      look: "Das Fenster. Wie mit Teo, aufs Dach.",
+      // as she climbs out, they open the door behind her
+      use: [...OUT, { wait: 700 }, { sfx: "tuer_bricht" }, { wait: 500 }, "Hinter mir geht die Tür auf. Genau jetzt."] },
+    door: { name: "Tür", poly: AF.doorPoly, walkTo: AF.door, face: "nw",
+      look: "Da kommen sie gerade hoch.", use: ["Da kommen sie gerade hoch. Da raus geht's nicht mehr."] },
+    deck: { name: "Deck", poly: AF.deckPoly, walkTo: AF.deck, face: "ne",
+      look: [{ if: "deck_wiped", then: ["Leer. Nur noch ein Kasten mit Licht."], else: ["Da ist alles drauf. Meine Clips, meine Leute."] }],
+      use: [{ if: "deck_wiped", then: ["Da ist nichts mehr drauf."], else: [{ dialog: "k3_loeschen" }] }] },
   } });
 
 // ---- the ledge for the raid: the ledge's picture, its moving parts and light; only the ladder up
@@ -84,15 +100,14 @@ Cutaway.room.get("traum_cam33").hotspots.teo.use.push(
     { wait: 700 },
     "Weiße Masken. In meiner Wohnung.",
     "Ich bin am Fenster, bevor ich denke.",
+    ...OUT,
   ] },
 );
 
 // ---- hints: every state on the way has one; before the chapter's own (an act's hints are set at once)
 Cutaway.hints([
-  { if: ["at:juno=flat_razzia", "moth_student"], about: ["window"],
-    text: ["Vierzehn Stockwerke. Das dauert, aber nicht lange.", "Raus wie mit Teo: übers Dach.", "Raus durchs Fenster."] },
-  { if: "at:juno=flat_razzia", about: ["window"],
-    text: ["Die Tür ist hin.", "Es bleibt nur ein Weg.", "Raus durchs Fenster."] },
+  { if: "at:juno=flat_razzia", about: ["window", "deck", "door"],
+    text: ["Vierzehn Stockwerke. Ein paar Minuten hast du.", "Auf dem Deck ist alles, was die suchen. Und raus geht's nur wie mit Teo.", "Raus durchs Fenster."] },
   { if: "at:juno=sims_flucht", about: ["ladder", "ladder_low"],
     text: ["Hier bleibt keiner stehen.", "Nach oben. Aufs Dach.", "Die Leiter hoch."] },
   ...Nagiwa.k3Hints,
