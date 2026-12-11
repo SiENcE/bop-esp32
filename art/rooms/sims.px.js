@@ -11,6 +11,11 @@
 //                The wall goes on past the picture's edge, and in its last strip a garden someone looks after: a cactus in flower, herbs
 //                in a fruit crate, ivy from a hanging can, a bean up a string, a blue drum under the broken downpipe. Under the ledge the drop: the
 //                13th floor's window heads, and the light of Kowalski Street and LUCKY STATIC coming up from 42 m below.
+//   sims_brand, sims_brand_an, sims_fenster_aus, sims_fenster_dunkel   the raid's night (kapitel3-design §3.9, H6.7b, the approved mockup
+//                docs/mockups/mock_h_sims_x3.png): the deck's glow inside breaking up and going out as the Quiet unplug it, a white mask
+//                passing behind the glass (sims_fenster_aus, played once; its last frame sims_fenster_dunkel); then the flat catching fire
+//                (sims_brand_an, once) and burning (sims_brand, a loop): flames in the opening, the upper pane full of smoke lit from below,
+//                smoke up the wall bent by the wind, the wall, the sill and the wet ledge in the fire's light
 //   sims_<part>  small anims, each opaque over its own rect (the background's pixels with the moving thing on them), laid over the
 //                background under everyone (the PARTS line; tools/build_art.sh writes game/rooms/sims.parts.js): the neon (an L that
 //                stutters, a dead E that tries once), the drone's light, the transformer's lamp, the AC's drip, the water from the pipe.
@@ -24,6 +29,8 @@ pal({
   o: "#5a3c24", p: "#8a6238", K: "#c8b48c",       // the parcel's cardboard, its tape and label
   l: "#1d3a2c", L: "#36633e", F: "#6a9a4c",       // leaves (the rain garden)
   b: "#1c3866", B: "#3464a8",                     // blue plastic (the rain drum)
+  7: "#1b1a22", 8: "#2a2630", D: "#3b3540", E: "#55463f", J: "#7a5236",   // smoke, from dark and cold to lit by the fire under it
+  0: "#22161f", 9: "#36201f",                     // concrete in the fire's light, before the bar's warm ramp takes over
 })
 
 const SIMS = (() => {
@@ -48,6 +55,13 @@ const SIMS = (() => {
   const winLight = (x, y) => Math.max(0, 1 - Math.hypot((x - 60) / 34, (y - 112) / 26))
   const below = (y) => clamp((y - 150) / 34, 0, 1)
   const NIGHT = ["1", "2", "3", "4", "5"], MAG = ["2", "i", "I", "d"], WARM = ["2", "a", "A", "O"]
+  // the raid's night: set before a frame is painted (null: the ledge as it always is). out: the deck's glow gone; glitch: its screen
+  // breaking up (0 none, 1 in bands, 2 dark for a beat); mask: the x of a white mask passing inside, or null; g: how far the fire has
+  // caught, 0..1; flick: the fire's breath this frame
+  let FIRE = null
+  // smoke from one dithered ramp, dark and cold to lit from below, by a continuous value (no bands at fixed rows); the fire's light on concrete
+  const SMOKE = ["7", "8", "D", "E", "J", "P"], EMBER = ["0", "9", "O", "P"]
+  const fireLight = (x, y) => Math.max(0, 1 - Math.hypot((x - 60) / 1.3, y - 104) / 66)
 
   // ---------------------------------------------------------------- one frame into the buffer
   const KB = new Array(W * H)
@@ -115,6 +129,34 @@ const SIMS = (() => {
     }
   }
 
+  // flames in a box: tongues from its foot, white-yellow at their root, red at their tips, ragged (the mockup's, mock_h_razzia.px.js)
+  function flames(x0, y0, x1, y1, seed) {
+    const h = y1 - y0
+    for (let x = x0; x < x1; x++) {
+      const e = Math.min(x - x0, x1 - 1 - x) / Math.max(1, (x1 - x0) / 2)
+      const t = (0.15 + 0.85 * Math.pow(Math.abs(Math.sin((x + seed * 5) * 0.53) * Math.cos((x + seed * 3) * 0.17)), 0.7) + hash(x, seed, 9) * 0.25) * (0.35 + 0.65 * Math.sqrt(e))
+      const top = y1 - Math.max(1, R(h * Math.min(1, t)))
+      for (let y = top; y < y1; y++) {
+        const d = (y - top) / Math.max(1, y1 - top)
+        if (d < 0.2 && hash(x, y, seed + 20) < 0.45) continue
+        px(x, y, d < 0.2 ? "r" : d < 0.45 ? "q" : d < 0.75 ? "Q" : hash(x, y, 21) < 0.5 ? "R" : "Q")
+      }
+    }
+  }
+  // smoke rising from (x, y): a column that widens and leans, ragged at its edge, lit from its foot (lit: how far up the fire's light
+  // reaches, px); its pattern climbs 2 px a frame and repeats every 24 rows, so the 12 frames loop
+  function smokeRise(x, y, h, w0, w1, lean, lit, F) {
+    for (let j = 0; j < h; j++) {
+      const f = j / 74, jj = (((j - 2 * F) % 24) + 24) % 24, w = R(w0 + (w1 - w0) * Math.sqrt(f)), cx = R(x + lean * f * f + Math.sin(jj / 24 * Math.PI * 2) * 2)
+      for (let i = -w; i <= w; i++) {
+        const e = Math.abs(i) / Math.max(1, w), top = h < 74 ? clamp((j - h + 8) / 8, 0, 1) : 0
+        if (hash(cx + i, jj, 11) < 0.1 + e * e * 0.6 + f * 0.25 + top * 0.6) continue
+        const glow = Math.exp(-j / lit)
+        px(cx + i, y - j, tone(SMOKE, 0.38 * (1 - e * 0.6) * (1 - f * 0.5) + 0.62 * glow * (1 - e * 0.4), cx + i, y - j))
+      }
+    }
+  }
+
   function paint(F, down = false) {
     KB.fill("1")
     // ---- the facade: concrete panels, the slab band of the storey above, stains where the water runs
@@ -133,6 +175,10 @@ const SIMS = (() => {
       if (n * 1.7 > dz(x, y) + 0.15) k = tone(MAG, v * 0.4 + n * 0.85, x, y)
       else if (w > dz(x, y) + 0.2) k = tone(WARM, v * 0.5 + w * 0.5, x, y)
       else k = tone(NIGHT, v * 0.62, x, y)
+      if (FIRE && FIRE.g > 0) {                                                                      // the fire's light, only where it is the stronger
+        const f = FIRE.g * FIRE.flick * fireLight(x, y) ** 1.2
+        if (f > dz(x, y) * 0.5 + 0.06) k = tone(EMBER, v * 0.15 + f * 0.95, x, y)
+      }
       px(x, y, k)
     }
 
@@ -144,22 +190,43 @@ const SIMS = (() => {
     rect(WIN.x0 + 1, WIN.y0 + 1, WIN.x1 - WIN.x0 - 2, WIN.y1 - WIN.y0 - 2, "4")
     hline(WIN.x0 + 1, WIN.y0 + 1, WIN.x1 - WIN.x0 - 2, "5"); vline(WIN.x0 + 1, WIN.y0 + 1, WIN.y1 - WIN.y0 - 2, "5")
     const IN = { x0: WIN.x0 + 3, x1: WIN.x1 - 3, y0: WIN.y0 + 3, y1: WIN.y1 - 6 }
+    const g = FIRE ? FIRE.g : 0
     for (let y = IN.y0; y < IN.y1; y++) for (let x = IN.x0; x < IN.x1; x++) {
       if (y < 100) {                                                                                 // the sashes' glass, two layers: the neon in it
         const refl = Math.abs((x - IN.x0) - (y - IN.y0) * 0.7 - 6) < 3 || Math.abs((x - IN.x0) - (y - IN.y0) * 0.7 - 20) < 1.5
         px(x, y, refl ? (y < 88 ? "I" : "i") : tone(["k", "1", "2"], 0.3 + (y - IN.y0) / 40, x, y))
       } else {                                                                                       // open: the room, the deck's glow on the left, the lamp on the right
         const cy = Math.max(0, 1 - Math.hypot((x - IN.x0 - 5) / 18, (y - 114) / 12)), am = Math.max(0, 1 - Math.hypot((x - IN.x1 + 8) / 10, (y - 108) / 8))
-        px(x, y, am > 0.25 + dz(x, y) * 0.3 ? "a" : cy > 0.5 ? "c" : cy > 0.3 + dz(x, y) * 0.15 ? "t" : y > 117 ? "1" : "k")
+        let k = am > 0.25 + dz(x, y) * 0.3 ? "a" : cy > 0.5 ? "c" : cy > 0.3 + dz(x, y) * 0.15 ? "t" : y > 117 ? "1" : "k"
+        if (FIRE && (k === "c" || k === "t") && (FIRE.out || FIRE.glitch === 2 || (FIRE.glitch === 1 && y % 3 !== 0))) k = y > 117 ? "1" : "k"
+        px(x, y, k)
       }
     }
     for (let y = IN.y0; y < 100; y++) { px(IN.x0, y, "3"); px(IN.x1 - 1, y, "3") }
+    if (g < 0.5) {
+      grid(IN.x1 - 12, 101, ["...PPP...", "..PPPPP..", ".PPPPPPP.", "QQQQQQQQQ", "...RWR..."])                 // the lamp's shade, inside, its bulb
+      if (!FIRE || (!FIRE.out && !FIRE.glitch)) { rect(IN.x0 + 1, 112, 7, 4, "C"); hline(IN.x0 + 1, 112, 7, "v") }   // the deck's screen, far in
+      else if (FIRE.glitch === 1) for (let j = 0; j < 4; j++) hline(IN.x0 + 1 + (j % 2), 112 + j, 6, j % 2 ? "v" : "c")   // breaking up
+      else rect(IN.x0 + 1, 112, 7, 4, "1")                                                           // dark: unplugged
+      // a white mask passing behind the glass, the coat under it, lit by the lamp
+      if (FIRE && FIRE.mask != null) grid(R(FIRE.mask), 102, [
+        "..hHHh..", ".hHHHHh.", ".HkHHkH.", ".hHHHHh.", "..hHHh..", "...hh...", ".hHHHHh.", "hHHHHHHh", "hHHHHHHh", "hHHHHHHh",
+        "hHHHHHHh", "hHHHHHHh", "hHHhHHHh", "hHHhHHHh", "hHHhHHHh", "hHHhHHHh", "hHHhHHHh", "hHHhHHHh"].map((r, j) => [...r].map((ch, i) => {
+        const x = R(FIRE.mask) + i; return x < IN.x0 + 2 || x >= IN.x1 || 102 + j >= IN.y1 ? "." : ch }).join("")))
+      for (let y = 101; y < IN.y1; y++) px(IN.x0 + 1 + (y % 3 === 0 ? 1 : 0), y, "u")                // the curtain's edge
+    }
+    if (g > 0) {
+      // the upper pane full of smoke, lit from below, filling from the bar up as the fire catches
+      for (let y = IN.y0; y < 98; y++) for (let x = IN.x0; x < IN.x1; x++) if (98 - y < 4 + 20 * g) px(x, y, tone(SMOKE, (0.25 + 0.65 * Math.exp(-(98 - y) / 8)) * (0.5 + 0.5 * g * FIRE.flick), x, y))
+      // the room behind the opening glowing, the fire's tongues from its floor licking past the bar
+      for (let y = 101; y < IN.y1; y++) for (let x = IN.x0; x < IN.x1; x++) if (y > IN.y1 - 2 - 22 * g) px(x, y, g > 0.6 && dz(x, y) < 0.3 ? "P" : "O")
+      flames(IN.x0, R(IN.y1 - 34 * g), IN.x1, IN.y1, F)
+    }
     rect(IN.x0, 98, IN.x1 - IN.x0, 3, "4"); hline(IN.x0, 98, IN.x1 - IN.x0, "5"); hline(IN.x0, 100, IN.x1 - IN.x0, "k")   // the sashes' bottom rails
-    grid(IN.x1 - 12, 101, ["...PPP...", "..PPPPP..", ".PPPPPPP.", "QQQQQQQQQ", "...RWR..."])                   // the lamp's shade, inside, its bulb
-    rect(IN.x0 + 1, 112, 7, 4, "C"); hline(IN.x0 + 1, 112, 7, "v")                                   // the deck's screen, far in
-    for (let y = 101; y < IN.y1; y++) px(IN.x0 + 1 + (y % 3 === 0 ? 1 : 0), y, "u")                  // the curtain's edge
+    if (g > 0) for (let x = IN.x0; x < IN.x1; x++) if (hash(x, F, 4) < 0.3 + 0.5 * g) px(x, 98, g > 0.6 ? "Q" : "P")          // the fire on the rail's top
     // the sill outside: concrete, a step out, its drip
     rect(WIN.x0 - 2, WIN.y1 - 4, WIN.x1 - WIN.x0 + 4, 2, "5"); rect(WIN.x0 - 2, WIN.y1 - 2, WIN.x1 - WIN.x0 + 4, 2, "3"); hline(WIN.x0 - 2, WIN.y1, WIN.x1 - WIN.x0 + 4, "k")
+    if (g > 0.3) for (let x = WIN.x0 - 2; x < WIN.x1 + 2; x++) if (hash(x, 7, 2) < 0.75) px(x, WIN.y1 - 4, hash(x, F, 3) < 0.5 ? "Q" : "P")   // the sill catches it
 
     // ---- KESSEL: channel letters on a steel frame over Juno's head, both E dead
     const [rT, rB] = SIGN.rail, sx1 = SIGN.x0 + SIGN.letters.length * SIGN.w
@@ -238,12 +305,16 @@ const SIMS = (() => {
       vline(X + 16, Y + 18, 8, "K"); rect(X + 18, Y + 19, 3, 2, "K"); px(X + 19, Y + 21, "o")         // its tape, its label
     }
 
+    // ---- smoke out of the window's top, up the wall, bent right by the wind; in front of the cables
+    if (g > 0) smokeRise(58, WIN.y0 + 3, R(74 * Math.min(1, g * 1.4)), 7, 26, 22, 10, F)
+
     // ---- the ledge: its wet top (the neon and the window in it), its face lit from below, the drip edge, a chipped bit
     for (let y = BACK; y < L; y++) for (let x = 0; x < W; x++) {
       const n = neon(x, 30 + (L - y) * 4), w = winLight(x, 116)
       let k = tone(["z", "Z", "X"], 0.45 + (y - BACK) * 0.08, x, y)
       const under = x >= SIGN.x0 && x < sx1 && ((x - SIGN.x0) % SIGN.w) > 4 && ((x - SIGN.x0) % SIGN.w) < 20
       if (under && !SIGN.dead.includes(fl((x - SIGN.x0) / SIGN.w)) && dz(x, y) < 0.7) k = y === BACK + 1 ? "M" : "I"   // the letters mirrored
+      else if (g > 0 && g * fireLight(x, 112) > dz(x, y) + 0.15) k = g * fireLight(x, 112) > 0.5 + dz(x, y) * 0.3 ? "P" : "O"   // the fire in the wet
       else if (n > dz(x, y) + 0.3) k = "i"
       else if (w > dz(x, y)) k = "a"
       px(x, y, k)
@@ -284,10 +355,23 @@ const SIMS = (() => {
   console.log("PARTS " + JSON.stringify({ room: "sims", size: [W, H],
     ladder: { name: "sims_ladder", at: [LAD.x - 3, 0] },
     parts: PARTS.map((p) => ({ name: "sims_" + p.name, at: [p.x, p.y], size: [p.w, p.h], frames: p.frames, fps: 10, layer: "under" })), lamps: LAMPS }))
+  // the raid's frames (H6.7b): the window as the deck is unplugged (once), the fire catching (once) and burning (a loop of 12)
+  const BRAND = { x: 0, y: 0, w: 140, h: L + 1 }, FENSTER = { x: WIN.x0, y: WIN.y0, w: WIN.x1 - WIN.x0, h: WIN.y1 - WIN.y0 }
+  const AUS = [{ glitch: 1 }, {}, { glitch: 2 }, { glitch: 1 }, { glitch: 2 }, { glitch: 1 }, { out: true }, { out: true }]
+  for (let i = 0; i <= 10; i++) AUS.push({ out: true, mask: WIN.x1 - 4 - i * 4.4 })
+  AUS.push({ out: true })
+  const night = (F, state) => { FIRE = { out: false, glitch: 0, mask: null, g: 0, flick: 1, ...state }; const b = paint(F); FIRE = null; return b }
+  const fenster = (i) => night(0, AUS[Math.min(i, AUS.length - 1)])
+  const brand = (F, g) => night(F, { out: true, g, flick: 0.88 + 0.12 * hash(F, 1, 13) })
   const blit = (c, buf, x0, y0, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) c.px(x, y, buf[(y0 + y) * W + x0 + x]) }
-  return { W, H, PARTS, LADDER, frame, blit }
+  return { W, H, PARTS, LADDER, frame, blit, BRAND, FENSTER, AUS, fenster, brand }
 })()
 
 scene("sims_bg", { w: SIMS.W, h: SIMS.H, bg: "k" }, (c) => SIMS.blit(c, SIMS.frame(0), 0, 0, SIMS.W, SIMS.H))
 sprite("sims_ladder", { w: SIMS.LADDER.w, h: SIMS.LADDER.h }, (c) => SIMS.blit(c, SIMS.frame(0, true), SIMS.LADDER.x, SIMS.LADDER.y, SIMS.LADDER.w, SIMS.LADDER.h))
 for (const P of SIMS.PARTS) anim("sims_" + P.name, { w: P.w, h: P.h, frames: P.frames, fps: 10 }, (c) => SIMS.blit(c, SIMS.frame(c.frame ?? 0), P.x, P.y, P.w, P.h))
+// the raid's night (H6.7b): their places are game/places.js's sims.brandAt and sims.fensterAt (BRAND and FENSTER here)
+anim("sims_fenster_aus", { w: SIMS.FENSTER.w, h: SIMS.FENSTER.h, frames: SIMS.AUS.length, fps: 10 }, (c) => SIMS.blit(c, SIMS.fenster(c.frame ?? 0), SIMS.FENSTER.x, SIMS.FENSTER.y, SIMS.FENSTER.w, SIMS.FENSTER.h))
+sprite("sims_fenster_dunkel", { w: SIMS.FENSTER.w, h: SIMS.FENSTER.h }, (c) => SIMS.blit(c, SIMS.fenster(SIMS.AUS.length - 1), SIMS.FENSTER.x, SIMS.FENSTER.y, SIMS.FENSTER.w, SIMS.FENSTER.h))
+anim("sims_brand_an", { w: SIMS.BRAND.w, h: SIMS.BRAND.h, frames: 10, fps: 10 }, (c) => SIMS.blit(c, SIMS.brand(c.frame ?? 0, ((c.frame ?? 0) + 1) / 10), SIMS.BRAND.x, SIMS.BRAND.y, SIMS.BRAND.w, SIMS.BRAND.h))
+anim("sims_brand", { w: SIMS.BRAND.w, h: SIMS.BRAND.h, frames: 12, fps: 10 }, (c) => SIMS.blit(c, SIMS.brand(c.frame ?? 0, 1), SIMS.BRAND.x, SIMS.BRAND.y, SIMS.BRAND.w, SIMS.BRAND.h))

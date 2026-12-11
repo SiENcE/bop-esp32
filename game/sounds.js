@@ -93,6 +93,9 @@
   S("tuer_bricht", { tone: [{ wave: "sine", from: 120, to: 38, ms: 260, gain: 0.42 }, { wave: "triangle", from: 70, to: 40, ms: 400, gain: 0.2, at: 40 }],
     noise: [{ filter: "lowpass", from: 900, to: 200, ms: 220, gain: 0.34 }, { filter: "bandpass", from: 2400, q: 2, ms: 60, gain: 0.14, at: 120 },
       { filter: "bandpass", from: 1800, q: 2, ms: 50, gain: 0.12, at: 210 }, { filter: "bandpass", from: 3000, q: 3, ms: 40, gain: 0.1, at: 300 }] });
+  // the flat catching fire behind the window: a rush of air as it takes, then the crackle going on under it (H6.7b)
+  S("feuer", { noise: [{ filter: "lowpass", from: 300, to: 1400, ms: 900, attack: 250, gain: 0.3 }, { filter: "lowpass", from: 700, ms: 4200, at: 600, attack: 600, gain: 0.14 },
+    ...[700, 940, 1110, 1390, 1520, 1800, 2050, 2240, 2600, 2790, 3010, 3300, 3480, 3720, 4010, 4300].map((at, i) => ({ filter: "bandpass", from: 2200 + (i * 530) % 1900, q: 5, ms: 25 + (i * 13) % 30, gain: 0.08 + (i % 3) * 0.03, at }))] });
   S("glas_bricht", { tone: { wave: "triangle", from: 2600, to: 1900, ms: 120, gain: 0.05 },
     noise: [{ filter: "highpass", from: 3000, ms: 160, gain: 0.26 }, ...[90, 180, 250, 340, 430].map((at, i) => ({ filter: "bandpass", from: 4200 - i * 400, q: 6, ms: 30, gain: 0.1, at }))] });
 

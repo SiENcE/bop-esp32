@@ -51,7 +51,10 @@ Status (2026-12-09):
   is theirs), then out of the window, the door opening behind her; without it she wakes as the door breaks (the broken door still blocks,
   `art/mock/razzia.px.js`), the leader in the frame, his man in the room, and she is out of the window by herself, play going on on the
   ledge; the window opens with the prologue's ID or is broken open; no way back from the ledge; both over the ledge and up the ladder (jumping for it when it hangs high), where a stand-in still
-  ends the chapter. **Next:** H6.7b, the fire seen from the ledge, then H6.7c, the raw EVI and the roof.
+  ends the chapter. **H6.7b done** (2026-12-11): on the ledge Juno walks under the sign and looks back; the deck's cyan inside breaks up
+  and goes out as a white mask passes behind the glass („Sie ziehen das Deck ab.“), then the flat catches fire as in the mockup (painted
+  into `art/rooms/sims.px.js`: flames, smoke in the upper pane and up the wall, the fire's light on the wall, the sill and the wet ledge;
+  a breathing fire lamp), her two lines and the pause. **Next:** H6.7c, the raw EVI and the roof.
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and

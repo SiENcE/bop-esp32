@@ -322,8 +322,8 @@ große Karte kommt; Juno wacht am Bett auf („Die Treppe. Vierzehn Stockwerke, 
 Tür bricht: der Anführer im Rahmen im Licht des Flurs, sein Mann schon im Raum, sie am Fenster (die offene Tür vorerst als Block,
 `art/mock/razzia.px.js`), und sie steigt von selbst hinaus. Die Wohnung und der Sims sind für die Kette eigene Räume (`flat_razzia`,
 `sims_flucht`). Mit der Warnung gehen in der Wohnung das Deck (löschen oder nicht, eine Wahl), die Tür (zu) und das Fenster; die Tür geht
-erst hinter ihr auf, als sie auf dem Sims steht. Das Fenster: offen, mit dem Ausweis aufgedrückt oder aufgebrochen. Die Leiter: unten oder zum Springen zu hoch. Danach endet das Kapitel bis H6.7b und H6.7c noch
-mit dem Platzhalter.
+erst hinter ihr auf, als sie auf dem Sims steht. Das Fenster: offen, mit dem Ausweis aufgedrückt oder aufgebrochen. Die Leiter: unten oder zum Springen zu hoch. Danach endet das Kapitel bis H6.7c noch mit dem
+Platzhalter.
 
 ### 3.9 Das Ende: das Feuer
 
@@ -334,6 +334,13 @@ mehr auf Abstand (vom Nutzer entschieden 2026-12-10, statt einer kühlen Zeile):
 
 > Juno: „Nein ... bitte nicht.“\
 > Juno: „Da drin ist alles, was ich hab.“
+
+**Gebaut** (H6.7b, 2026-12-11, `art/rooms/sims.px.js`, `game/kapitel3_razzia.js`): Auf dem Sims geht Juno ein paar Schritte vom
+Fenster weg bis unter das Schild und dreht sich um. Drinnen zerfällt das Cyan des Decks in Streifen und geht aus, eine weiße Maske zieht
+hinter dem Glas vorbei („Sie ziehen das Deck ab.“); EVIs Gesicht ist vom Sims aus zu klein, das Cyan steht dafür. Dann fängt die Wohnung
+Feuer wie im Entwurf (`docs/mockups/mock_h_sims_x3.png`): Flammen in der Öffnung, die obere Scheibe voll Rauch, Rauch die Wand hinauf,
+die Wand, das Fensterbrett und der nasse Sims im Licht des Feuers, das atmet (`sims_brand`, nur in der Kette). Mit der Warnung geht vorher
+die Tür hinter ihr auf. Danach ihre zwei Sätze und die Pause; die Leiter bleibt für den Spieler.
 
 Dann eine Pause, in der nichts kommt. Aus der Tasche, im
 Taschen-Deck, eine rohe, gedrosselte EVI (story §10k), ihre Zeilen zerhackt (Vorschläge):

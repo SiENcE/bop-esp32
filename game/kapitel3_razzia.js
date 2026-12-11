@@ -1,4 +1,4 @@
-// Nagiwa: Chapter 3's raid (docs/kapitel3-design.md §3.8, H6.7a), right after decision 3 in the second dream night. The Quiet come for
+// Nagiwa: Chapter 3's raid (docs/kapitel3-design.md §3.8, §3.9, H6.7a, H6.7b), right after decision 3 in the second dream night. The Quiet come for
 // Juno's deck, where everything is (the user, 2026-12-11): they take it, then burn the rest. Always won: no fight, no timing (story §10).
 //   with Motte's warning   the picture of code tears, EVI breaks in large ("Juno! Motte sagt, sie kommen! Die Treppe!"); Juno wakes
 //                          a few minutes ahead of them and may still wipe the deck (the clips and the chats: deck_wiped, for Chapter 4,
@@ -8,8 +8,10 @@
 //                          is out of the window before she thinks, and play goes on only on the ledge
 // The window opens with the prologue's ID in its gap, as it always has, or is broken open without it. There is no way back in from the
 // ledge. The flat and the ledge are rooms of their own for the chain (as Chapter 1's end has flat_danach), so nothing else can be
-// clicked on the way. The fire, the raw EVI and the roof come after (H6.7b, H6.7c); a stand-in ends the chapter at the ladder until then.
+// clicked on the way. On the ledge she looks back: the deck's glow goes out as they unplug it, then her flat burns. The raw EVI and the
+// roof come after (H6.7c); a stand-in ends the chapter at the ladder until then.
 //   deck_wiped   Juno wiped the deck before the Quiet took it (only with the warning); it goes on to Chapter 4
+//   sims_brand   the window from the ledge: aus (the deck unplugged), brennt (the flat on fire); the chain's own, left behind
 "use strict";
 
 (function () {
@@ -23,6 +25,21 @@ for (const [id, costume, look] of /** @type {[string, any, string[]][]} */ ([
   ["razzia_mann", MAN, ["Einer in Weiß. In meiner Wohnung."]],
 ])) Cutaway.actor(id, { name: "In Weiß", color: "#f0f0f0", lit: false, costume, look, talk: ["Nein."] });
 
+// ---- on the ledge (its enter script: the ledge is only ever reached out of the window): with the warning the door goes behind her
+// as she climbs out; then, a few steps away, she looks back: the deck goes dark, then her flat burns (§3.9); her two lines and a pause
+const FIRE = [
+  { if: "moth_student", then: [{ wait: 700 }, { sfx: "tuer_bricht" }, { wait: 500 }, "Hinter mir geht die Tür auf. Genau jetzt."] },
+  { walk: "juno", to: AS.sign }, { face: "nw" }, { wait: 500 },
+  { set: "sims_brand", value: "aus" }, { sfx: "glitch" }, { play: "fenster_aus", anim: "sims_fenster_aus" },
+  "Sie ziehen das Deck ab.",
+  { wait: 900 },
+  { set: "sims_brand", value: "brennt" }, { sfx: "feuer" }, { play: "fenster_brand", anim: "sims_brand_an" },
+  { play: "fenster_brand", anim: "sims_brand", loop: true, wait: false },
+  { wait: 1500 },
+  "Nein ... bitte nicht.",
+  "Da drin ist alles, was ich hab.",
+  { wait: 2500 },
+];
 // ---- out of the window: with the ID in the gap as always, or broken open; then the ledge
 const OUT = [
   { if: "window_open", then: ["Es ist noch offen."],
@@ -45,8 +62,8 @@ Cutaway.room("flat_razzia", { name: "Junos Wohnung", background: "flat_bg", walk
   hotspots: {
     window: { name: "Fenster", poly: AF.windowPoly, walkTo: AF.window, face: "ne",
       look: "Das Fenster. Wie mit Teo, aufs Dach.",
-      // as she climbs out, they open the door behind her
-      use: [...OUT, { wait: 700 }, { sfx: "tuer_bricht" }, { wait: 500 }, "Hinter mir geht die Tür auf. Genau jetzt."] },
+      // as she climbs out, they open the door behind her (on the ledge: its enter script)
+      use: OUT },
     door: { name: "Tür", poly: AF.doorPoly, walkTo: AF.door, face: "nw",
       look: "Da kommen sie gerade hoch.", use: ["Da kommen sie gerade hoch. Da raus geht's nicht mehr."] },
     deck: { name: "Deck", poly: AF.deckPoly, walkTo: AF.deck, face: "ne",
@@ -54,10 +71,19 @@ Cutaway.room("flat_razzia", { name: "Junos Wohnung", background: "flat_bg", walk
       use: [{ if: "deck_wiped", then: ["Da ist nichts mehr drauf."], else: [{ dialog: "k3_loeschen" }] }] },
   } });
 
-// ---- the ledge for the raid: the ledge's picture, its moving parts and light; only the ladder up
+// ---- the ledge for the raid: the ledge's picture, its moving parts and light; only the ladder up. Behind her the Quiet unplug the deck
+// (its glow inside breaking up and going out, a white mask passing behind the glass) and set the flat on fire (sims_brand, the
+// chain's own: aus, then brennt): the window's pictures over the wall's (art/rooms/sims.px.js), the deck's cyan lamp out, the fire's
+// breathing in its place
 const S = Cutaway.room.get("sims");
-Cutaway.room("sims_flucht", { name: "Der Sims", background: "sims_bg", walk: AS.walk, props: S.props, light: S.light, fx: S.fx,
+const LAMPS = S.light.lamps.map((/** @type {any} */ l) => l.id === "lamp2" ? { ...l, if: "!sims_brand" } : l.id === "lamp1" ? { ...l, if: "sims_brand!=brennt" } : l);
+Cutaway.room("sims_flucht", { name: "Der Sims", background: "sims_bg", walk: AS.walk, fx: S.fx,
+  props: [...S.props,
+    { id: "fenster_aus", image: "sims_fenster_dunkel", at: AS.fensterAt, anchor: [0, 0], baseline: 0, if: "sims_brand=aus" },
+    { id: "fenster_brand", image: "sims_brand", at: AS.brandAt, anchor: [0, 0], baseline: 0, if: "sims_brand=brennt" }],
+  light: { ...S.light, lamps: [...LAMPS, { id: "brand", at: [60, 104], r: 110, power: 1.1, color: "#ff8a3a", flicker: 0.22, if: "sims_brand=brennt" }] },
   ambience: ["city_far", "neon_buzz", { sfx: "feed_rain", gain: 0.8 }], music: { stop: true },
+  enter: [{ if: "!sims_brand", then: FIRE }],
   hotspots: {
     ladder: { name: "Leiter", rect: AS.ladderRect, walkTo: AS.ladder, face: "ne", if: "!ladder_down",
       look: "Die Leiter hängt zwei Meter zu hoch. Wie immer.",

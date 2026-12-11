@@ -156,7 +156,7 @@ Kopf der Datei, die es setzt (`game/nagiwa.js` nennt die Muster).
 | `moth_kind` | `true` | `dialog motte.main.0.then.1`, `act kapitel1.start.5.then.0` | `actor motte.talk.1`, `actor motte.talk.1.else.0.else.0.else.0` | kapitel1 |
 | `moth_lesson` | `1`, `2`, `3` | `dialog motte_lektion.main.0.then.6`, `dialog motte_lektion.main.1.then.4`, `dialog motte_lektion.main.2.then.8` | `actor motte.talk.1`, `dialog motte_lektion.main.0.if`, `dialog motte_lektion.main.1.if`, … (4) |  |
 | `moth_met` | `true` | `dialog motte.main.0.then.0`, `dialog motte.main.1.then.0`, `dialog motte.main.2.then.0`, … (5) | `room kessel_14.hotspots.stairs.use.0`, `actor motte.talk.1.else.0` |  |
-| `moth_student` | `true` | `dialog motte_lektion.main.2.then.5` | `room kessel_14.enter.2`, `room traum_cam33.hotspots.teo.use.17`, `room flat_razzia.props.tuer_auf.if`, … (4) | kapitel2, kapitel3 |
+| `moth_student` | `true` | `dialog motte_lektion.main.2.then.5` | `room kessel_14.enter.2`, `room traum_cam33.hotspots.teo.use.17`, `room flat_razzia.props.tuer_auf.if`, … (5) | kapitel2, kapitel3 |
 | `moth_today` | `true` | `dialog motte_lektion.main.0.then.7`, `dialog motte_lektion.main.1.then.5`, `dialog motte_lektion.main.2.then.9` | `actor motte.talk.1`, `actor motte.talk.1.then.1` |  |
 | `netz_from` | `start`, `such_0`, `such_1`, `such_2`, `such_5`, `such_7` | `room deck.hotspots.app_netz.use.3`, `room deck.hotspots.netz_tab_start.use.1`, `room deck.hotspots.netz_tab_nagiwa.use.1`, … (5) |  |  |
 | `netz_page` | `abzweiger`, `archiv`, `aufzug`, `automat`, `brett`, `faelschung`, `fahndung`, `flut`, … (31) | `room deck.hotspots.app_netz.use.2`, `room deck.hotspots.netz_tab_start.use.0`, `room deck.hotspots.netz_tab_nagiwa.use.0`, … (5) | `room deck.hotspots.netz_back_lull.if`, `room deck.hotspots.netz_back_rekordtief.if`, `room deck.hotspots.netz_back_huelle.if`, … (5) |  |
@@ -202,6 +202,7 @@ Kopf der Datei, die es setzt (`game/nagiwa.js` nennt die Muster).
 | `reuse_frei` | `true` | `room sumpf.hotspots.reuse.with.haken.3` | `room sumpf.props.reuse_bild.if`, `room sumpf.hotspots.reuse.if`, `dialog pike_sumpf.main.1.if`, … (4) |  |
 | `saw_varga` | `true` | `room cam04.hotspots.rewind.use.5`, `act kapitel1.start.19`, `act kapitel2.start.37`, … (5) | `actor varga.look.1` |  |
 | `shop24_gone` |  | `room flat.hotspots.bed.use.0.else.0.else.0.then.0.else.0.else.2`, `room traum_station.hotspots.teo_bett.use.10` | `room weg1.props.homeless.if`, `room weg1.props.sheep.if`, `room weg1.props.sheep2.if`, … (5) |  |
+| `sims_brand` | `aus`, `brennt` | `room sims_flucht.enter.0.then.4`, `room sims_flucht.enter.0.then.9` | `room sims_flucht.props.fenster_aus.if`, `room sims_flucht.props.fenster_brand.if`, `room sims_flucht.enter.0`, … (5) |  |
 | `soup_eaten` | `true` | `room flat.enter.1.then.6` | `room flat.hotspots.bed.use.0.else.0.else.0.else.0`, `hints.83.if`, `hints.124.if` |  |
 | `stairs_down` | `true` | `room kessel_14.hotspots.stairs.use.1.then.0` | `room kessel_14.hotspots.stairs.use.1` |  |
 | `stairs_up` | `true` | `room kessel_lobby.hotspots.stairs.use.0.then.0` | `room kessel_lobby.hotspots.stairs.use.0` |  |

@@ -309,6 +309,8 @@ Nagiwa.at = {
     jtRect: [276, 102, 15, 13], dronePoly: [4, 57, 39, 57, 39, 67, 29, 67, 29, 84, 15, 84, 15, 67, 4, 67],
     // the garden in the corner: the cactus, the crate, the hanging can and the drum under the broken pipe
     gardenPoly: [279, 116, 291, 116, 296, 92, 304, 92, 311, 122, 320, 122, 320, 149, 279, 149],
+    // the raid's night (H6.7b): the window as the deck is unplugged, the fire over the wall's left part (the art's FENSTER and BRAND)
+    fensterAt: [38, 76], brandAt: [0, 0],
   },
   dach: {
     // the old photo's camera (art/ui/deck_wallpaper.px.js): the parapet across the picture, the tar in front of it
