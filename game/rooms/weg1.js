@@ -40,8 +40,12 @@
     hotspots: {
       gate: { name: "Zur Jade Row", rect: A.gateRect, walkTo: A.gate, face: "down", look: "Durch das Tor geht's zurück in die Jade Row.",
         use: [{ goto: "jade_row", at: AJ.far, face: "sw" }] },
-      fish: { name: "Treppe zum Fischmarkt", rect: A.fishRect, walkTo: A.fish, face: "left", look: "Die Treppe geht runter zum alten Fischmarkt. Davor ist ein Gitter.",
-        use: ["Das Gitter ist zu, mit einem Vorhängeschloss.", "Unten hör ich Wasser, ein Aggregat und Stimmen.", "Da unten ist jemand. Um die Zeit."] },
+      // from Chapter 3 on the gate stands open: down past the old fish market to the tower's foot, the checkpoint (game/rooms/transit_neun.js)
+      fish: { name: "Treppe zum Fischmarkt", rect: A.fishRect, walkTo: A.fish, face: "left",
+        look: [{ if: "day>7", then: ["Die Treppe geht runter zum alten Fischmarkt. Das Gitter steht offen, das Schloss ist aufgeschnitten.", "Dahinter, am Fuß vom Turm, ist Transit 9."],
+          else: ["Die Treppe geht runter zum alten Fischmarkt. Davor ist ein Gitter."] }],
+        use: [{ if: "day>7", then: ["Runter, durch den alten Fischmarkt, bis zum Turm.", { goto: "transit_neun", at: Nagiwa.at.transit_neun.arrive, face: "se" }],
+          else: ["Das Gitter ist zu, mit einem Vorhängeschloss.", "Unten hör ich Wasser, ein Aggregat und Stimmen.", "Da unten ist jemand. Um die Zeit."] }] },
       homeless: { name: "Obdachloser", poly: A.homelessPoly, walkTo: A.homelessTalk, face: "down", if: "!shop24_gone",
         look: ["Er schläft auf Pappe, unterm Rand vom Laden. Neben ihm ein Einkaufswagen voller alter Bildschirme.", "Einer davon zeigt noch Rauschen. Er hat ihn angelassen, wie ein Feuer.",
           "Manchmal ist auf dem Rauschen kurz ein Bild. Ein Flur.", "Das ist CAM 25. Wo hat er die her?"] },

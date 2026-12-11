@@ -59,6 +59,8 @@ Nagiwa.at = {
   shop24: fromLayout(Nagiwa.layouts.shop24),
   // becken_raum (art/rooms/becken_raum.map.js, game/rooms/becken_raum.layout.js)
   becken_raum: fromLayout(Nagiwa.layouts.becken_raum),
+  // transit_neun (art/rooms/transit_neun.map.js, game/rooms/transit_neun.layout.js)
+  transit_neun: fromLayout(Nagiwa.layouts.transit_neun),
   // the walkway to the Flutwerk's gate (art/rooms/flutwerk_steg.map.js, game/rooms/flutwerk_steg.layout.js): taller than the screen, it
   // scrolls. Its near end, which the screen cuts, is the way back to the Drain Market (the walkway's planks from v 3 on: above the satchel's bar at the screen's foot)
   flutwerk_steg: { ...fromLayout(Nagiwa.layouts.flutwerk_steg), backPoly: [116, 232, 164, 256, 136, 270, 60, 270, 55, 262] },

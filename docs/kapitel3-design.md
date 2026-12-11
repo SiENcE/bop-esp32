@@ -151,6 +151,21 @@ Glaswand sieht sie die wenigen mit Erlaubnis zu den Bögen gehen, am Dienstag um
 Ohne den Ausweis: „Ausweis, bitte.“ – Juno: „Hab ich nicht dabei.“ – „Dann kann ich nichts für Sie tun.“ Danach sagt Juno, was das
 Kapitel trägt: „Hinauf komm ich nicht. Aber hinein vielleicht.“ Die Wache ist namenlos, ihre Stimme ist Nagi·was.
 
+**Gebaut** (H6.8, 2026-12-11, `game/rooms/transit_neun.js`, auf Blöcken: `art/rooms/transit_neun.map.js`, `art/kit/transit_neun.kit.px.js`):
+Juno kommt von der Fischermann Street hinein (vom Nutzer entschieden 2026-12-11): Ab Kapitel 3 steht das Gitter vor der Treppe zum alten
+Fischmarkt in `weg1` offen, das Schloss aufgeschnitten, und die Treppe führt hinunter und am Fischmarkt vorbei zum Fuß des Turms. Die
+lange Halle wie in der freigegebenen Skizze, 24 x 7 m, sie scrollt nach rechts. Beim Hereinkommen steht die Kamera zuerst oben bei der
+Werbung und der Tafel (bei 7 m hohen Wänden kämen sie sonst nie ins Bild) und fährt dann zu Juno an den Türen herunter: „Die Tafel zählt,
+wie viele heute hochdürfen. Und wie viele nicht.“ Die Tafel nach Tag und Uhr (Dienstag `APPROVED 3 / DENIED 1.904` vor 20:00, dann `4 /
+2.318`; Mittwoch `2 / 2.640`, dann `2 / 2.947`, `NOW SERVING` dazu). Die Tore der Vorkontrolle, drei rot, eins cyan zur Spur; Juno geht
+durch ein rotes in den Wartesaal, die Spur hinter dem Glas ist ihr zu. Wer wartet, sind Requisiten nach der Uhr, nur zum Ansehen: bis 20:00
+die meisten (Arbeiter mit ihren Papieren, eine Mutter mit Kind, ein alter Mann mit Koffer, zwei in der Schlange), von 20:00 bis 23:00
+weniger (einer am Schalter, einer, der zurückkommt), ab 23:00 drei Schläfer mit Lull und ein Putzroboter, am Mittwoch bis 23:00 Angehörige
+und die Frau mit dem Foto; hinter dem Glas bis 23:00 zwei mit Erlaubnis; nach 23:00 sind zwei der drei Schalter zu. Reden kann Juno mit
+der Mutter, dem alten Mann und der Frau mit dem Foto (nur Worte), ansehen die Kabine, das Tor, die Glaswand, die Röhren, die Bänke, die
+Absperrung, die Schläfer. Die Wache am ersten Schalter sagt das Gespräch oben; ohne Ausweis die kurze Fassung. Kein Flag; der Klickpfad
+`tools/paths/kapitel3_transit.json` geht den Hauptweg mit dem Umweg über die Halle.
+
 ### 3.4 `OBS-4` in Ines' Protokollen
 
 Ines' Protokolle liegen seit Montag offen im NETZ (`kapitel2-design` §8). Am Deck legt Juno sie neben ihr altes Beobachter-Handbuch im

@@ -59,8 +59,12 @@ Status (2026-12-09):
   `evi_trust`'s first task („Das Buch ist weg. Die Clips auch.“ – „Aber dich kenn ich noch.“, or „Ich weiß nicht mehr, was ich weiß.“);
   then Juno on her place on the roof, the place beside her empty, her window burning under the parapet (`dach_heute_brand` in
   `art/ui/deck_wallpaper.px.js`: the fire's light on the city's lower edge, smoke and sparks going up), and the card „Kapitel 4: Die Quiet“
-  (Chapter 4 not built: it ends the game there). H6.7 is done; `handoff.sh` is left for the chapter's milestone. **Next:** H6.8, the
-  checkpoint.
+  (Chapter 4 not built: it ends the game there). H6.7 is done; `handoff.sh` is left for the chapter's milestone. **H6.8 done**
+  (2026-12-11): the checkpoint `transit_neun` on blocks (`game/rooms/transit_neun.js`), reached from Fischermann Street down the stairs
+  past the old fish market (weg1's gate open from Chapter 3 on, the user's choice): the long hall, the camera coming down from the board
+  on entering, the red gates, the waiting hall's people by the day and the hour (props by the clock), the few in the lane behind the
+  glass, the guard at the first counter turning Juno away (§3.3); no flag; the click path `kapitel3_transit.json`. **Next:** H6.9, the
+  side threads.
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and
