@@ -578,8 +578,8 @@ const IN_33 = [{ sfx: "link" }, { goto: "traum_tunnel", transition: "dissolve" }
   { say: "zeuge", text: "wenn ich schlaf, ist alles still." }];
 const IN_STATION = [{ sfx: "link" }, { goto: "traum_tunnel", transition: "dissolve" }, { sfx: "traum_flug" }, { float: [0, 1], ms: 5200, ease: "in" },
   { sfx: "traum_blitz" }, { dream: "flash", ms: 1800, ease: "out", wait: false }, { goto: "traum_station", transition: false }, { wait: 1500 },
-  "Die Station. Die Betten, und Schilder an jedem.",
-  { if: "know_raya", then: ["Raya. Eine von denen ist Raya."], else: ["Hier liegt Teo. Aber Teo ist nicht hier, er sitzt in CAM 33."] }];
+  "Da ist wieder die Station, und an jedem Bett hängt ein Schild.",
+  { if: "know_raya", then: ["Eine von denen ist Raya."], else: ["Hier liegt Teo. Aber Teo ist nicht hier, er sitzt in CAM 33."] }];
 const IN_STREET = [{ sfx: "link" }, { goto: "traum_tunnel", transition: "dissolve" }, { sfx: "traum_flug" }, { float: [0, 1], ms: 5200, ease: "in" },
   { sfx: "traum_blitz" }, { dream: "flash", ms: 1800, ease: "out", wait: false }, { goto: "traum_kowalski", transition: false }, { wait: 1500 },
   "Keine Kamera hängt so tief. Das sehen die, die schlafen."];
@@ -588,7 +588,7 @@ const hotspots = {};
 for (const p of A.panels) {
   const cs = corners(p, 0).map((q) => q.map(Math.round)).flat(), id = Nagiwa.cams[p.cam]?.id;
   const name = id ? `CAM ${id}` : p.cam === "station" ? "Station 5-Mitte" : "Kowalski-Straße";
-  if (p.cam === "station") { hotspots.p_station = { name, poly: cs, if: p.if, look: ["Die Station im Fünften. Von einer ihrer Kameras.", "Da liegt Teo."], use: IN_STATION }; continue; }
+  if (p.cam === "station") { hotspots.p_station = { name, poly: cs, if: p.if, look: ["Das ist die Station im Fünften, gesehen von einer ihrer Kameras.", "Da liegt Teo."], use: IN_STATION }; continue; }
   hotspots[`p_${p.cam}`] = { name, poly: cs, ...(p.if ? { if: p.if } : {}),
     look: p.cam === "cam33" ? ["CAM 33. Die Pumpenhalle, von oben.", "Teo hat da gearbeitet."]
       : p.cam === "kowalski" ? ["Meine Straße. Aber von keiner Kamera, die ich kenne."] : ["Ein Bild von vielen. Alle schlafen darin."],
@@ -608,8 +608,8 @@ Cutaway.room("traum_cam31", { ...ROOM, name: "CAM 31", dream: "traum_cam31" });
 const [tx0, ty0, tx1, ty1] = TEO_BED, [rx0, ry0, rx1, ry1] = RAYA_BED;
 // the second night: the beds can be read (Raya's with her name, game/kapitel3_tochter.js), and the light above leads back to the pictures
 Cutaway.room("traum_station", { ...ROOM, name: "Station 5-Mitte", dream: "traum_station", hotspots: {
-  teo_bett: { name: "T. Reyes", poly: [tx0, ty0, tx1, ty0, tx1, ty1, tx0, ty1], look: "Ein Bett von vielen. Auf dem Schild steht REYES." },
+  teo_bett: { name: "T. Reyes", poly: [tx0, ty0, tx1, ty0, tx1, ty1, tx0, ty1], look: "Hier liegt einer von vielen. Auf dem Schild steht REYES." },
   raya_bett: { name: "Bett", poly: [rx0, ry0, rx1, ry0, rx1, ry1, rx0, ry1], if: "day>8" },
-  zurueck: { name: "Zurück zu den Bildern", rect: [0, 0, W, 22], if: "day>8", look: "Oben das Licht. Da geht's zurück zu den Bildern.",
+  zurueck: { name: "Zurück zu den Bildern", rect: [0, 0, W, 22], if: "day>8", look: "Oben ist ein Licht. Da geht's zurück zu den Bildern.",
     use: [{ sfx: "traum_blitz" }, { dream: "flash", ms: 1800, ease: "out", wait: false }, { goto: "traum", transition: false }, { wait: 1200 }] } } });
 })();

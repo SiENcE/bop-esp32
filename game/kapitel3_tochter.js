@@ -28,8 +28,8 @@ const B = (/** @type {string} */ text) => ({ say: "tn_bogen", text });
 Cutaway.moment("morrow_halle", { room: "transit_neun", day: 8, from: "20:00", to: "20:15", if: OPEN, play: [
   { camera: VIEW, ms: 1600 },
   { place: "morrow", room: "transit_neun", at: AT.morrowFrom, face: "se" },
-  "Hinter dem Glas, auf der Spur. Eine im Trenchcoat, allein.",
-  { if: "e2=morrow", then: [{ face: "morrow", to: "sw" }, MO("Sie."), MO("Gehen Sie nach Hause."), "Morrow. Sie hat mich gesehen."],
+  "Hinter dem Glas kommt jemand im Trenchcoat die Spur entlang, ganz allein.",
+  { if: "e2=morrow", then: [{ face: "morrow", to: "sw" }, MO("Sie."), MO("Gehen Sie nach Hause."), "Das ist Morrow. Sie hat mich gesehen."],
     else: ["Das ist Morrow. Sie schaut nicht rüber."] },
   { walk: "morrow", to: AT.morrowArch, free: true },
   B("Wie jeden Dienstag, Lieutenant. Grüßen Sie Raya."),
@@ -38,8 +38,8 @@ Cutaway.moment("morrow_halle", { room: "transit_neun", day: 8, from: "20:00", to
   { place: "morrow", room: null },
   { sfx: "motor" },
   { set: "know_raya" },
-  "Raya. Sie schläft, da oben auf einer Station.",
-  "Morrows Tochter. Wie Teo.",
+  "Raya schläft also, da oben auf einer Station.",
+  "Das muss ihre Tochter sein. Sie liegt da oben wie Teo.",
   { camera: "follow" },
 ] });
 
@@ -47,18 +47,18 @@ Cutaway.moment("morrow_halle", { room: "transit_neun", day: 8, from: "20:00", to
 Nagiwa.cams.cam09 = { id: "09", place: "TRANSIT 9, KONTROLLE", owner: "NAGI·WA", map: [120, 110], if: ["link_cam09", OPEN] };
 Cutaway.actor("morrow_cam", { name: "Lt. Morrow", color: "#a8b8d0", costume: Cutaway.actors.get("morrow")?.def.costume,
   voice: { pitch: 50, range: 3, wave: "triangle", syllable: 80 },
-  look: ["Morrow. Auf der Spur, wo nur die mit Erlaubnis gehen."] });
+  look: ["Das ist Morrow. Sie geht, wo nur die mit Erlaubnis gehen."] });
 Cutaway.moment("morrow_cam09", { room: "cam09", day: 8, from: "20:00", to: "20:15", if: OPEN, play: [
   { place: "morrow_cam", room: "cam09", at: onView(AT.morrowFrom), face: "se" },
-  "Morrow. Auf der Spur hinter dem Glas.",
+  "Das ist Morrow. Sie geht hinter dem Glas die Spur entlang.",
   { walk: "morrow_cam", to: onView(AT.morrowArch), free: true },
   B("Wie jeden Dienstag, Lieutenant. Grüßen Sie Raya."),
   MC("Sie schläft. Wie immer."),
   { walk: "morrow_cam", to: onView(AT.morrowLift), free: true },
   { place: "morrow_cam", room: null },
   { set: "know_raya" },
-  "Raya. Sie schläft, da oben auf einer Station.",
-  "Morrows Tochter. Wie Teo.",
+  "Raya schläft also, da oben auf einer Station.",
+  "Das muss ihre Tochter sein. Sie liegt da oben wie Teo.",
 ] });
 const LANE = Nagiwa.transit.props.map((/** @type {any} */ p) => ({ ...p, at: onView(p.at), ...(p.front ? { front: p.front.map((v, i) => v - VIEW[i % 2]) } : {}),
   ...(p.baseline !== undefined ? { baseline: p.baseline - VIEW[1] } : {}) }));
@@ -69,14 +69,14 @@ Nagiwa.camRoom("cam09", { background: undefined, color: Nagiwa.PHOSPHOR[0], mic:
     rewind: { name: "Puffer", z: 5, if: ["day=8", "moment:morrow_cam09", "!seen:morrow_cam09", "!know_raya"],
       use: [{ rewind: "20:00" }, { replay: "morrow_cam09" }, { live: true }] },   // (the buffer rewound: game/puffer.js)
     lane: { name: "Spur", poly: L.props.glass.shape.map((v, i) => v - VIEW[i % 2]),
-      look: [{ if: "know_raya", then: ["Die Spur für die mit Erlaubnis. Da ist Morrow raufgefahren."],
-        else: ["Die Spur für die mit Erlaubnis, hinter dem Glas. Bis zu den Bögen."] }] },
+      look: [{ if: "know_raya", then: ["Das ist die Spur für die mit Erlaubnis. Da ist Morrow raufgefahren."],
+        else: ["Hinter dem Glas läuft die Spur für die mit Erlaubnis bis zu den Bögen."] }] },
   } });
 
 // ---- in the hall: the camera over the first check; her old access goes here too
 Object.assign(Cutaway.room.get("transit_neun").hotspots, {
   kamera: { name: "Kamera", poly: AT.kameraPoly, walkTo: AT.kamera, face: "ne",
-    look: ["Eine Kamera über der Kontrolle. Die gehört Nagi·wa.", "Sie schaut auf die Spur und die Bögen."],
+    look: ["Über der Kontrolle hängt eine Kamera, und die gehört Nagi·wa.", "Sie schaut auf die Spur und die Bögen."],
     use: [{ if: ["!link_cam09", OPEN], then: ["Mein alter Zugang geht hier noch.", { set: "code_cam09" }, { set: "link_cam09" }, { sfx: "link" }, "CAM 09 ist auf dem Deck."],
       else: [{ if: "link_cam09", then: ["Die hab ich schon auf dem Deck."], else: ["Was soll ich mit der?"] }] }] },
 });
@@ -86,8 +86,8 @@ Object.assign(Cutaway.room.get("transit_neun").hotspots, {
 const R = (/** @type {string} */ text) => ({ say: "raya", text });
 Cutaway.actor("raya", { name: "Raya", color: "#ffc0f2", voice: { pitch: 66, range: 4, wave: "sine", syllable: 85, speed: 0.85 } });
 const station = Cutaway.room.get("traum_station");
-station.hotspots.raya_bett.look = [{ if: "know_raya", then: ["RAYA · 5M-0219. Neunzehn, steht da. Seit April."], else: ["Ein Bett von vielen."] }];
-station.hotspots.raya_bett.use = [{ if: "!know_raya", then: ["Lauter Schilder, lauter Vornamen. Ich weiß nicht, wen ich hier suche."],
+station.hotspots.raya_bett.look = [{ if: "know_raya", then: ["Auf dem Schild steht RAYA · 5M-0219. Sie ist neunzehn und liegt seit April hier."], else: ["Hier liegt eine von vielen."] }];
+station.hotspots.raya_bett.use = [{ if: "!know_raya", then: ["An jedem Bett steht ein Vorname. Ich weiß nicht, wen ich hier suche."],
   else: [{ if: "morrow_kind", then: [R("Sag es ihr."), "Mach ich, Raya."], else: [
     "Raya?",
     R("Du bist wach. Hier ist nie einer wach."),

@@ -96,7 +96,7 @@ Cutaway.room.get("traum_kowalski").hotspots.selbst.use = [
   { wait: 900 },
   { goto: "traum_station", transition: "dissolve" }, { wait: 1200 },
   "Betten. Reihen von Betten, in weißem Licht.",
-  "Die Station im Fünften. Und da liegt er.",
+  "Das ist die Station im Fünften, und da liegt er.",
 ];
 Cutaway.room.get("traum_station").hotspots.teo_bett.use = [{ if: "day=8", then: [
   "Teo.",

@@ -442,11 +442,11 @@ holt sie sich nachts um halb eins in der Jade Row vom Tidewater-Jungen einen Ums
 **Gebaut** (H6.9a, 2026-12-11, `game/kapitel3_tochter.js`): Am Dienstag um 20:00 fährt die Kamera der Halle zur Spur hinter dem Glas,
 Morrow kommt im Trenchcoat, geht an der Wache am Bogen vorbei („Wie jeden Dienstag, Lieutenant. Grüßen Sie Raya.“ – „Sie schläft. Wie
 immer.“) und fährt im Lift hinauf; mit `e2=morrow` dreht sie sich vorher zu Juno: „Sie.“ – „Gehen Sie nach Hause.“. Danach weiß Juno den
-Namen (`know_raya`): „Raya. Sie schläft, da oben auf einer Station.“ – „Morrows Tochter. Wie Teo.“. Die Kamera über den roten Toren
+Namen (`know_raya`): „Raya schläft also, da oben auf einer Station.“ – „Das muss ihre Tochter sein. Sie liegt da oben wie Teo.“. Die Kamera über den roten Toren
 (eine Requisite der Karte, `tn_cam`) nimmt Junos alten Zugang (`link_cam09`): `cam09` zeigt dieselbe Halle unter dem Filter, dort
 dieselbe Szene live und den Dienstag über aus dem Puffer. In der zweiten Traumnacht hängt im Datenraum an der Stelle der Straße (die
 erste Nacht braucht sie, die zweite nicht mehr) das Bild der Station; Juno fliegt durch den Tunnel hinein, und neben Teos Bett trägt
-ein Bett das Schild `RAYA · 5M-0219`, sobald sie den Namen weiß; ohne ihn: „Lauter Schilder, lauter Vornamen. Ich weiß nicht, wen ich
+ein Bett das Schild `RAYA · 5M-0219`, sobald sie den Namen weiß; ohne ihn: „An jedem Bett steht ein Vorname. Ich weiß nicht, wen ich
 hier suche.“ Rayas Stimme spricht M3 (`morrow_kind`), ein Streifen oben führt zurück in den Datenraum. Raya selbst bleibt bis H6.11
 ohne eigenes Bild (ihr Bett ist markiert wie Teos). Der Solver-Lauf `tochter` in `tools/check.sh`, der Klickpfad
 `tools/paths/kapitel3_tochter.json`.
