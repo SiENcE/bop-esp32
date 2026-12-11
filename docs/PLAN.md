@@ -10,7 +10,7 @@ Status (2026-12-09):
   that are not rects are polys (§4.5). Engine: E-a, E-b, E-c; C15, the solver across the chapter line (each of Chapter 2's runs
   begins from every way its run of Chapter 1 ends, `tools/runs.sh`; it found at once that a fresh act's start lost what Chapter 1 handed
   on, fixed in the engine). **H6.1** (Chapter 3's act): `kapitel3` on game days 8 and 9 with its `keep` and `leave`, its start (the line
-  on black, CIVIC REST, EVI), the bed and a stand-in for its end; Chapter 2 goes on into it. Its start rebuilds what earlier code reads (`p1`
+  on black, CIVIC REST, EVI), the bed and its end (H6.7); Chapter 2 goes on into it. Its start rebuilds what earlier code reads (`p1`
   from the Kassenbuch, without which the flat's door held Juno in; Ines' file and the forgery's note in the CACHE). What Chapters 1 and 2
   left open is settled with them (review §4.2): job B ends on Friday, Chapter 2's threads and tools (Sable's search and sale, Frau
   Haldane, the 24-hour shop, the way to Lantern, the forgery's PRÜFEN, anonymising, 4B) end on Monday night, the old unread dots stay
@@ -50,11 +50,17 @@ Status (2026-12-09):
   has a few minutes in the flat (the Quiet take the deck, the user 2026-12-11: she may wipe it first, `deck_wiped`, for Chapter 4; the door
   is theirs), then out of the window, the door opening behind her; without it she wakes as the door breaks (the broken door still blocks,
   `art/mock/razzia.px.js`), the leader in the frame, his man in the room, and she is out of the window by herself, play going on on the
-  ledge; the window opens with the prologue's ID or is broken open; no way back from the ledge; both over the ledge and up the ladder (jumping for it when it hangs high), where a stand-in still
-  ends the chapter. **H6.7b done** (2026-12-11): on the ledge Juno walks under the sign and looks back; the deck's cyan inside breaks up
+  ledge; the window opens with the prologue's ID or is broken open; no way back from the ledge; both over the ledge and up the ladder (jumping for it when it hangs high). **H6.7b done** (2026-12-11): on the ledge Juno walks under the sign and looks back; the deck's cyan inside breaks up
   and goes out as a white mask passes behind the glass („Sie ziehen das Deck ab.“), then the flat catches fire as in the mockup (painted
   into `art/rooms/sims.px.js`: flames, smoke in the upper pane and up the wall, the fire's light on the wall, the sill and the wet ledge;
-  a breathing fire lamp), her two lines and the pause. **Next:** H6.7c, the raw EVI and the roof.
+  a breathing fire lamp), her two lines and the pause. **H6.7c done** (2026-12-11): up the ladder, after a pause, the pocket deck in her
+  hands close (`art/ui/deck_tasche.px.js`, the screen cracked, `EVI 0.3 SAFE MODE`) with the raw EVI on it (`evi_roh` in
+  `art/ui/deck.px.js`: her glitch face throttled, rows dropping out), her lines in a broken voice over it (the actor `evi_roh`), and
+  `evi_trust`'s first task („Das Buch ist weg. Die Clips auch.“ – „Aber dich kenn ich noch.“, or „Ich weiß nicht mehr, was ich weiß.“);
+  then Juno on her place on the roof, the place beside her empty, her window burning under the parapet (`dach_heute_brand` in
+  `art/ui/deck_wallpaper.px.js`: the fire's light on the city's lower edge, smoke and sparks going up), and the card „Kapitel 4: Die Quiet“
+  (Chapter 4 not built: it ends the game there). H6.7 is done; `handoff.sh` is left for the chapter's milestone. **Next:** H6.8, the
+  checkpoint.
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and

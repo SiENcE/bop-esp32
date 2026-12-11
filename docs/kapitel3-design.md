@@ -290,8 +290,7 @@ am wenigsten (Vorschlag; die Grenzen legt Kapitel 6 fest). Kaum hat sie geantwor
 **Gebaut** (H6.6): Nach Teo holt der Zeuge Juno mit einem weißen Blitz in den Datenraum zurück: „bleib. wie er.“ – „wir sagen nichts über
 die nachbarn.“ – „wir wollen nicht mehr aufwachen.“ – Juno: „Ihr wollt beides. Das geht nicht.“ – „bleib.“ Dann die drei Antworten ohne
 Weg zurück (`k3_zeuge`): **helfen** lässt die Bilder stillstehen und wärmer leuchten, „wach.“; **den Bruder** bringt Teos Stimme unter den
-vielen, „ich will nicht, ju.“; **wie die** lässt die Bilder eines nach dem anderen ausgehen, die nächsten zuerst. Bis H6.7 endet das Kapitel
-danach mit der Karte „Kapitel 3: Lull (wird gebaut)“.
+vielen, „ich will nicht, ju.“; **wie die** lässt die Bilder eines nach dem anderen ausgehen, die nächsten zuerst. Danach kommt die Razzia (§3.8).
 
 ### 3.8 Die Razzia
 
@@ -322,8 +321,7 @@ große Karte kommt; Juno wacht am Bett auf („Die Treppe. Vierzehn Stockwerke, 
 Tür bricht: der Anführer im Rahmen im Licht des Flurs, sein Mann schon im Raum, sie am Fenster (die offene Tür vorerst als Block,
 `art/mock/razzia.px.js`), und sie steigt von selbst hinaus. Die Wohnung und der Sims sind für die Kette eigene Räume (`flat_razzia`,
 `sims_flucht`). Mit der Warnung gehen in der Wohnung das Deck (löschen oder nicht, eine Wahl), die Tür (zu) und das Fenster; die Tür geht
-erst hinter ihr auf, als sie auf dem Sims steht. Das Fenster: offen, mit dem Ausweis aufgedrückt oder aufgebrochen. Die Leiter: unten oder zum Springen zu hoch. Danach endet das Kapitel bis H6.7c noch mit dem
-Platzhalter.
+erst hinter ihr auf, als sie auf dem Sims steht. Das Fenster: offen, mit dem Ausweis aufgedrückt oder aufgebrochen. Die Leiter: unten oder zum Springen zu hoch. Danach geht es im Feuer und auf dem Dach weiter (§3.9).
 
 ### 3.9 Das Ende: das Feuer
 
@@ -354,6 +352,14 @@ Zustand.)
 
 Dann sitzt Juno oben auf ihrem Platz vom Foto (`dach_sitzen`), auf dem Teo am Montag an ihrer Schulter eingeschlafen ist, und neben ihr
 ist der Platz wieder leer. Unten brennt ihr Fenster, über ihr die Unterseiten der Ringe. Abblende. „Kapitel 4: Die Quiet“.
+
+**Gebaut** (H6.7c, 2026-12-11): Die Leiter hinauf, dann die Nahsicht auf das Taschen-Deck in ihren Händen wie im Entwurf
+(`docs/mockups/mock_h_tasche_x3.png`, gemalt in `art/ui/deck_tasche.px.js`; der Raum `taschendeck`): der Bildschirm gesprungen,
+`EVI 0.3 SAFE MODE`, darauf die rohe EVI (`evi_roh`, ihr Glitch-Gesicht gedrosselt, die Zeilen fallen aus). Nach einer Pause spricht sie
+mit gebrochener Stimme über dem Gerät: „J-Juno. Hier ist es ... eng.“ – „Ich hab ... nicht alles mitgen-“ (abgerissen wie im Entwurf),
+dann die Zeile nach `evi_trust`. Dann Juno auf ihrem Platz (`dach_ende`, das Bild `dach_heute_brand`: das Licht des Feuers auf dem
+unteren Rand der Stadt, Rauch und Funken davor, die Brüstung von unten beleuchtet), lange still, Abblende, die Karte „Kapitel 4: Die
+Quiet (wird gebaut)“, mit der das Spiel bis Kapitel 4 dort endet.
 
 **Was das Taschen-Deck behält** (vom Nutzer entschieden 2026-11-24, statt des ersten Entwurfs, der CACHE und BUCH behielt): nur die
 rohe EVI. Alles andere ist mit dem großen Deck weg, das die Quiet mitnimmt: der CACHE mit den Clips, das BUCH, GLASS mit der Karte, NETZ, RADIO und der MÜLL mit

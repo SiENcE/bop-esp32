@@ -1,4 +1,4 @@
-// Nagiwa: Chapter 3's raid (docs/kapitel3-design.md §3.8, §3.9, H6.7a, H6.7b), right after decision 3 in the second dream night. The Quiet come for
+// Nagiwa: Chapter 3's raid (docs/kapitel3-design.md §3.8, §3.9, H6.7), right after decision 3 in the second dream night. The Quiet come for
 // Juno's deck, where everything is (the user, 2026-12-11): they take it, then burn the rest. Always won: no fight, no timing (story §10).
 //   with Motte's warning   the picture of code tears, EVI breaks in large ("Juno! Motte sagt, sie kommen! Die Treppe!"); Juno wakes
 //                          a few minutes ahead of them and may still wipe the deck (the clips and the chats: deck_wiped, for Chapter 4,
@@ -8,8 +8,8 @@
 //                          is out of the window before she thinks, and play goes on only on the ledge
 // The window opens with the prologue's ID in its gap, as it always has, or is broken open without it. There is no way back in from the
 // ledge. The flat and the ledge are rooms of their own for the chain (as Chapter 1's end has flat_danach), so nothing else can be
-// clicked on the way. On the ledge she looks back: the deck's glow goes out as they unplug it, then her flat burns. The raw EVI and the
-// roof come after (H6.7c); a stand-in ends the chapter at the ladder until then.
+// clicked on the way. On the ledge she looks back: the deck's glow goes out as they unplug it, then her flat burns. Up the ladder, the
+// raw EVI on the pocket deck and Juno on her place on the roof end the chapter (H6.7c), with the card for Chapter 4 (not built yet).
 //   deck_wiped   Juno wiped the deck before the Quiet took it (only with the warning); it goes on to Chapter 4
 //   sims_brand   the window from the ledge: aus (the deck unplugged), brennt (the flat on fire); the chain's own, left behind
 "use strict";
@@ -92,10 +92,32 @@ Cutaway.room("sims_flucht", { name: "Der Sims", background: "sims_bg", walk: AS.
       look: "Die Leiter hängt unten. Gut, dass ich sie runtergeholt hab.",
       use: ["Nicht runterschauen.", { sfx: "steps_metal" }, ...UP()] },
   } });
-// up the ladder: the rest of the chapter is still to be built (H6.7b, H6.7c); a stand-in ends it here
+// up the ladder and the chapter's end (§3.9, H6.7c): on the roof, after a pause in which nothing comes, the raw EVI out of the bag on the
+// pocket deck (evi_trust's first task: what she still knows of Juno), then Juno on her place from the photo, the place beside her empty,
+// her window burning under the parapet; the card. Chapter 4 is not built: the card ends the game there for now
 function UP() {
-  return [{ wait: 600 }, { music: { stop: true, fade: 2 } }, { fade: "out", ms: 1500 }, { end: "Kapitel 3: Lull (wird gebaut)" }];
+  return [
+    { wait: 400 }, { fade: "out", ms: 900 },
+    { goto: "taschendeck", transition: false }, { fade: "in", ms: 900 },
+    { wait: 1800 },
+    { sfx: "glitch" },
+    { say: "evi_roh", text: "J-Juno. Hier ist es ... eng." },
+    { say: "evi_roh", text: "Ich hab ... nicht alles mitgen-" },
+    { if: "evi_trust>0", then: [{ say: "evi_roh", text: "Das Buch ist weg. Die Clips auch." }, { say: "evi_roh", text: "Aber dich kenn ich noch." }],
+      else: [{ say: "evi_roh", text: "Ich weiß nicht mehr, was ich weiß." }] },
+    { wait: 1200 }, { fade: "out", ms: 1400 },
+    { goto: "dach_ende", transition: false }, { fade: "in", ms: 2000 },
+    { wait: 6000 },
+    { music: { stop: true, fade: 3 } }, { fade: "out", ms: 3000 },
+    { end: "Kapitel 4: Die Quiet (wird gebaut)" },
+  ];
 }
+// the two pictures of the end, only looked at: the pocket deck close, and her place on the roof with the fire below
+Cutaway.room("taschendeck", { name: "Das Taschen-Deck", background: "deck_tasche", observe: true, buttons: false,
+  props: [{ id: "evi", image: "evi_roh", at: Nagiwa.at.taschendeck.evi, anchor: [0, 0], baseline: 1 }],
+  ambience: ["city_far", { sfx: "feed_rain", gain: 0.6 }], music: { stop: true }, hotspots: {} });
+Cutaway.room("dach_ende", { name: "Unser Platz", background: "dach_heute_brand", observe: true, lines: "bottom", buttons: false,
+  ambience: ["city_far", { sfx: "feed_rain", gain: 0.5 }], music: { theme: "memory", fade: 3 }, hotspots: {} });
 
 // ---- after decision 3, in the data room (game/kapitel3.js, the hotspot teo in traum_cam33): the raid begins
 const WAKE_INTO = [

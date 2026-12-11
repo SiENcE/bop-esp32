@@ -25,6 +25,13 @@
     lineBox: { x: 262, y: 177, w: 196, align: "right" },
   });
   Cutaway.hints.configure({ by: "evi" });
+  // the raw EVI on the pocket deck after the fire (Chapter 3's end, until the new deck in Chapter 4): the same EVI, throttled, her
+  // voice lower and broken, her lines over the small screen she is on
+  Cutaway.actor("evi_roh", {
+    name: "EVI", color: "#8ef5d8",
+    voice: { pitch: 72, range: 16, wave: "square", syllable: 70, speed: 0.85 },
+    lineBox: { x: 160, y: 42, w: 280, align: "center" },
+  });
 
   // On touch, looking is a long press, and nobody finds that by themselves: EVI says so after the first taps, and again now and then
   // for as long as nobody has done it. On this device, not in the save: it is about the fingers, not the story.

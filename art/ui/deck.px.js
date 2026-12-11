@@ -6,6 +6,8 @@
 //   evi_<face>        EVI, 24x24: neutral, froh, neugierig, verwirrt, besorgt, muede, glitch, schlaf (asleep)
 //   evi_idle          her idle: blinks now and then, her ears' lights twitch (a loop)
 //   evi_hover         when the pointer is on her: she looks up, her ears perk up, her lights brighten
+//   evi_roh           the raw EVI on the pocket deck after the fire (Chapter 3's end, the mockup docs/mockups/mock_h_tasche_x3.png): her
+//                     glitch face throttled, half her rows gone and the rest in her mint's shadow, slipping and dropping out (a loop)
 // Taken from the approved mockup (art/mockups/mock_f_deck.px.js), the same grids.
 pal({
   k: "#0c0e1a", n: "#06080f", w: "#090d18",                                              // ink, night, the window's fill
@@ -214,3 +216,21 @@ anim("evi_idle", { w: 24, h: 24, ms: [2600, 130, 1400, 160, 160] },
 anim("evi_hover", { w: 24, h: 25, ms: [180, 180] },
   frame(stamp("_evi_body", 0, 0), EVI_FACE_AT(FACES.neugierig), (c) => { c.rect(3, 1, 2, 2, "V"); c.rect(19, 1, 2, 2, "V") }),
   frame(stamp("_evi_body", 0, 1), (c) => FACES.neugierig.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== ".") c.px(2 + x, 10 + y, r[x]) }), (c) => { c.rect(3, 2, 2, 2, "h"); c.rect(19, 2, 2, 2, "h") }))
+
+// the raw EVI: her glitch face with every bright pixel taken down to the mint's shadow, on every other row only; the rows she keeps
+// change, a band slips, and once a loop she is nearly gone
+const ROH = (keep, slip = 0, faint = false) => (c) => {
+  const rows = []
+  for (let y = 0; y < 24; y++) { const r = []; for (let x = 0; x < 24; x++) r.push(c.key(x, y)); rows.push(r) }
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) {
+    const k = rows[y][x - (y >= 11 && y < 15 ? slip : 0)]
+    c.px(x, y, !k || k === "." || k === "_" ? "_" : k === "k" ? "_" : (y % 2 === keep) && !faint ? (k === "V" || k === "H" ? "E" : "e") : faint && y % 4 === keep ? "e" : "_")
+  }
+}
+anim("evi_roh", { w: 24, h: 24, ms: [520, 160, 90, 460, 120, 700] },
+  frame(stamp("evi_glitch", 0, 0), ROH(0)),
+  frame(stamp("evi_glitch", 0, 0), ROH(1)),
+  frame(stamp("evi_glitch", 0, 0), ROH(1, 2)),
+  frame(stamp("evi_glitch", 0, 0), ROH(0)),
+  frame(stamp("evi_glitch", 0, 0), ROH(0, 0, true)),
+  frame(stamp("evi_glitch", 0, 0), ROH(1)))

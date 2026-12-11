@@ -312,6 +312,8 @@ Nagiwa.at = {
     // the raid's night (H6.7b): the window as the deck is unplugged, the fire over the wall's left part (the art's FENSTER and BRAND)
     fensterAt: [38, 76], brandAt: [0, 0],
   },
+  // the pocket deck in her hands on the roof, close (art/ui/deck_tasche.px.js): the raw EVI on its screen
+  taschendeck: { evi: [148, 82] },
   dach: {
     // the old photo's camera (art/ui/deck_wallpaper.px.js): the parapet across the picture, the tar in front of it
     // the notch: the Rain Reader's gutter on its pole and she herself on her bucket, so Juno passes in front of them, never through (the slit: an actor stands on walkable floor, and a click there is a click on her); readerTalk: where Juno stands to talk to her

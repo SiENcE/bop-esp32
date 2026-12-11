@@ -98,8 +98,9 @@ deck() {
     rm -rf build/art/deck
     px art/ui/deck.px.js --out build/art/deck
     px art/ui/deck_wallpaper.px.js --out build/art/deck
-    # the roof of today comes from the old photo's code (the room dach)
-    $ATLAS build/art/deck assets/deck.js --only "deck_*,evi_*,dach_bg,dach_heute,dach_heute_leer,dach_juno,dach_teo"
+    px art/ui/deck_tasche.px.js --out build/art/deck
+    # the roof of today comes from the old photo's code (the room dach); the pocket deck and the roof burning are Chapter 3's end
+    $ATLAS build/art/deck assets/deck.js --only "deck_*,evi_*,dach_bg,dach_heute,dach_heute_leer,dach_heute_brand,dach_juno,dach_teo"
 }
 
 intro() {

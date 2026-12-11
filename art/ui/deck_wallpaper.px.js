@@ -24,6 +24,8 @@
 //                    The Rain Reader's own length of gutter on a pole stands before the parapet (story §10c), its
 //                    drip falling where her bucket is (her actor stands at game/places.js, dach.reader).
 //                    dach_heute looks further right, over more city: the left tower and her place are out of the picture.
+//   dach_heute_brand  dach_heute on the raid's night (Chapter 3's end): her window burning under the parapet, its light on the
+//                    city's lower edge, its smoke and sparks going up in front of the city (the mockup docs/mockups/mock_h_ende_x3.png).
 //
 // Palette keys: the world palette (style guide §5: k, steel 1-6, wet e f z Z X, magenta n M m N, warm
 // O P Q R W, cyan c C v V, red r q, Juno's j y Y, skin s S) plus the smog lit from below (A B D G);
@@ -47,6 +49,8 @@ pal({
   a: "#0a0d17", b: "#0f1524", d: "#141c2e", g: "#1a2337", h: "#232f47", i: "#2f3e5a", l: "#41547a",
   o: "#26102c", p: "#4e1848", t: "#33211a", u: "#6a4220", w: "#5c4608", x: "#9a7406", U: "#b08c18",
   H: "#0f2834", I: "#17414f", L: "#4a1420", K: "#2a0e16",
+  7: "#1b1a22", 8: "#2a2630", 9: "#3b3540", E: "#55463f", J: "#7a5236",               // smoke, dark and cold to lit by the fire under it
+  0: "#22161f",                                                                          // the night lit by the fire, before T and O take over
 })
 
 {
@@ -240,8 +244,8 @@ pal({
 
   // today: the same roof twenty years on (kapitel1-design, "Die Stadt"): the screen says something else, the sign has lost two
   // letters, the city has more screens in it, and who sits on the ledge is `sitting` (false: nobody)
-  function paint(c, f, today = false, sitting = false, nobody = false) {
-    const lit = { k: "1", 1: "2", 2: "3", 3: "4", 4: "5", 5: "6", A: "B", B: "D", D: "G", G: "4", e: "f", f: "z", z: "Z", Z: "X", c: "C", C: "v", v: "V", n: "M", M: "m", m: "N", O: "P", P: "Q", Q: "R" }
+  function paint(c, f, today = false, sitting = false, nobody = false, fire = false) {
+    const lit = { 7: "8", 8: "9", 9: "E", E: "J", 0: "T", k: "1", 1: "2", 2: "3", 3: "4", 4: "5", 5: "6", A: "B", B: "D", D: "G", G: "4", e: "f", f: "z", z: "Z", Z: "X", c: "C", C: "v", v: "V", n: "M", M: "m", m: "N", O: "P", P: "Q", Q: "R" }
     const air = (x, y) => tone(SMOG, smog(x, y) * 4, x, y), nearR = c.w - 22                // the near tower on the right stands at the picture's edge
 
     for (let y = 0; y < SEAT; y++) for (let x = 0; x < c.w; x++) c.px(x, y, air(x, y))
@@ -404,6 +408,32 @@ pal({
       for (let i = 0; i < w; i++) c.px(x + i, y + line, lit[c.key(x + i, y + line)])
     }
 
+    // the raid's night (H6.7c, the approved mockup docs/mockups/mock_h_ende_x3.png): her window burns two floors down, out of sight
+    // under the parapet; its light comes up on the city's lower edge and the rain, its smoke rises in front of the city, bent right by
+    // the wind (one dithered ramp, its pattern climbing 2 px a frame and repeating every 48 rows, so the loop holds), sparks go up
+    if (fire) {
+      const FX = 182 + SIT_FROM, DARK = new Set(["k", "1", "2", "3", "A", "B", "D", "e", "f", "z", "a", "b", "d", "g", "h", "o", "H", "K"]), EMBER = "0TO"
+      const breath = 0.92 + 0.08 * wave(f, 6) * wave(f, 8, 0.3)
+      for (let y = 60; y < SEAT; y++) for (let x = 0; x < c.w; x++) {
+        const a = breath * 0.7 * Math.max(0, 1 - Math.hypot((x - FX) / 2.2, (SEAT + 1 - y) * 1.3) / 70) ** 1.6
+        if (a > 0.04 && DARK.has(c.key(x, y)) && bay(x, y) < a * 1.6) c.px(x, y, tone(EMBER, a * 2.6, x, y))
+      }
+      for (let j = 0; j < 120; j++) {
+        const fr = j / 120, jj = (((j - 2 * f) % 48) + 48) % 48, w = Math.round(8 + 28 * Math.sqrt(fr)), cx = Math.round(FX - 6 + 38 * fr * fr + Math.sin(jj / 48 * TAU * 2) * 2)
+        for (let i = -w; i <= w; i++) {
+          const e = Math.abs(i) / Math.max(1, w), y = SEAT - j
+          if (y < rim(cx + i) + 2 || hash(cx + i + 1000, jj) < 0.05 + e * e * 0.55 + fr * 0.2) continue
+          const v = 0.38 * (1 - e * 0.6) * (1 - fr * 0.5) + 0.62 * Math.exp(-j / 40) * (1 - e * 0.4)
+          c.px(cx + i, y, tone("789EJP", v * 5, cx + i, y))
+        }
+      }
+      for (let x = FX - 110; x < FX + 110; x++) { const a = 1 - Math.abs(x - FX + 4) / 110; if (a > 0 && bay(x, 0) < a) c.px(x, SEAT, a > 0.6 ? "Q" : "P") }   // the parapet's top
+      for (let i = 0; i < 26; i++) {                                                     // sparks: 3 px a frame, once up their 72 px a loop
+        const x = FX - 22 + Math.floor(hash(i, 23) * 70) + Math.floor(i / 3) + Math.round(wave(f, 8, i * 0.13)), y = SEAT - 4 - ((Math.floor(hash(i, 29) * 72) + 3 * f) % 72) - Math.floor(hash(i, 37) * 20)
+        if (y > rim(x) + 2) c.px(x, y, hash(i, 31) < 0.5 ? "R" : "Q")
+      }
+    }
+
     // rain over everything from the ring's rim down to the parapet's top, but the two of them: thin streaks slanting down to the
     // right, a step lighter than what they fall in front of (so brightest before the lights), 7.5 px a
     // frame: each drop falls the picture's height once a loop
@@ -470,9 +500,11 @@ pal({
   // the roof today (they go into the deck's atlas with the photo, tools/build_art.sh deck)
   // both looks are cut from one wide city (the user, 2026-12-10: the room's right edge showed the near tower where the look from the
   // ledge shows the city): the room from its left end, the look from the ledge SIT_FROM further on, where the near tower stands at its edge
-  const today = (c, sitting, nobody = false) => { const p = pen(WIDE), from = sitting ? SIT_FROM : 0; paint(p, c.frame, true, sitting, nobody); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c.px(x, y, p.buf[y][x + from]) }
+  const today = (c, sitting, nobody = false, fire = false) => { const p = pen(WIDE), from = sitting ? SIT_FROM : 0; paint(p, c.frame, true, sitting, nobody, fire); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c.px(x, y, p.buf[y][x + from]) }
   anim("dach_bg", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => today(c, false))
   anim("dach_heute", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => today(c, true))
+  // the end of Chapter 3 (game/kapitel3_razzia.js): her place, the place beside her empty, her window burning under the parapet
+  anim("dach_heute_brand", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => today(c, true, false, true))
   // the way home at Chapter 2's beginning flies over her into the city (game/heimweg.js): the same view without her, and she
   // alone with her outline, laid over it at (92, 101) as a nearer plane, so the two can part
   anim("dach_heute_leer", { w: W, h: H, frames: FRAMES, fps: 10 }, (c) => today(c, true, true))
