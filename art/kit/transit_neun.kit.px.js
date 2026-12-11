@@ -127,6 +127,20 @@ const KIT_TRANSIT_NEUN = (() => {
     },
     outline: false,
   })
+  // the camera on the sign's arm, over its left end: a box, its lens to the lane, a red light
+  ISOKIT.prop("tn_cam", {
+    draw(pen) {
+      const [x, y] = pen.P(3.3, 4.3, 2.7)
+      pen.at(3.3, 4.3, 2.9, "v")
+      pen.rect(x - 26, y - 9, 2, 5, "5")                                       // the arm on the sign
+      pen.rect(x - 33, y - 16, 13, 8, "4"); pen.rect(x - 33, y - 16, 13, 2, "6")
+      pen.rect(x - 21, y - 14, 3, 4, "1"); pen.px(x - 20, y - 13, "!C")        // the lens
+      pen.px(x - 31, y - 13, "!q")                                              // its red light
+      pen.rect(x - 31, y - 10, 7, 1, "3")                                       // a seam
+      pen.at(null)
+    },
+    outline: false,
+  })
   ISOKIT.prop("tn_glass", {
     draw(pen, p) {
       const [u0, v0] = p.at, [du] = p.foot, v = v0 + 0.05

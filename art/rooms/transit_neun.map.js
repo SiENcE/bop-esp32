@@ -41,7 +41,9 @@
     // w: Wednesday, after the news of the new station: sleepers' relatives, come to ask for a visit; a woman with a photo
     P("w_photo", "stand", [17.1, 4.6], { coat: "n", photo: true }), P("w_rel1", "sit", seat(0, 2, 0), { coat: "u" }), P("w_rel2", "sit", seat(0, 2, 2), { coat: "2" }),
     // l: in the lane behind the glass, with a permit
-    P("l_p1", "stand", [9.5, 1.1], { coat: "4", permit: true, case: true }), P("l_p2", "stand", [14.2, 1.1], { coat: "5", permit: true }),
+    P("l_p1", "stand", [9.5, 1.1], { coat: "4", permit: true, case: true }), P("l_p2", "stand", [14.4, 0.45], { coat: "5", permit: true }),
+    // the guard at the arches, in the lane (Morrow's thread: game/kapitel3_tochter.js)
+    { id: "l_guard", kit: "tn_guard", at: [16.3, 0.35], foot: [0.4, 0.3], h: 1.8, block: false },
   ]
 
   ISO_MAPS.transit_neun = {
@@ -71,6 +73,8 @@
       { id: "booth", kit: "tn_booth", at: [0.4, 0.3], foot: [1.6, 1.4], h: 1.1 },
       ...[[1.0, "cyan"], [2.6, "red"], [4.0, "red"], [5.4, "red"]].map(([v, light], i) => ({ id: `gate${i + 1}`, kit: "tn_gate", at: [3.2, v], foot: [0.3, 1.3], h: 2.1, block: false, light })),
       { id: "permit", kit: "tn_permit", at: [3.52, 4.25], foot: [0.05, 0.1], h: 2.9, block: false },
+      // Nagi·wa's camera over the first check, on the sign's arm: CAM 09 (game/kapitel3_tochter.js)
+      { id: "kamera", kit: "tn_cam", at: [3.53, 4.25], foot: [0.05, 0.1], h: 3.3, block: false },
       { id: "glass", kit: "tn_glass", at: [3.6, GL - 0.05], foot: [12.8, 0.1], h: 2.6 },
       ...[[17.0, 19.2], [20.2, 22.4]].map(([a, b], i) => ({ id: `arch${i + 1}`, kit: "tn_arch", at: [a + 0.3, 0.8], foot: [b - a - 0.6, 0.3], h: 2.8 })),
       ...[17.6, 19.6, 21.6].map((u, i) => ({ id: `counter${i + 1}`, kit: "tn_counter", at: [u, 3.3], foot: [1.6, 0.7], h: 1.6 })),
@@ -86,6 +90,8 @@
       booth: [2.4, 2.4, "nw"], glass: [9.0, 2.6, "ne"], tubes: [16.0, 2.6, "ne"],
       mother: [11.1, 4.55, "sw"], old: [13.1, 4.2, "ne"], sleeper: [11.8, 4.55, "sw"], robot: [14.0, 5.9, "se"], photo: [16.5, 4.7, "se"],
       bench: [13.9, 4.45, "sw"], belt: [16.9, 4.45, "se"],
+      // Morrow on Tuesday at 20:00, in the lane behind the glass: from where she is first seen, to the guard at the arch, into the lift
+      morrowFrom: [12.3, 1.1, "se"], morrowArch: [16.9, 1.1, "ne"], morrowLift: [18.1, 0.3, "ne"], kamera: [2.6, 3.9, "ne"],
     },
     lights: [
       // the hall's cold light from far up, the red of the first check, the lane's cyan and the tubes'

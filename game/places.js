@@ -437,8 +437,11 @@ Nagiwa.at.traum = {
     { cam: "cam21", img: ["cam21_bg"], x: -5.2, y: -0.1, z: 6.8, w: 1.6, h: 0.9, yaw: 0.6, ph: 1.9 },
     { cam: "cam04", img: ["cam04_bg"], x: 3.4, y: 4.4, z: 13, w: 1.6, h: 0.9, yaw: -0.1, ph: 0.0 },
     // not a camera: Kowalski Street as the sleepers saw it on Sunday, Juno in it in front of her block (the first night's way in)
-    { cam: "kowalski", img: { bg: ["kowalski_bg"], crop: [48, 0], sprites: [["juno_idle_se", 196, 132]] }, x: -2.2, y: 0.45, z: 3.9, w: 1.6, h: 0.9, yaw: 0.35, ph: 0.0 },
+    { cam: "kowalski", img: { bg: ["kowalski_bg"], crop: [48, 0], sprites: [["juno_idle_se", 196, 132]] }, x: -2.2, y: 0.45, z: 3.9, w: 1.6, h: 0.9, yaw: 0.35, ph: 0.0, if: "day=8" },
     { cam: "cam33", img: ["cam33_bg", "cam33_pause"], x: 1.95, y: 0.5, z: 3.6, w: 1.6, h: 0.9, yaw: -0.3, ph: 2.6 },
+    // not a camera of Juno's: the station in the Fifth, from the second night on in the street's place (Morrow's daughter,
+    // game/kapitel3_tochter.js)
+    { cam: "station", img: "station", x: -2.2, y: 0.45, z: 3.9, w: 1.6, h: 0.9, yaw: 0.35, ph: 3.4, if: "day>8" },
   ],
   juno: { raum: [112, 186], tunnel: [160, 179], code: [58, 186] },
   // the second night in CAM 33 (the mockup's round 2): the shaft's rim across the bottom, Teo on it from behind (his grid's corner, drawn
@@ -450,5 +453,5 @@ Nagiwa.at.traum = {
   // mockup's: its camera, the beds' rows and columns, Teo's bed by its row and column)
   kowalski: { juno: [148, 132] },
   cam31: { sprites: [["ines_feed_down", 151, 117], ["ashe_feed_look", 120, 104]] },
-  station: { cam: [0, 4.6, -1.4], pitch: 42, rows: 6, cols: [-1.9, 0, 1.9], teo: [1, 0] },   // teo: [column, row]
+  station: { cam: [0, 4.6, -1.4], pitch: 42, rows: 6, cols: [-1.9, 0, 1.9], teo: [1, 0], raya: [0, 1] },   // teo, raya: [column, row]
 };

@@ -16,6 +16,8 @@
   };
   const when = (/** @type {string} */ id) => WHEN[id] ?? (/^[abcwl]_/.test(id) ? WHEN[id[0]] : undefined);
   const props = A.props.map((/** @type {any} */ p) => (when(p.id) ? { ...p, if: when(p.id) } : p));
+  // (CAM 09 over the first check sees the same hall: game/kapitel3_tochter.js)
+  Nagiwa.transit = { props };
   // the voices (a voice only: the figure is the map's prop): each line over the one who speaks, on the screen as the camera stands when Juno
   // talks from her place (it follows her: her feet 20 px under the middle, kept inside the hall's picture)
   const SW = 320, SH = 180, [RW, RH] = [1008, 650];

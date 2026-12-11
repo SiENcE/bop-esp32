@@ -20,7 +20,7 @@ s=$(echo "$out" | grep -E "from the cache|states in|soft-lock|SOFT|HINTS|^hints|
 # the hand-over into Chapter 1 (C15): every way the prologue ends begun as Chapter 1 keeps it, each still with what it was handed, a
 # move and a hint. Chapter 1 searched from all of them would take hours (measured 2026-12-09: over an hour with p1 alone against nine
 # minutes from its own start), so its runs begin from its own start (one answer of p1, the only kept flag that changes what it can do
-besides chits, which it asks only as "chits>=N")
+# besides chits, which it asks only as "chits>=N")
 out=$($C node tools/solve-act.mjs kapitel1 --starts-only --from build/graph/prolog.js 2>&1)
 s=$(echo "$out" | grep -E "from the cache|starts:" | tr '\n' ' '); line "prologue -> kapitel1" "$s"; need "prologue -> kapitel1" "$s" "each with what it was handed"
 # the prologue goes on into Chapter 1: alone (--act) it ends where it would go on; its way is the solver's (the roof open, play.mjs
@@ -46,9 +46,13 @@ done
 for p in tools/paths/kapitel2_*.json; do
   n=$(basename "$p" .json); out=$($C node lib/cutaway/tools/play.mjs index.html --act kapitel2 --path "$p" 2>&1 | tail -1); line "clicks: $n" "$out"; need "clicks: $n" "$out" "all passed"
 done
-# Chapter 3 (being built, docs/PLAN.md H6): its frame alone from its own start, until its runs begin from Chapter 2's ends (H6.12)
-out=$($C node tools/solve-act.mjs kapitel3 --full --set off_roof,off_zeitung,off_imai,off_traeger,off_varga,off_tide,off_motte,off_vesper,off_shop24,off_haldane,off_teo,off_lantern 2>&1)
-s=$(echo "$out" | grep -E "from the cache|states in|soft-lock|SOFT|HINTS|^hints|UNSOLV" | tr '\n' ' '); line "kapitel3 solve: main" "$s"; need "kapitel3 solve: main" "$s" "no soft-locks"; need "kapitel3 solve: main" "$s" "every state on the way"
+# Chapter 3 (being built, docs/PLAN.md H6): from its own start, until its runs begin from Chapter 2's ends (H6.12); its threads (§6)
+# each alone with the others shut, as Chapter 1's and 2's
+K3="off_roof,off_zeitung,off_imai,off_traeger,off_varga,off_tide,off_motte,off_vesper,off_shop24,off_haldane,off_teo,off_lantern"
+for r in "main|$K3,off_tochter,off_ratz,off_tinte" "tochter|$K3,off_ratz,off_tinte"; do
+  v=${r%%|*}; out=$($C node tools/solve-act.mjs kapitel3 --full --set "${r#*|}" 2>&1)
+  s=$(echo "$out" | grep -E "from the cache|states in|soft-lock|SOFT|HINTS|^hints|UNSOLV" | tr '\n' ' '); line "kapitel3 solve: $v" "$s"; need "kapitel3 solve: $v" "$s" "no soft-locks"; need "kapitel3 solve: $v" "$s" "every state on the way"
+done
 for p in tools/paths/kapitel3_*.json; do
   n=$(basename "$p" .json); out=$($C node lib/cutaway/tools/play.mjs index.html --act kapitel3 --path "$p" 2>&1 | tail -1); line "clicks: $n" "$out"; need "clicks: $n" "$out" "all passed"
 done

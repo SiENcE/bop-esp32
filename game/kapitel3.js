@@ -98,13 +98,13 @@ Cutaway.room.get("traum_kowalski").hotspots.selbst.use = [
   "Betten. Reihen von Betten, in weißem Licht.",
   "Die Station im Fünften. Und da liegt er.",
 ];
-Cutaway.room.get("traum_station").hotspots.teo_bett.use = [
+Cutaway.room.get("traum_station").hotspots.teo_bett.use = [{ if: "day=8", then: [
   "Teo.",
   "Teo, ich bin's. Ich bin hier.",
   "...",
   "Er hört nicht. Hier hört keiner.",
   ...WAKE,
-];
+], else: ["Da liegt er. Aber er selbst sitzt in CAM 33, am Rand."] }];
 // ---- the second night (§3.6, §3.7, H6.6): Juno can move now. In CAM 33 Teo sits on the rim and wants her to stay; then the Witness wants
 // the same and what the sleepers want doesn't fit together, and Juno answers him: decision 3 (e3). The raid that follows is H6.7's
 const DREAM2 = [
@@ -168,7 +168,7 @@ Nagiwa.k3Hints = [
   // the first night is led: wherever Juno is, her brackets show where it goes on
   { if: ["dreaming", "day=8"], about: ["p_kowalski", "selbst", "teo_bett"],
     text: ["Hier schläft alles. Nur deine Klammern sind wach.", "Deine Klammern sind cyan. Sie zeigen, wo es weitergeht.", "Klick, was in deinen Klammern steht."] },
-  { if: "dreaming", about: ["p_cam33", "teo"],
+  { if: "dreaming", about: ["p_cam33", "teo", "zurueck"],
     text: ["Teo ist in einem dieser Bilder.", "Tinte hat gesagt, wohin er schaut. In die Pumpenhalle.", "Flieg in CAM 33 und sprich mit Teo."] },
   // the pump hall and Tinte (game/kapitel3_flutwerk.js, §12): the gate, then Tinte, on either evening until she has told where Teo looks
   { if: ["!know_flutwerk", "!know_teo_cam"], about: ["steg", "keypad", "photo_stamp", "pad_2", "pad_0", "pad_7", "pad_4"],
@@ -223,7 +223,7 @@ Cutaway.act("kapitel3", {
     { set: "know_ines" }, { set: "saw_varga" }, { set: "read_kessler" },
     { set: "fridge_empty" }, { set: "rent_notice" }, { set: "moth_met" }, { set: "bao_soup" },
     // the rooms she knows: nobody asks whether she has been there, and each would double its states
-    { been_to: ["flat", "deck", "kessel_14", "kessel_lobby", "kowalski", "gasse", "laundromat", "sims", "dach", "dach_blick", "dach_sitzen", "lucky_static", "jade_row", "okonkwo_shop", "drain_market", "sable_booth", "cam15", "signal_lost", "flat_danach", "cam03", "cam04", "cam07", "cam07v", "cam14", "cam18", "cam21", "cam22", "cam23", "cam24", "cam25", "cam30", "cam31", "sumpf", "sumpf_fahrt", "lantern_versteck", "drain_arrival", "weg1", "lerche_eg", "shop24", "lerche_flur", "klinik", "sump_runner", "cam26", "funk", "k2_protokolle", "transit_neun"] },
+    { been_to: ["flat", "deck", "kessel_14", "kessel_lobby", "kowalski", "gasse", "laundromat", "sims", "dach", "dach_blick", "dach_sitzen", "lucky_static", "jade_row", "okonkwo_shop", "drain_market", "sable_booth", "cam15", "signal_lost", "flat_danach", "cam03", "cam04", "cam07", "cam07v", "cam14", "cam18", "cam21", "cam22", "cam23", "cam24", "cam25", "cam30", "cam31", "sumpf", "sumpf_fahrt", "lantern_versteck", "drain_arrival", "weg1", "lerche_eg", "shop24", "lerche_flur", "klinik", "sump_runner", "cam26", "funk", "k2_protokolle", "transit_neun", "cam09"] },
     { solo: true },
   ],
 });

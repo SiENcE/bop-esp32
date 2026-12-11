@@ -119,6 +119,7 @@ const step = (/** @type {number} */ l) => {
  * (`sprites`: [name, x, y] by their anchor, in the place's pixels).
  * @param {string[] | {bg: string[], crop?: number[], sprites?: any[][]}} spec */
 function pic(spec) {
+  if (spec === "station") return station();
   const o = Array.isArray(spec) ? { bg: spec } : spec, id = JSON.stringify(o);
   if (PIC[id]) return PIC[id];
   if (![...o.bg, ...(o.sprites ?? []).map((sp) => sp[0])].every((n) => Cutaway.assets.has(n))) return null;
@@ -201,15 +202,16 @@ function station() {
   return (STATION = img);
 }
 /** where Teo's bed lands on the screen, plate to pillow (his brackets, its hotspot): cheap, so it is known when the rooms are made */
-const TEO_BED = (() => {
+const bedBox = (/** @type {number[]} */ [col, row]) => {
   const C = A.station, pos = C.cam, cp = Math.cos((C.pitch * Math.PI) / 180), sp = Math.sin((C.pitch * Math.PI) / 180);
   const toScreen = (/** @type {number[]} */ P) => {
     const rel = [P[0] - pos[0], P[1] - pos[1], P[2] - pos[2]], zc = rel[1] * -sp + rel[2] * cp, yc = rel[1] * cp + rel[2] * sp;
     return [W / 2 + (F * rel[0]) / zc, H / 2 - (F * yc) / zc];
   };
-  const bx = C.cols[C.teo[0]], bz = 1.8 + C.teo[1] * 3.2, p = toScreen([bx - 0.52, 0.6, bz - 1.05]), q = toScreen([bx + 0.52, 0.8, bz + 1.0]);
+  const bx = C.cols[col], bz = 1.8 + row * 3.2, p = toScreen([bx - 0.52, 0.6, bz - 1.05]), q = toScreen([bx + 0.52, 0.8, bz + 1.0]);
   return [Math.min(p[0], q[0]) - 2, Math.min(p[1], q[1]) - 2, Math.max(p[0], q[0]) + 2, Math.max(p[1], q[1]) + 2].map(Math.round);
-})();
+};
+const TEO_BED = bedBox(A.station.teo), RAYA_BED = bedBox(A.station.raya);
 const sample = (/** @type {Float32Array} */ p, /** @type {number} */ u, /** @type {number} */ v) =>
   p[Math.max(0, Math.min(H - 1, Math.floor(v * H))) * W + Math.max(0, Math.min(W - 1, Math.floor(u * W)))];
 
@@ -330,9 +332,11 @@ function roomA(/** @type {number} */ f) {
     put(x, y, dk(k));
   }
 }
+/** the pictures hanging now (the station only from the second night) */
+const SHOWN = () => A.panels.filter((/** @type {any} */ p) => !p.if || Cutaway.state.test(p.if));
 function threads(/** @type {number} */ f) {                     // from every picture a thread to the eye, a pulse running along it
   const ex = W / 2, ey = HZ - 20;
-  A.panels.forEach((/** @type {any} */ p, /** @type {number} */ i) => {
+  SHOWN().forEach((/** @type {any} */ p, /** @type {number} */ i) => {
     if (!p.box) return;
     const sx = (p.box[0] + p.box[2]) / 2, sy = p.box[3], n = Math.ceil(Math.hypot(ex - sx, ey - sy));
     for (let s = 0; s <= n; s++) {
@@ -351,11 +355,11 @@ function drawA(/** @type {number} */ f) {
   eye(W / 2, HZ - 20, 44, 19, f, { cut: true, clip: HZ });
   if (!still) rain(f, { where: (/** @type {number} */ x, /** @type {number} */ y) => y < HZ + 30 });
   // out: one after another, nearest first; a picture gone leaves its box dark and no thread
-  const order = [...A.panels].sort((a, b) => a.z - b.z), out = (/** @type {any} */ p) => gone >= 0 && order.indexOf(p) < gone;
-  for (const p of [...A.panels].sort((a, b) => b.z - a.z)) { panel(p, fp); if (out(p)) { const [x0, y0, x1, y1] = p.box; for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) if (key(x, y) < 10) put(x, y, dk(key(x, y) - 7)); } }
+  const order = [...SHOWN()].sort((a, b) => a.z - b.z), out = (/** @type {any} */ p) => gone >= 0 && order.indexOf(p) < gone;
+  for (const p of [...SHOWN()].sort((a, b) => b.z - a.z)) { panel(p, fp); if (out(p)) { const [x0, y0, x1, y1] = p.box; for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) if (key(x, y) < 10) put(x, y, dk(key(x, y) - 7)); } }
   if (still) for (let i = 0; i < W * H; i++) { const k = B()[i]; if (k > 1 && k < 9) B()[i] = k + 1; }
-  if (!still && gone < A.panels.length) threads(f);
-  A.panels.forEach((/** @type {any} */ p, /** @type {number} */ i) => {
+  if (!still && gone < SHOWN().length) threads(f);
+  SHOWN().forEach((/** @type {any} */ p, /** @type {number} */ i) => {
     const [x0, y0, x1, y1] = p.box;
     if (p.cam === TARGET()) { if (!mood.kind) marks(x0 - 2, y0 - 2, x1 + 2, y1 + 2, cU, 5); }   // once he has her answer, nothing more to fly into
     else if (ih(i, 1) < 0.8) { const x = Math.round(x0 + (x1 - x0) * 0.42), y = Math.round(y0 + (y1 - y0) * 0.4); marks(x, y, x + 4, y + 6, 9, 1); }
@@ -365,7 +369,7 @@ function drawA(/** @type {number} */ f) {
 }
 
 // ---- B: the tunnel of cameras, flown through as the shot's progress p goes from 0 to 1
-const TW = 1.3, TH = 0.85, SEG = 1.5, TUNNEL = A.panels.map((/** @type {any} */ p) => p.img);
+const TW = 1.3, TH = 0.85, SEG = 1.5, TUNNEL = A.panels.filter((/** @type {any} */ p) => p.cam !== "station").map((/** @type {any} */ p) => p.img);
 // which picture hangs in each of the tunnel's 64 places (eight segments that repeat, four walls, two halves each)
 const TUNNEL_AT = Array.from({ length: 64 }, (_, k) => TUNNEL[Math.floor(ih(k >> 3, k & 7, 4) * TUNNEL.length)]);
 function drawB(/** @type {number} */ f, /** @type {number} */ p) {
@@ -518,11 +522,11 @@ function tearDraw(/** @type {CanvasRenderingContext2D} */ ctx, /** @type {number
 }
 const hud = (/** @type {CanvasRenderingContext2D} */ ctx, /** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, align = "left") =>
   Cutaway.font.get("hud").draw(ctx, s, x, y, { color: CYAN[2], outline: RAMP[0], align });
-const [TEO_NAME, STREET, TEO_BED_NAME] = Cutaway.i18n.declare("dream", ["TEO", "KOWALSKI", "T. REYES"]);
+const [TEO_NAME, STREET, TEO_BED_NAME, RAYA_BED_NAME, STATION_NAME] = Cutaway.i18n.declare("dream", ["TEO", "KOWALSKI", "T. REYES", "RAYA · 5M-0219", "STATION 5-MITTE"]);
 const dt = (/** @type {string} */ s) => Nagiwa.t(s, { part: "dream" });
 shot("traum_raum", (f) => drawA(f), (ctx) => {
   for (const p of A.panels) if (p.cam === TARGET() && p.box && !mood.kind)
-    hud(ctx, Nagiwa.cams[p.cam] ? `CAM ${Nagiwa.cams[p.cam].id}` : dt(STREET), p.box[2] + 2, p.box[1] - 9, "right");
+    hud(ctx, Nagiwa.cams[p.cam] ? `CAM ${Nagiwa.cams[p.cam].id}` : dt(p.cam === "station" ? STATION_NAME : STREET), p.box[2] + 2, p.box[1] - 9, "right");
 });
 shot("traum_tunnel", (f, p) => drawB(f, p));
 // the second night: Teo on the rim of CAM 33, in Juno's brackets; she herself marked by the sleepers
@@ -542,8 +546,12 @@ const markPeople = (/** @type {any[][]} */ sprites) => {
   }
 };
 shot("traum_cam31", (f) => drawC(pic({ bg: ["cam31_bg"], sprites: A.cam31.sprites }), f, () => markPeople(A.cam31.sprites)));
-shot("traum_station", (f) => drawC(station(), f, () => { const [x0, y0, x1, y1] = TEO_BED; marks(x0, y0, x1, y1, cU, 4); }),
-  (ctx) => hud(ctx, dt(TEO_BED_NAME), TEO_BED[2] + 4, TEO_BED[1]));
+// (the second night: with her name Juno finds Raya's bed among them, her brackets round it and its sign read; Morrow's daughter)
+const RAYA = () => Cutaway.state.test(["day>8", "know_raya"]);
+shot("traum_station", (f) => drawC(station(), f, () => {
+  const [x0, y0, x1, y1] = TEO_BED; marks(x0, y0, x1, y1, cU, 4);
+  if (RAYA()) { const [r0, s0, r1, s1] = RAYA_BED; marks(r0, s0, r1, s1, cU, 4); }
+}), (ctx) => { hud(ctx, dt(TEO_BED_NAME), TEO_BED[2] + 4, TEO_BED[1]); if (RAYA()) hud(ctx, dt(RAYA_BED_NAME), RAYA_BED[0] - 4, RAYA_BED[1], "right"); });
 
 // ---- the Witness: lowercase, white; behind his line the dream dims and the other voices say it too, offset, in magenta
 let speaker = "";
@@ -568,6 +576,10 @@ const ROOM = { color: RAMP[0], observe: true, lines: "top", ambience: ["feed_his
 const IN_33 = [{ sfx: "link" }, { goto: "traum_tunnel", transition: "dissolve" }, { sfx: "traum_flug" }, { float: [0, 1], ms: 5200, ease: "in" },
   { sfx: "traum_blitz" }, { dream: "flash", ms: 1800, ease: "out", wait: false }, { goto: "traum_cam33", transition: false }, { wait: 1500 },
   { say: "zeuge", text: "wenn ich schlaf, ist alles still." }];
+const IN_STATION = [{ sfx: "link" }, { goto: "traum_tunnel", transition: "dissolve" }, { sfx: "traum_flug" }, { float: [0, 1], ms: 5200, ease: "in" },
+  { sfx: "traum_blitz" }, { dream: "flash", ms: 1800, ease: "out", wait: false }, { goto: "traum_station", transition: false }, { wait: 1500 },
+  "Die Station. Die Betten, und Schilder an jedem.",
+  { if: "know_raya", then: ["Raya. Eine von denen ist Raya."], else: ["Hier liegt Teo. Aber Teo ist nicht hier, er sitzt in CAM 33."] }];
 const IN_STREET = [{ sfx: "link" }, { goto: "traum_tunnel", transition: "dissolve" }, { sfx: "traum_flug" }, { float: [0, 1], ms: 5200, ease: "in" },
   { sfx: "traum_blitz" }, { dream: "flash", ms: 1800, ease: "out", wait: false }, { goto: "traum_kowalski", transition: false }, { wait: 1500 },
   "Keine Kamera hängt so tief. Das sehen die, die schlafen."];
@@ -575,12 +587,13 @@ const IN_STREET = [{ sfx: "link" }, { goto: "traum_tunnel", transition: "dissolv
 const hotspots = {};
 for (const p of A.panels) {
   const cs = corners(p, 0).map((q) => q.map(Math.round)).flat(), id = Nagiwa.cams[p.cam]?.id;
-  const name = id ? `CAM ${id}` : "Kowalski-Straße";
-  hotspots[`p_${p.cam}`] = { name, poly: cs,
+  const name = id ? `CAM ${id}` : p.cam === "station" ? "Station 5-Mitte" : "Kowalski-Straße";
+  if (p.cam === "station") { hotspots.p_station = { name, poly: cs, if: p.if, look: ["Die Station im Fünften. Von einer ihrer Kameras.", "Da liegt Teo."], use: IN_STATION }; continue; }
+  hotspots[`p_${p.cam}`] = { name, poly: cs, ...(p.if ? { if: p.if } : {}),
     look: p.cam === "cam33" ? ["CAM 33. Die Pumpenhalle, von oben.", "Teo hat da gearbeitet."]
       : p.cam === "kowalski" ? ["Meine Straße. Aber von keiner Kamera, die ich kenne."] : ["Ein Bild von vielen. Alle schlafen darin."],
     use: p.cam === "cam33" ? [{ if: "day>8", then: IN_33, else: ["Da will ich hin. Aber ich komm nicht hin.", "Ich treib nur."] }]
-      : p.cam === "kowalski" ? [{ if: "day>8", then: ["Meine Straße. Da war ich schon."], else: IN_STREET }] : ["Da drin ist keiner, den ich suche."] };
+      : p.cam === "kowalski" ? IN_STREET : ["Da drin ist keiner, den ich suche."] };
 }
 Cutaway.room("traum", { ...ROOM, name: "Traum", dream: "traum_raum", hotspots });
 Cutaway.room("traum_tunnel", { ...ROOM, name: "Traum", dream: "traum_tunnel" });
@@ -592,7 +605,11 @@ Cutaway.room("traum_kowalski", { ...ROOM, name: "Kowalski-Straße", dream: "trau
   selbst: { name: "Die im gelben Mantel", poly: [fx0 + 3, fy0, fx1 - 3, fy0, fx1, fy0 + 14, fx1, fy1, fx0, fy1, fx0, fy0 + 14],
     look: "Eine im gelben Mantel, vor dem Kessel-Block." } } });
 Cutaway.room("traum_cam31", { ...ROOM, name: "CAM 31", dream: "traum_cam31" });
-const [tx0, ty0, tx1, ty1] = TEO_BED;
+const [tx0, ty0, tx1, ty1] = TEO_BED, [rx0, ry0, rx1, ry1] = RAYA_BED;
+// the second night: the beds can be read (Raya's with her name, game/kapitel3_tochter.js), and the light above leads back to the pictures
 Cutaway.room("traum_station", { ...ROOM, name: "Station 5-Mitte", dream: "traum_station", hotspots: {
-  teo_bett: { name: "T. Reyes", poly: [tx0, ty0, tx1, ty0, tx1, ty1, tx0, ty1], look: "Ein Bett von vielen. Auf dem Schild steht REYES." } } });
+  teo_bett: { name: "T. Reyes", poly: [tx0, ty0, tx1, ty0, tx1, ty1, tx0, ty1], look: "Ein Bett von vielen. Auf dem Schild steht REYES." },
+  raya_bett: { name: "Bett", poly: [rx0, ry0, rx1, ry0, rx1, ry1, rx0, ry1], if: "day>8" },
+  zurueck: { name: "Zurück zu den Bildern", rect: [0, 0, W, 22], if: "day>8", look: "Oben das Licht. Da geht's zurück zu den Bildern.",
+    use: [{ sfx: "traum_blitz" }, { dream: "flash", ms: 1800, ease: "out", wait: false }, { goto: "traum", transition: false }, { wait: 1200 }] } } });
 })();

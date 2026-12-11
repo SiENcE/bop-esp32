@@ -63,8 +63,11 @@ Status (2026-12-09):
   (2026-12-11): the checkpoint `transit_neun` on blocks (`game/rooms/transit_neun.js`), reached from Fischermann Street down the stairs
   past the old fish market (weg1's gate open from Chapter 3 on, the user's choice): the long hall, the camera coming down from the board
   on entering, the red gates, the waiting hall's people by the day and the hour (props by the clock), the few in the lane behind the
-  glass, the guard at the first counter turning Juno away (§3.3); no flag; the click path `kapitel3_transit.json`. **Next:** H6.9, the
-  side threads.
+  glass, the guard at the first counter turning Juno away (§3.3); no flag; the click path `kapitel3_transit.json`. H6.9 in three steps,
+  one thread each. **H6.9a done** (2026-12-11, `game/kapitel3_tochter.js`): Morrow in the lane on Tuesday at 20:00, seen in the hall or
+  through `cam09` (the camera over the red gates, her old access), live or from its buffer (`know_raya`); in the second dream night the
+  station's picture in the room of pictures in the street's place, Raya's bed by her name, her message (`morrow_kind`, on to Chapter 4);
+  the solver run `tochter`, the click path `kapitel3_tochter.json`. **Next:** H6.9b, Ratz' colony.
 - **Code review (2026-12-02 and 12-03):** the engine and the game were read again; what was found, fixed and is still to fix is
   in `docs/engine-fixes.md` (its addendum at the end). The engine is at `80bfbb3` (the Sound tab's export, the solver's replay and
   the autosave, AltGr). The game's findings S1 to S7 and the three tools were fixed on 2026-12-04, each with its probe before and

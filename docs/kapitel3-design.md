@@ -435,9 +435,21 @@ holt sie sich nachts um halb eins in der Jade Row vom Tidewater-Jungen einen Ums
 
 | # | Wo | Was |
 |---|---|---|
-| M1 | `transit_neun`, Dienstag 20:00 | Morrow geht auf der Spur hinter der Glaswand an den Wartenden vorbei und fährt hinauf, ihre Marke genügt. Die Wache am Bogen: „Wie jeden Dienstag, Lieutenant. Grüßen Sie Raya.“ Morrow: „Sie schläft. Wie immer.“ Juno hört es oder sieht es im Puffer (Vorschlag: die Kamera über dem Kontrollpunkt, eine Nagi·wa-Kamera mit Junos altem Zugang). |
-| M2 | Traum, die Station | In der zweiten Traumnacht unter den Schläfern der Station: An jedem Bett ein Schild, und Civic Rest nennt seine Schläfer freundlich beim Vornamen, mit einer Nummer (`RAYA · 5M-0219`). Mit dem Namen aus M1 findet Juno sie unter den vielen. |
+| M1 | `transit_neun`, Dienstag 20:00 | Morrow geht auf der Spur hinter der Glaswand an den Wartenden vorbei und fährt hinauf, ihre Marke genügt. Die Wache am Bogen: „Wie jeden Dienstag, Lieutenant. Grüßen Sie Raya.“ Morrow: „Sie schläft. Wie immer.“ Juno hört es in der Halle selbst, oder sie sieht es durch die Kamera über dem Kontrollpunkt (`cam09`, eine Nagi·wa-Kamera, Junos alter Zugang öffnet sie), live oder in der Nacht aus ihrem Puffer (vom Nutzer entschieden, 2026-12-11). |
+| M2 | Traum, die Station | In der zweiten Traumnacht unter den Schläfern der Station: An jedem Bett ein Schild, und Civic Rest nennt seine Schläfer freundlich beim Vornamen, mit einer Nummer (`RAYA · 5M-0219`). Mit dem Namen aus M1 findet Juno sie unter den vielen. Die Station hängt in der zweiten Nacht als eigenes Bild im Datenraum, „Station 5-Mitte“ (vom Nutzer entschieden, 2026-12-11). |
 | M3 | dort | Raya spricht im Traum wie Teo, ruhig und weit weg. Im Traum sind die Schläfer da und können reden, mit Juno, die als Einzige wach darin ist; draußen kann keiner von ihnen etwas sagen (story §6, Punkt 4: Schläfer können nicht aussagen). Darum braucht Raya Juno als Botin: Ihrer Mutter selbst kann sie nichts sagen, auch nicht dienstags, wenn Morrow an ihrem Bett sitzt. Sie sieht durch die Kameras wie alle Schläfer, und sie hat ihre Mutter gesehen, jede Nacht um halb eins in der Jade Row (`cam07`, bis die Kamera ausging). Sie sagt es so, dass Juno es nicht vorher gesehen haben muss: „Mama hält jede Nacht in der Jade Row. Ein Junge gibt ihr einen Umschlag.“ – Juno: „Schmiergeld.“ – „Ich hab sie nie markiert. Ich kann nicht. Sie ist meine Mama.“ Hat Juno es in Kapitel 1 gesehen, kennt sie es schon; ein Flag dafür gibt es nicht (der Clip geht über Kapitel 2 nicht hinaus), die Zeilen sind für alle dieselben. Sie gibt Juno etwas mit, das nur die beiden wissen, den Namen, den ihre Mutter ihr als Kind gab, als sie Steine aus dem Abfluss sammelte: „Sag ihr: Kiesel sieht sie. Sie soll aufhören. Für mich muss sie das nicht.“ Flag `morrow_kind`, weiter in Kapitel 4: Mit „Kiesel“ glaubt Morrow Juno, und mit dem, was Raya gesehen hat, lässt sie sich umstimmen (story §7, Kapitel 4). |
+
+**Gebaut** (H6.9a, 2026-12-11, `game/kapitel3_tochter.js`): Am Dienstag um 20:00 fährt die Kamera der Halle zur Spur hinter dem Glas,
+Morrow kommt im Trenchcoat, geht an der Wache am Bogen vorbei („Wie jeden Dienstag, Lieutenant. Grüßen Sie Raya.“ – „Sie schläft. Wie
+immer.“) und fährt im Lift hinauf; mit `e2=morrow` dreht sie sich vorher zu Juno: „Sie.“ – „Gehen Sie nach Hause.“. Danach weiß Juno den
+Namen (`know_raya`): „Raya. Sie schläft, da oben auf einer Station.“ – „Morrows Tochter. Wie Teo.“. Die Kamera über den roten Toren
+(eine Requisite der Karte, `tn_cam`) nimmt Junos alten Zugang (`link_cam09`): `cam09` zeigt dieselbe Halle unter dem Filter, dort
+dieselbe Szene live und den Dienstag über aus dem Puffer. In der zweiten Traumnacht hängt im Datenraum an der Stelle der Straße (die
+erste Nacht braucht sie, die zweite nicht mehr) das Bild der Station; Juno fliegt durch den Tunnel hinein, und neben Teos Bett trägt
+ein Bett das Schild `RAYA · 5M-0219`, sobald sie den Namen weiß; ohne ihn: „Lauter Schilder, lauter Vornamen. Ich weiß nicht, wen ich
+hier suche.“ Rayas Stimme spricht M3 (`morrow_kind`), ein Streifen oben führt zurück in den Datenraum. Raya selbst bleibt bis H6.11
+ohne eigenes Bild (ihr Bett ist markiert wie Teos). Der Solver-Lauf `tochter` in `tools/check.sh`, der Klickpfad
+`tools/paths/kapitel3_tochter.json`.
 
 ### 6.2 Ratz' Kolonie (`off_ratz`)
 
