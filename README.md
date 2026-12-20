@@ -11,9 +11,7 @@ Bop plays no sound itself. It tells a Spotify speaker, phone, or tablet what to 
     <img src="./docs/vid/kidmode.gif" alt="Kid mode in use: paging, opening an artist, and playing an album" width=352 height=448 />
 </p>
 
-[See Bop in action on X.](https://x.com/mark_a_phelps/status/2087217997429571717?s=20)
-
-## Kid mode
+## Kids mode
 
 Bop starts on a grid of pictures from the Spotify library, so a child who
 cannot read yet can pick music:
