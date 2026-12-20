@@ -54,6 +54,13 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Mark Phelps"
 SPDX-License-Identifier = "Apache-2.0"
 
+# The user manual, a document like those above, by another holder.
+[[annotations]]
+path = "docs/MANUAL.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 SiENcE"
+SPDX-License-Identifier = "Apache-2.0"
+
 # Written by the ESP-IDF component manager. Regenerated on every dependency
 # change, so a hand-written header would not survive.
 [[annotations]]

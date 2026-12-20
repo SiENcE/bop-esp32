@@ -44,8 +44,9 @@ plays nothing until the child taps again with WiFi back.
 The grid shows the whole library of the account. To keep your own music out
 of it, provision Bop with a separate Spotify account for the children.
 
-A tapped album plays from its first track, in order, on the active Spotify
-device. Bop is a remote and plays no sound, so a speaker, phone, or tablet
+A tapped album plays in order on the active Spotify device, from the place
+where it stopped last time. A cover held for 2 seconds shows a green round
+arrow, and lifting the finger then starts the album from its first track. Bop is a remote and plays no sound, so a speaker, phone, or tablet
 must be available to Spotify. When no device is active, Bop uses the first
 available one.
 
@@ -149,6 +150,7 @@ If no backup exists, the task reads the credential partition first. It reads all
 
 ## Documents
 
+- [docs/MANUAL.md](docs/MANUAL.md) explains how children and parents use Bop once it is set up.
 - [INSTALL.md](INSTALL.md) gives the installation, update, removal, and factory-recovery procedures.
 - [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) explains the hardware, firmware, data flow, and every `mise` task.
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) lists recovery steps for common device and provisioning problems.

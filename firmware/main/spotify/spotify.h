@@ -24,6 +24,14 @@ typedef struct {
     // The album of the playing track, so the kid-mode grid can mark it. Empty
     // for an episode.
     char album_id[BOP_TRACK_ID_CAPACITY];
+    // True when the album plays as an album, from its own context, and not
+    // one track of a playlist or of autoplay. Only then does its place count.
+    bool album_context;
+    // The track as the album lists it: Spotify may relink the playing track to
+    // another ID of the listener's market, and the album knows the original.
+    char album_track_id[BOP_TRACK_ID_CAPACITY];
+    uint16_t track_number;
+    uint8_t disc_number;
     char title[BOP_TITLE_CAPACITY];
     char artists[BOP_ARTISTS_CAPACITY];
     char album_art_url[BOP_ALBUM_ART_URL_CAPACITY];
@@ -122,10 +130,12 @@ spotify_command_submission_t bop_spotify_enqueue_command(
 bool bop_spotify_enqueue_volume(uint8_t volume_percent);
 uint32_t bop_spotify_get_volume_request_generation(void);
 bool bop_spotify_get_command_result(spotify_command_result_t *result);
-// Starts the album from its first track, in order. The result arrives through
-// bop_spotify_get_command_result with SPOTIFY_COMMAND_PLAY_ALBUM.
+// Plays the album in order, from the place where it stopped last time (see
+// resume.h), or from its first track when `from_start` is true or no place is
+// saved. The result arrives through bop_spotify_get_command_result with
+// SPOTIFY_COMMAND_PLAY_ALBUM.
 spotify_command_submission_t bop_spotify_enqueue_play_album(
-    const char *album_id, uint32_t request_id);
+    const char *album_id, uint32_t request_id, bool from_start);
 // Copies the published library. Returns false before the first publish.
 bool bop_spotify_get_library(bop_library_t *library);
 uint32_t bop_spotify_get_library_generation(void);

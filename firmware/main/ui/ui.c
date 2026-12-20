@@ -168,6 +168,11 @@ typedef struct {
     char screensaver_text[sizeof("00:00")];
     uint32_t motion_seen;
     int64_t input_prepared_us;
+    // The last time music played or the power source changed, for the
+    // power-off.
+    int64_t last_use_us;
+    bool was_on_battery;
+    bool power_off_requested;
     bool connected;
     bool library_visible;
     uint32_t album_request_id;
@@ -1005,10 +1010,11 @@ static uint8_t calculate_volume_target(int32_t vertical)
     int32_t target = vertical < 0
         ? (int32_t)ui.volume_start_percent + change
         : (int32_t)ui.volume_start_percent - change;
+    // The drag ends at the parents' limit, so the child sees it stop there.
     if (target < 0) {
         target = 0;
-    } else if (target > 100) {
-        target = 100;
+    } else if (target > CONFIG_BOP_MAX_VOLUME) {
+        target = CONFIG_BOP_MAX_VOLUME;
     }
     return (uint8_t)target;
 }
@@ -1520,6 +1526,40 @@ static void update_display_care(void)
         hide_screensaver();
         set_display_brightness(NORMAL_BRIGHTNESS);
     }
+    // A sleeping screen means nobody uses Bop: the covers preload then.
+    bop_art_set_device_idle(screen_is_asleep());
+}
+
+// Bop turns itself off once nobody touched or moved it and no music played for
+// CONFIG_BOP_POWER_OFF_MINUTES on battery, or CONFIG_BOP_POWER_OFF_USB_MINUTES
+// on USB power. A plug or an unplug counts as use, so a board taken off the
+// charger does not switch off at once. Without WiFi the play state may be
+// stale, so a board that lost its network still turns off.
+static void update_power_off(int64_t now)
+{
+    bool on_battery = bop_power_on_battery();
+    bool playing = ui.state.available && ui.state.is_playing && bop_wifi_is_connected();
+    if (playing || on_battery != ui.was_on_battery) {
+        ui.last_use_us = now;
+    }
+    ui.was_on_battery = on_battery;
+    int64_t idle_us = now - ui.last_use_us;
+    int64_t untouched_us = (int64_t)lv_display_get_inactive_time(NULL) * 1000;
+    if (untouched_us < idle_us) {
+        idle_us = untouched_us;
+    }
+    const int minutes = on_battery
+        ? CONFIG_BOP_POWER_OFF_MINUTES
+        : CONFIG_BOP_POWER_OFF_USB_MINUTES;
+    if (minutes == 0 || idle_us < (int64_t)minutes * 60 * 1000000) {
+        ui.power_off_requested = false;
+        return;
+    }
+    // Once per idle stretch: a power-off that failed is not retried every tick.
+    if (!ui.power_off_requested) {
+        ui.power_off_requested = true;
+        bop_power_request_off(on_battery, minutes);
+    }
 }
 
 // The top layer covers the player, the grid, and the attribution screen alike.
@@ -1664,7 +1704,7 @@ static bool library_press(void)
     return !screen_was_asleep;
 }
 
-static void library_select(const char *album_id)
+static void library_select(const char *album_id, bool from_start)
 {
     if (!bop_wifi_is_connected()) {
         bop_library_view_set_waiting(album_id);
@@ -1674,7 +1714,8 @@ static void library_select(const char *album_id)
     if (request_id == 0) {
         request_id = ++ui.next_feedback_request_id;
     }
-    spotify_command_submission_t submission = bop_spotify_enqueue_play_album(album_id, request_id);
+    spotify_command_submission_t submission = bop_spotify_enqueue_play_album(
+        album_id, request_id, from_start);
     if (submission != SPOTIFY_COMMAND_SUBMISSION_QUEUED) {
         ESP_LOGW(
             TAG,
@@ -1784,6 +1825,7 @@ static void ui_timer(lv_timer_t *timer)
     update_progress();
     // After the snapshot, so a playback start lights the screen on this tick.
     update_display_care();
+    update_power_off(now);
     update_pixel_shift(now);
     update_status(now);
 }
@@ -1928,6 +1970,7 @@ esp_err_t bop_ui_start(void)
     ui.motion_seen = bop_motion_count();
     ui.connected = true;
     ui.pixel_shift_changed_us = esp_timer_get_time();
+    ui.last_use_us = ui.pixel_shift_changed_us;
     show_playing(false);
     // Kid mode starts on the album covers.
     show_library();

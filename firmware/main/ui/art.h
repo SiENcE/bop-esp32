@@ -51,3 +51,7 @@ bool bop_cover_request(const char *album_id, const char *url, bop_cover_shape_t 
 // The receiver owns a returned cover and frees it with bop_cover_free.
 bool bop_cover_receive(bop_cover_t **cover);
 void bop_cover_free(bop_cover_t *cover);
+// The UI reports whether the screen sleeps, which means nobody uses Bop. Only
+// then does the art task download the covers of the whole library and of the
+// followed artists' albums into the cache, in the background.
+void bop_art_set_device_idle(bool idle);

@@ -301,7 +301,8 @@ def test_volume_drag_contract() -> None:
     assert "(float)ART_SIZE" in calculate
     assert "powf(normalized, VOLUME_CURVE_EXPONENT)" in calculate
     assert "target < 0" in calculate
-    assert "target > 100" in calculate
+    # The drag stops at the parents' limit, which is 100 when none is set.
+    assert "target > CONFIG_BOP_MAX_VOLUME" in calculate
     assert "volume_target_percent == ui.volume_last_sent_percent" in UI_SOURCE
     assert "now - ui.volume_last_attempt_us >= VOLUME_UPDATE_INTERVAL_US" in UI_SOURCE
     assert "ui.volume_last_attempt_us = now;" in UI_SOURCE

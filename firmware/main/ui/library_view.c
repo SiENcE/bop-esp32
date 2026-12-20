@@ -26,6 +26,9 @@
 // home library of that size, so a page shows at once after the first load.
 #define COVER_CACHE_CAPACITY 48
 #define COVER_RETRY_US (10LL * 1000000)
+// The UI tick runs every 250 ms. A finished cover of the shown page is picked
+// up sooner, so a page fills as fast as the covers come.
+#define COVER_PICKUP_MS 30
 #define SWIPE_THRESHOLD 48
 // A child's tap often slides a little. Up to this distance it still counts.
 #define TAP_THRESHOLD 30
@@ -44,6 +47,11 @@
 #define BAR_BUTTON_AREA_WIDTH (VIEW_WIDTH / 3)
 // The round play or pause mark on the cover of the playing album.
 #define PLAYING_MARK_SIZE 72
+// A tap plays an album on from where it stopped. A finger held still on its
+// cover this long shows a round arrow, and lifting it then starts the album
+// from the first track. A child's ordinary tap is far shorter.
+#define RESTART_HOLD_US (2LL * 1000000)
+#define RESTART_SIGN_COLOR 0x1ED760
 // The page marks sit between the two buttons.
 #define MARKS_LEFT (BACK_LEFT + BUTTON_SIZE + TILE_GAP)
 #define MARKS_WIDTH (RESUME_LEFT - TILE_GAP - MARKS_LEFT)
@@ -91,6 +99,7 @@ static struct {
     lv_obj_t *marks[TILES_PER_PAGE];
     lv_obj_t *mark_glyphs[TILES_PER_PAGE];
     lv_obj_t *wait_signs[TILES_PER_PAGE];
+    lv_obj_t *restart_signs[TILES_PER_PAGE];
     lv_obj_t *previews[TILES_PER_PAGE][FOLDER_PREVIEW_COUNT];
     lv_obj_t *dots[DOT_CAPACITY];
     lv_obj_t *position;
@@ -120,6 +129,11 @@ static struct {
     bool resume_visible;
     bool press_active;
     lv_point_t press_point;
+    int64_t press_started_us;
+    // The album tile under a press, or -1, and whether it shows the restart
+    // sign because the finger stayed long enough.
+    int restart_tile;
+    bool restart_shown;
     cover_slot_t covers[COVER_CACHE_CAPACITY];
     cover_wait_t waits[COVER_CACHE_CAPACITY];
     uint32_t use_counter;
@@ -128,6 +142,8 @@ static struct {
     char playing_album_id[BOP_ALBUM_ID_CAPACITY];
     bool is_playing;
 } view;
+
+static void cover_pickup_timer(lv_timer_t *timer);
 
 // Places a part of the button bar by its portrait position.
 static void place_in_bar(lv_obj_t *object, int32_t x, int32_t y)
@@ -770,10 +786,63 @@ static void handle_tap(const lv_point_t *point)
                 view.callbacks.toggle();
             }
         } else if (view.callbacks.select != NULL) {
-            view.callbacks.select(entries[index].id);
+            view.callbacks.select(entries[index].id, false);
         }
         return;
     }
+}
+
+// The tile under the point when it shows an album, or -1.
+static int album_tile_at(const lv_point_t *point)
+{
+    size_t count = 0;
+    const bop_library_entry_t *entries = shown_entries(&count);
+    size_t first = *shown_page() * TILES_PER_PAGE;
+    for (size_t tile = 0; tile < TILES_PER_PAGE; ++tile) {
+        size_t index = first + tile;
+        if (index < count
+            && entries[index].kind == BOP_LIBRARY_ENTRY_ALBUM
+            && point_in_object(view.tiles[tile], point)) {
+            return (int)tile;
+        }
+    }
+    return -1;
+}
+
+static void hide_restart_sign(void)
+{
+    if (view.restart_shown && view.restart_tile >= 0) {
+        set_hidden(view.restart_signs[view.restart_tile], true);
+    }
+    view.restart_shown = false;
+    view.restart_tile = -1;
+}
+
+static bool press_stayed_still(const lv_point_t *point)
+{
+    return abs(point->x - view.press_point.x) <= TAP_THRESHOLD
+        && abs(point->y - view.press_point.y) <= TAP_THRESHOLD;
+}
+
+// The held album starts from its first track. The press only counts on the
+// tile it began on, so a slide to another cover starts nothing.
+static bool restart_held_album(const lv_point_t *point)
+{
+    int tile = view.restart_tile;
+    bool held = view.restart_shown && tile >= 0 && press_stayed_still(point);
+    hide_restart_sign();
+    if (!held) {
+        return false;
+    }
+    size_t count = 0;
+    const bop_library_entry_t *entries = shown_entries(&count);
+    size_t index = *shown_page() * TILES_PER_PAGE + (size_t)tile;
+    if (index < count
+        && entries[index].kind == BOP_LIBRARY_ENTRY_ALBUM
+        && view.callbacks.select != NULL) {
+        view.callbacks.select(entries[index].id, true);
+    }
+    return true;
 }
 
 static void view_event(lv_event_t *event)
@@ -784,12 +853,32 @@ static void view_event(lv_event_t *event)
         return;
     }
     if (code == LV_EVENT_PRESSED) {
+        hide_restart_sign();
         view.press_active = view.callbacks.press == NULL || view.callbacks.press();
         lv_indev_get_point(input, &view.press_point);
+        view.press_started_us = esp_timer_get_time();
+        view.restart_tile = view.press_active ? album_tile_at(&view.press_point) : -1;
+        return;
+    }
+    if (code == LV_EVENT_PRESSING) {
+        if (!view.press_active || view.restart_tile < 0 || view.restart_shown) {
+            return;
+        }
+        lv_point_t point;
+        lv_indev_get_point(input, &point);
+        if (!press_stayed_still(&point)) {
+            view.restart_tile = -1;
+            return;
+        }
+        if (esp_timer_get_time() - view.press_started_us >= RESTART_HOLD_US) {
+            view.restart_shown = true;
+            set_hidden(view.restart_signs[view.restart_tile], false);
+        }
         return;
     }
     if (code == LV_EVENT_PRESS_LOST) {
         view.press_active = false;
+        hide_restart_sign();
         return;
     }
     if (code != LV_EVENT_RELEASED || !view.press_active) {
@@ -798,6 +887,9 @@ static void view_event(lv_event_t *event)
     view.press_active = false;
     lv_point_t point;
     lv_indev_get_point(input, &point);
+    if (restart_held_album(&point)) {
+        return;
+    }
     int32_t horizontal = point.x - view.press_point.x;
     int32_t vertical = point.y - view.press_point.y;
     if (abs(horizontal) >= SWIPE_THRESHOLD && abs(horizontal) > abs(vertical) * 3 / 2) {
@@ -891,8 +983,23 @@ static void create_tiles(void)
         lv_label_set_text(wait, "WAIT");
         lv_obj_center(wait);
         lv_obj_add_flag(wait, LV_OBJ_FLAG_HIDDEN);
+        // A green round arrow over a held cover: lifting the finger now
+        // starts the album from the beginning.
+        lv_obj_t *restart = make_plain_object(frame);
+        lv_obj_set_size(restart, PLAYING_MARK_SIZE, PLAYING_MARK_SIZE);
+        lv_obj_center(restart);
+        lv_obj_set_style_radius(restart, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_bg_color(restart, lv_color_hex(RESTART_SIGN_COLOR), 0);
+        lv_obj_set_style_bg_opa(restart, LV_OPA_COVER, 0);
+        lv_obj_t *restart_glyph = lv_label_create(restart);
+        lv_obj_set_style_text_font(restart_glyph, &lv_font_montserrat_24, 0);
+        lv_obj_set_style_text_color(restart_glyph, lv_color_hex(0x000000), 0);
+        lv_label_set_text(restart_glyph, LV_SYMBOL_REFRESH);
+        lv_obj_center(restart_glyph);
+        lv_obj_add_flag(restart, LV_OBJ_FLAG_HIDDEN);
 
         view.tiles[tile] = frame;
+        view.restart_signs[tile] = restart;
         view.images[tile] = image;
         view.marks[tile] = mark;
         view.mark_glyphs[tile] = glyph;
@@ -997,6 +1104,7 @@ esp_err_t bop_library_view_create(lv_obj_t *screen, const bop_library_view_callb
         return ESP_ERR_NO_MEM;
     }
     view.callbacks = *callbacks;
+    view.restart_tile = -1;
 
     view.root = lv_obj_create(screen);
     lv_obj_remove_style_all(view.root);
@@ -1007,11 +1115,13 @@ esp_err_t bop_library_view_create(lv_obj_t *screen, const bop_library_view_callb
     lv_obj_add_flag(view.root, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_remove_flag(view.root, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_event_cb(view.root, view_event, LV_EVENT_PRESSED, NULL);
+    lv_obj_add_event_cb(view.root, view_event, LV_EVENT_PRESSING, NULL);
     lv_obj_add_event_cb(view.root, view_event, LV_EVENT_PRESS_LOST, NULL);
     lv_obj_add_event_cb(view.root, view_event, LV_EVENT_RELEASED, NULL);
 
     create_tiles();
     create_controls();
+    lv_timer_create(cover_pickup_timer, COVER_PICKUP_MS, NULL);
     // The stored library shows right at boot, long before WiFi, the time
     // sync, and the Spotify login finish. Its pictures come from the same
     // cache. The Spotify task later publishes the same list, then the fresh one.
@@ -1090,6 +1200,28 @@ static void clamp_page(size_t *page)
     }
 }
 
+// A preloaded cover for another page changes nothing on screen, so only a
+// cover of the shown page asks for a redraw.
+static bool take_covers(void)
+{
+    bool render = false;
+    bop_cover_t *cover = NULL;
+    while (bop_cover_receive(&cover)) {
+        render = render || entry_is_shown(cover->album_id);
+        store_cover(cover);
+    }
+    return render;
+}
+
+static void cover_pickup_timer(lv_timer_t *timer)
+{
+    (void)timer;
+    if (view.visible && take_covers()) {
+        render_page();
+        prune_covers();
+    }
+}
+
 void bop_library_view_update(const bop_library_view_playback_t *playback)
 {
     if (view.root == NULL || playback == NULL) {
@@ -1105,27 +1237,32 @@ void bop_library_view_update(const bop_library_view_playback_t *playback)
         render = true;
     }
     bool playback_available = playback->available;
+    bool list_changed = false;
     if (bop_spotify_get_library_generation() != view.library_generation
         && bop_spotify_get_library(view.library)) {
         view.library_generation = view.library->generation;
         rebuild_home();
-        render = true;
+        list_changed = true;
     }
     if (bop_spotify_get_artist_albums_generation() != view.artist_generation
         && bop_spotify_get_artist_albums(view.incoming)) {
         view.artist_generation = view.incoming->generation;
-        render = take_artist_list() || render;
+        list_changed = take_artist_list() || list_changed;
     }
+    render = render || list_changed;
     if (render) {
         clamp_page(shown_page());
     }
-    // A preloaded cover for another page changes nothing on screen, so only a
-    // cover of the shown page asks for a redraw.
-    bop_cover_t *cover = NULL;
-    while (bop_cover_receive(&cover)) {
-        render = render || entry_is_shown(cover->album_id);
-        store_cover(cover);
+    // A changed list may put another album under the held finger. And the
+    // status screen takes a long press without a release, so a sign whose
+    // finger is gone hides here.
+    lv_indev_t *input = lv_indev_get_next(NULL);
+    if (view.restart_tile >= 0
+        && (list_changed || input == NULL
+            || lv_indev_get_state(input) != LV_INDEV_STATE_PRESSED)) {
+        hide_restart_sign();
     }
+    render = take_covers() || render;
     if (render) {
         render_page();
         prune_covers();

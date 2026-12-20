@@ -41,3 +41,9 @@ uint32_t bop_cache_artist_age(const char *artist_id);
 // Picture pixels are stored exactly as drawn, so a load is one flash read.
 bool bop_cache_load_cover(const char *id, uint8_t *pixels, size_t size);
 void bop_cache_store_cover(const char *id, const uint8_t *pixels, size_t size);
+// True when the flash or the SD card holds a picture under this ID. It reads
+// no pixels, so the background preload can skip stored pictures quickly.
+bool bop_cache_has_cover(const char *id);
+// True when a new picture would take a free flash slot or room on the SD card
+// instead of pushing out a stored one.
+bool bop_cache_cover_has_room(void);

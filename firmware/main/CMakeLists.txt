@@ -10,6 +10,7 @@ idf_component_register(
         "power.c"
         "provisioning/dns_hijack.c"
         "provisioning/portal.c"
+        "resume.c"
         "screenshot.c"
         "sdcard.c"
         "spotify/json_stream.c"

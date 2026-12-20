@@ -4,6 +4,7 @@
 #include "art.h"
 
 #include <math.h>
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,6 +17,7 @@
 #include "freertos/semphr.h"
 #include "jpeg_decoder.h"
 #include "../cache.h"
+#include "../power.h"
 #include "../wifi.h"
 
 #define ART_DOWNLOAD_CAPACITY (1024 * 1024)
@@ -29,6 +31,21 @@
 #define COVER_PIXEL_BYTES ((size_t)BOP_COVER_SIZE * BOP_COVER_SIZE * sizeof(uint16_t))
 // One page of four covers plus the next page fits each queue.
 #define COVER_QUEUE_LENGTH 8
+// A cache write takes up to most of a second, longer than a download. A
+// cover the grid asked for is therefore stored only once no further cover
+// waits, so a page of new covers shows without waiting for the flash.
+#define PENDING_STORE_CAPACITY 8
+#define PENDING_STORE_WAIT_MS 100
+// While nobody uses Bop, the art task downloads every cover of the library
+// and of the followed artists' albums into the cache, so a later page shows
+// at once. On battery it goes slower, so the radio sleeps in between. After a
+// whole pass it waits half an hour, then looks for new albums again.
+#define PREFETCH_GAP_USB_MS 1000
+#define PREFETCH_GAP_BATTERY_MS 5000
+#define PREFETCH_PASS_PAUSE_US (30LL * 60 * 1000000)
+// Entries checked per step, so a long pass of stored covers never keeps a
+// request from the grid waiting.
+#define PREFETCH_CHECK_BUDGET 32
 
 static const char *TAG = "bop_art";
 static QueueHandle_t art_result_queue;
@@ -588,23 +605,109 @@ static void publish_cover(bop_cover_t *cover)
     }
 }
 
-// A cached picture is stored exactly as drawn, corners included, so it needs
-// one flash read and no network or decoder.
-static bop_cover_t *load_cached_cover(const char *album_id)
+// Covers that the grid already has and the cache does not yet: their pixels
+// in PSRAM, oldest first. Only the art task touches them.
+typedef struct {
+    char album_id[BOP_ALBUM_ID_CAPACITY];
+    uint8_t *pixels;
+} pending_store_t;
+
+static pending_store_t pending_stores[PENDING_STORE_CAPACITY];
+static size_t pending_store_count;
+
+static int find_pending_store(const char *album_id)
+{
+    for (size_t index = 0; index < pending_store_count; ++index) {
+        if (strcmp(pending_stores[index].album_id, album_id) == 0) {
+            return (int)index;
+        }
+    }
+    return -1;
+}
+
+static void store_oldest_pending(void)
+{
+    if (pending_store_count == 0) {
+        return;
+    }
+    pending_store_t store = pending_stores[0];
+    memmove(
+        &pending_stores[0],
+        &pending_stores[1],
+        (pending_store_count - 1) * sizeof(pending_stores[0]));
+    --pending_store_count;
+    bop_cache_store_cover(store.album_id, store.pixels, COVER_PIXEL_BYTES);
+    free(store.pixels);
+}
+
+// Takes ownership of `pixels`.
+static void defer_store(const char *album_id, uint8_t *pixels)
+{
+    if (pending_store_count == PENDING_STORE_CAPACITY) {
+        store_oldest_pending();
+    }
+    pending_store_t *store = &pending_stores[pending_store_count++];
+    strlcpy(store->album_id, album_id, sizeof(store->album_id));
+    store->pixels = pixels;
+}
+
+static bop_cover_t *new_cover(const char *album_id)
 {
     bop_cover_t *cover = calloc(1, sizeof(*cover));
     if (cover == NULL) {
         return NULL;
     }
     cover->pixels = heap_caps_malloc(COVER_PIXEL_BYTES, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-    if (cover->pixels == NULL
-        || !bop_cache_load_cover(album_id, cover->pixels, COVER_PIXEL_BYTES)) {
-        bop_cover_free(cover);
+    if (cover->pixels == NULL) {
+        free(cover);
         return NULL;
     }
     describe_rgb565_image(&cover->image, cover->pixels, BOP_COVER_SIZE);
     strlcpy(cover->album_id, album_id, sizeof(cover->album_id));
     return cover;
+}
+
+// A cached picture is stored exactly as drawn, corners included, so it needs
+// one flash read and no network or decoder. A picture still waiting for its
+// cache write comes from PSRAM.
+static bop_cover_t *load_cached_cover(const char *album_id)
+{
+    bop_cover_t *cover = new_cover(album_id);
+    if (cover == NULL) {
+        return NULL;
+    }
+    int pending = find_pending_store(album_id);
+    if (pending >= 0) {
+        memcpy(cover->pixels, pending_stores[pending].pixels, COVER_PIXEL_BYTES);
+        return cover;
+    }
+    if (!bop_cache_load_cover(album_id, cover->pixels, COVER_PIXEL_BYTES)) {
+        bop_cover_free(cover);
+        return NULL;
+    }
+    return cover;
+}
+
+static esp_err_t fetch_cover(
+    const char *album_id, const char *url, bop_cover_shape_t shape, bop_cover_t **cover)
+{
+    uint8_t *jpeg = NULL;
+    size_t jpeg_size = 0;
+    int64_t started_us = esp_timer_get_time();
+    esp_err_t error = download_jpeg(url, &jpeg, &jpeg_size);
+    int64_t downloaded_us = esp_timer_get_time();
+    if (error == ESP_OK) {
+        error = decode_cover(jpeg, jpeg_size, album_id, shape, cover);
+        // The split shows whether the network or the decoder sets the pace.
+        ESP_LOGI(
+            TAG,
+            "Cover: %u KB downloaded in %u ms, decoded in %u ms",
+            (unsigned)(jpeg_size / 1024),
+            (unsigned)((downloaded_us - started_us) / 1000),
+            (unsigned)((esp_timer_get_time() - downloaded_us) / 1000));
+    }
+    free(jpeg);
+    return error;
 }
 
 static void load_cover(const cover_request_t *request)
@@ -619,40 +722,172 @@ static void load_cover(const cover_request_t *request)
         // would fail at DNS, so the request waits for the next ask instead.
         return;
     }
-    uint8_t *jpeg = NULL;
-    size_t jpeg_size = 0;
-    int64_t started_us = esp_timer_get_time();
-    esp_err_t error = download_jpeg(request->url, &jpeg, &jpeg_size);
-    int64_t downloaded_us = esp_timer_get_time();
     bop_cover_t *cover = NULL;
-    if (error == ESP_OK) {
-        error = decode_cover(jpeg, jpeg_size, request->album_id, request->shape, &cover);
-        // The split shows whether the network or the decoder sets the pace.
-        ESP_LOGI(
-            TAG,
-            "Cover: %u KB downloaded in %u ms, decoded in %u ms",
-            (unsigned)(jpeg_size / 1024),
-            (unsigned)((downloaded_us - started_us) / 1000),
-            (unsigned)((esp_timer_get_time() - downloaded_us) / 1000));
-    }
-    free(jpeg);
+    esp_err_t error = fetch_cover(request->album_id, request->url, request->shape, &cover);
     if (error != ESP_OK) {
         // The UI asks again when the page shows the album again.
         ESP_LOGW(TAG, "Album cover failed: %s", esp_err_to_name(error));
         return;
     }
-    // The UI owns and frees a cover it receives, and a flash write takes most
-    // of a second. The cache therefore writes from a copy, after the UI already
-    // has the picture.
+    // The UI owns and frees a cover it receives. The cache therefore writes
+    // from a copy, after the UI has the picture and no other cover waits.
     uint8_t *copy = heap_caps_malloc(COVER_PIXEL_BYTES, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (copy != NULL) {
         memcpy(copy, cover->pixels, COVER_PIXEL_BYTES);
     }
     publish_cover(cover);
     if (copy != NULL) {
-        bop_cache_store_cover(request->album_id, copy, COVER_PIXEL_BYTES);
-        free(copy);
+        defer_store(request->album_id, copy);
     }
+}
+
+// The background preload walks the library, and inside each followed artist
+// its stored album list, the same lists the grid shows. In PSRAM.
+typedef struct {
+    bop_library_t library;
+    bop_artist_albums_t artist;
+    uint32_t library_generation;
+    size_t library_index;
+    size_t artist_index;
+    bool entry_checked;
+    bool artist_loaded;
+    // Zero while a pass runs, else when the last pass ended.
+    int64_t pass_done_us;
+    int64_t last_download_us;
+    unsigned stored;
+} cover_prefetch_t;
+
+static cover_prefetch_t *prefetch;
+// Set by the UI while the screen sleeps, which is when nobody uses Bop.
+static atomic_bool device_idle;
+
+void bop_art_set_device_idle(bool idle)
+{
+    atomic_store(&device_idle, idle);
+}
+
+static void restart_prefetch_pass(void)
+{
+    prefetch->library_index = 0;
+    prefetch->artist_index = 0;
+    prefetch->entry_checked = false;
+    prefetch->artist_loaded = false;
+    prefetch->pass_done_us = 0;
+    prefetch->stored = 0;
+}
+
+static void finish_prefetch_pass(const char *reason)
+{
+    prefetch->pass_done_us = esp_timer_get_time();
+    ESP_LOGI(TAG, "Cover preload %s; %u pictures stored", reason, prefetch->stored);
+}
+
+static bool cover_is_missing(const bop_library_entry_t *entry)
+{
+    return entry->cover_url[0] != '\0'
+        && find_pending_store(entry->id) < 0
+        && !bop_cache_has_cover(entry->id);
+}
+
+// Finds the next entry whose picture neither the cache nor a pending write
+// holds. False when the check budget ran out, or the pass is over.
+static bool next_missing_cover(bop_library_entry_t *found, bop_cover_shape_t *shape)
+{
+    for (int checks = 0; checks < PREFETCH_CHECK_BUDGET;) {
+        if (prefetch->library_index >= prefetch->library.count) {
+            finish_prefetch_pass("pass done");
+            return false;
+        }
+        const bop_library_entry_t *entry = &prefetch->library.entries[prefetch->library_index];
+        bool artist = entry->kind == BOP_LIBRARY_ENTRY_ARTIST;
+        if (!prefetch->entry_checked) {
+            prefetch->entry_checked = true;
+            ++checks;
+            if (cover_is_missing(entry)) {
+                *found = *entry;
+                *shape = artist ? BOP_COVER_SHAPE_CIRCLE : BOP_COVER_SHAPE_ROUNDED;
+                return true;
+            }
+            continue;
+        }
+        if (artist && !prefetch->artist_loaded) {
+            prefetch->artist_loaded = true;
+            prefetch->artist_index = 0;
+            ++checks;
+            if (!bop_cache_load_artist(entry->id, &prefetch->artist)) {
+                prefetch->artist.count = 0;
+            }
+        }
+        if (artist && prefetch->artist_index < prefetch->artist.count) {
+            const bop_library_entry_t *album = &prefetch->artist.entries[prefetch->artist_index++];
+            ++checks;
+            if (cover_is_missing(album)) {
+                *found = *album;
+                *shape = BOP_COVER_SHAPE_ROUNDED;
+                return true;
+            }
+            continue;
+        }
+        ++prefetch->library_index;
+        prefetch->entry_checked = false;
+        prefetch->artist_loaded = false;
+    }
+    return false;
+}
+
+// One step of the background preload. True when it did work, so the art task
+// looks for the next step without its idle wait.
+static bool prefetch_cover_step(void)
+{
+    int64_t now = esp_timer_get_time();
+    int64_t gap_us = (int64_t)(bop_power_on_battery() ? PREFETCH_GAP_BATTERY_MS
+                                                      : PREFETCH_GAP_USB_MS) * 1000;
+    if (!atomic_load(&device_idle) || !bop_wifi_is_connected()
+        || now - (prefetch != NULL ? prefetch->last_download_us : 0) < gap_us) {
+        return false;
+    }
+    if (prefetch == NULL) {
+        prefetch = heap_caps_calloc(1, sizeof(*prefetch), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+        if (prefetch == NULL) {
+            return false;
+        }
+    }
+    uint32_t generation = bop_spotify_get_library_generation();
+    if (generation != prefetch->library_generation) {
+        // A changed library may hold new albums, so a new pass starts.
+        if (!bop_spotify_get_library(&prefetch->library)) {
+            return false;
+        }
+        prefetch->library_generation = generation;
+        restart_prefetch_pass();
+    }
+    if (prefetch->pass_done_us != 0) {
+        if (now - prefetch->pass_done_us < PREFETCH_PASS_PAUSE_US) {
+            return false;
+        }
+        restart_prefetch_pass();
+    }
+    bop_library_entry_t entry;
+    bop_cover_shape_t shape = BOP_COVER_SHAPE_ROUNDED;
+    if (!next_missing_cover(&entry, &shape)) {
+        return prefetch->pass_done_us == 0;
+    }
+    // A full cache would push out a stored picture for this one.
+    if (!bop_cache_cover_has_room()) {
+        finish_prefetch_pass("stopped, the cache is full");
+        return false;
+    }
+    prefetch->last_download_us = now;
+    bop_cover_t *cover = NULL;
+    if (fetch_cover(entry.id, entry.cover_url, shape, &cover) != ESP_OK) {
+        // The grid asks for it again when it shows the album.
+        ESP_LOGW(TAG, "Cover preload skipped a picture");
+        return true;
+    }
+    bop_cache_store_cover(entry.id, cover->pixels, COVER_PIXEL_BYTES);
+    bop_cover_free(cover);
+    ++prefetch->stored;
+    return true;
 }
 
 bool bop_cover_request(const char *album_id, const char *url, bop_cover_shape_t shape)
@@ -681,6 +916,7 @@ static void art_task(void *argument)
     (void)argument;
     char attempted_track[BOP_TRACK_ID_CAPACITY] = {0};
     int64_t retry_after = 0;
+    bool prefetch_busy = false;
 
     for (;;) {
         playback_state_t state = {0};
@@ -695,11 +931,20 @@ static void art_task(void *argument)
             && now < retry_after;
         if (!have_track || already_cached || retry_blocked) {
             // Covers load only while the now-playing art has nothing to do,
-            // and the wait for a cover request is the idle delay.
+            // and the wait for a cover request is the idle delay. A request
+            // from the grid goes first, then the deferred cache writes, then
+            // the background preload.
+            TickType_t wait = prefetch_busy ? 0
+                : pending_store_count > 0 ? pdMS_TO_TICKS(PENDING_STORE_WAIT_MS)
+                : pdMS_TO_TICKS(ART_IDLE_WAIT_MS);
             cover_request_t request;
-            if (xQueueReceive(cover_request_queue, &request, pdMS_TO_TICKS(ART_IDLE_WAIT_MS))
-                == pdTRUE) {
+            prefetch_busy = false;
+            if (xQueueReceive(cover_request_queue, &request, wait) == pdTRUE) {
                 load_cover(&request);
+            } else if (pending_store_count > 0) {
+                store_oldest_pending();
+            } else if (prefetch_cover_step()) {
+                prefetch_busy = true;
             } else {
                 close_idle_image_client();
             }

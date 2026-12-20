@@ -48,6 +48,38 @@ menu "Bop"
             saved network again, so a router that was only off comes back
             without help.
 
+    config BOP_MAX_VOLUME
+        int "Highest volume in percent that Bop allows"
+        default 100
+        range 10 100
+        help
+            The volume drag stops here, and when a poll finds the Spotify
+            device louder, for example after a turn of the speaker's own knob
+            or a change in another Spotify app, Bop turns it back down to
+            this value. 100 sets no limit. Set it for one board in the
+            untracked file firmware/sdkconfig.local.defaults.
+
+    config BOP_POWER_OFF_MINUTES
+        int "Minutes without use before Bop turns itself off on battery"
+        default 15
+        range 0 240
+        help
+            On battery, Bop switches the board off through the AXP2101 when
+            nobody touched or moved it and no music played for this long.
+            The power button turns it on again. Zero keeps Bop on while it
+            runs on battery. BOP_POWER_OFF_USB_MINUTES sets the time on USB
+            power.
+
+    config BOP_POWER_OFF_USB_MINUTES
+        int "Minutes without use before Bop turns itself off on USB power"
+        default 90
+        range 0 1440
+        help
+            The same as BOP_POWER_OFF_MINUTES while the board runs on USB
+            power, longer because no battery drains. The battery keeps
+            charging while the board is off. Zero keeps Bop on while it runs
+            on USB power.
+
     config BOP_SCREEN_ROTATION
         bool "Turn the screen with the board"
         default y

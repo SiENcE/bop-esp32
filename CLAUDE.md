@@ -52,7 +52,10 @@ use `mise run build-perf`, `flash-perf`, and `monitor-perf`.
 the other defaults when it exists. It holds settings of one board, such as
 `CONFIG_BOP_TIMEZONE` (Kconfig in `firmware/main/Kconfig.projbuild`, default
 `UTC0`) and `CONFIG_BOP_WIFI_COUNTRY` (default empty: world-safe mode, which
-scans 2.4 GHz channels 1 to 11 only). Defaults reach only options that `firmware/sdkconfig` lacks, so delete
+scans 2.4 GHz channels 1 to 11 only), `CONFIG_BOP_MAX_VOLUME` (default 100,
+no limit), `CONFIG_BOP_POWER_OFF_MINUTES` (default 15, on battery), and
+`CONFIG_BOP_POWER_OFF_USB_MINUTES` (default 90, on USB; zero keeps Bop on).
+Defaults reach only options that `firmware/sdkconfig` lacks, so delete
 that file after a change.
 
 Set `BOP_PORT` when more than one Espressif board is connected. Set
@@ -207,7 +210,15 @@ counters. These lists stream through `spotify/json_stream.c` instead of the
 fixed response buffer, because a saved album arrives with its whole track
 list. The response sink receives only HTTP 200 bodies. The grid asks the art
 task for 172-pixel pictures with `bop_cover_request`, and the art task serves
-them only while the now-playing art is idle. An album tap enqueues
+them only while the now-playing art is idle. A downloaded cover reaches the
+grid first; its cache write waits in `pending_stores` until no request waits,
+because a flash write takes longer than a download. While the screen sleeps
+(`bop_art_set_device_idle`), `prefetch_cover_step` walks the library and every
+stored artist list and downloads each missing cover into the cache, one every
+second on USB and every 5 s on battery, only while `bop_cache_cover_has_room`
+(a free flash slot or room on the SD card), and again half an hour after a
+pass. `cover_pickup_timer` in `library_view.c` takes finished covers every
+30 ms instead of on the 250 ms UI tick. An album tap enqueues
 `SPOTIFY_COMMAND_PLAY_ALBUM` through `bop_spotify_enqueue_play_album`, which
 shares the cooldown gate with `bop_spotify_enqueue_command`. Its result returns
 through the normal result queue and is handled apart from tap feedback. The
@@ -221,6 +232,33 @@ application in `partitions.csv` and reaches the end of the 16 MB flash. The
 application partition stays 8 MB, because `deprovision.py` checks that size
 on the board. It holds no credential, and `startup_task`
 erases it whenever the board starts without complete credentials.
+
+An album plays on from where it stopped, because children's audio plays tell
+one story across many tracks. After each successful poll the client task
+passes the snapshot to `bop_resume_observe` (`resume.c`), which keeps the
+place of the last 16 albums played from an album context: the track position
+on disc 1 (Spotify counts the offset across discs, and the poll names only
+the number within one), else the album's own track ID from
+`item.linked_from`, and the progress minus 3 s. Within 15 s of a track's end
+the place is the next track. The places are one blob in the NVS namespace
+`bop_resume`, written at most once a minute while a track plays and at once on
+a track change or stop. `send_play_album` builds the offset from the place,
+and starts the album from the top when Spotify refuses it, or when no poll
+shows the album within 20 s (`bop_resume_note_resumed`). A cover held still
+for 2 s shows a green round arrow, and lifting the finger then starts the
+album from the first track (`from_start`, which also forgets the place).
+
+`CONFIG_BOP_MAX_VOLUME` limits the volume. The drag stops there
+(`calculate_volume_target`), `bop_spotify_enqueue_volume` clamps to it, and
+`enforce_volume_limit` turns a device that a poll finds louder back down, at
+most every 30 s, and every 10 minutes after three corrections that did not
+hold. `update_power_off` in `ui.c` asks `bop_power_request_off` to switch the
+board off through the AXP2101 (register 0x10, bit 0) after
+`CONFIG_BOP_POWER_OFF_MINUTES` on battery, or `CONFIG_BOP_POWER_OFF_USB_MINUTES`
+on USB, without a touch, a move, or playback. A plug or unplug restarts the
+clock. The request names the power source it was timed for; the power task
+re-reads the source, cancels when it changed, and waits 3 s so the reason
+reaches the SD log. The power button starts the board again.
 
 `sdcard.c` owns the optional FAT32 microSD card. `app_main` calls
 `bop_sdcard_start` first: a log hook copies Bop lines and every warning and
@@ -342,7 +380,10 @@ functions. `test_sdcard.py` reads `sdcard.c`, `cache.c`, `app_main.c`, and
 `motion.c`, `ui.c`, and `library_view.c`. It carries the turn formulas of
 `flush_sideways` and `turn_touch` in Python and pins them in the C source. `test_wifi_setup.py` reads `app_main.c`, `portal.c`, `wifi.c`, `ui.c`,
 `screenshot.c`, `screenshot.h`, and `sdcard.c`, and runs `tools/logs.py`
-against a fake board. `test_backup.py` and `test_task_cancellation.py`
+against a fake board. `test_kid_care.py` reads `resume.c`, `spotify.c`,
+`ui.c`, `library_view.c`, `power.c`, and `Kconfig.projbuild`. It carries the
+place rule of `bop_resume_observe` in Python and pins it in the C source.
+`test_backup.py` and `test_task_cancellation.py`
 read `mise.toml` and assert on the task definitions. An edit to those files can
 turn the checks red even when the code is correct. Read the failing assertion,
 then decide whether the check or the code is wrong.
