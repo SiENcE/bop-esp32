@@ -77,9 +77,14 @@ description = "Save the current Bop screen as a PNG file"
 depends = ["setup"]
 run = "python tools/screenshot.py"
 
+[tasks.logs]
+description = "Copy the SD card logs from the board over USB; close the monitor first"
+depends = ["setup"]
+run = "python tools/logs.py"
+
 [tasks.test-host]
 description = "Run host-side task checks without a board"
-run = "python tools/test_task_cancellation.py && python tools/test_provision.py && python tools/test_portal.py && python tools/test_display_recovery.py && python tools/test_playback_feedback.py && python tools/test_deprovision.py && python tools/test_backup.py && python tools/test_screenshot.py && python tools/test_sdcard.py && python tools/test_offline.py && python tools/test_rotation.py"
+run = "python tools/test_task_cancellation.py && python tools/test_provision.py && python tools/test_portal.py && python tools/test_display_recovery.py && python tools/test_playback_feedback.py && python tools/test_deprovision.py && python tools/test_backup.py && python tools/test_screenshot.py && python tools/test_sdcard.py && python tools/test_offline.py && python tools/test_rotation.py && python tools/test_wifi_setup.py"
 
 [tasks.format]
 description = "Format the host tools with Ruff"

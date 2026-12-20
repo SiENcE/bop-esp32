@@ -31,6 +31,7 @@ mise run flash          # back up the factory image, then flash the firmware
 mise run flash -- --force   # flash without taking a backup; it warns and takes none
 mise run monitor        # open the serial monitor
 mise run screenshot -- shot.png   # save the live Bop screen as a PNG; close the monitor first
+mise run logs           # copy the SD card logs over USB to reports/logs; close the monitor first
 mise run test-host      # run every host check, no board necessary
 mise run format         # Ruff format over every Python file
 mise run format-check   # Ruff format check that changes no file
@@ -50,7 +51,8 @@ use `mise run build-perf`, `flash-perf`, and `monitor-perf`.
 `tools/run_idf.py` adds the untracked `firmware/sdkconfig.local.defaults` after
 the other defaults when it exists. It holds settings of one board, such as
 `CONFIG_BOP_TIMEZONE` (Kconfig in `firmware/main/Kconfig.projbuild`, default
-`UTC0`). Defaults reach only options that `firmware/sdkconfig` lacks, so delete
+`UTC0`) and `CONFIG_BOP_WIFI_COUNTRY` (default empty: world-safe mode, which
+scans 2.4 GHz channels 1 to 11 only). Defaults reach only options that `firmware/sdkconfig` lacks, so delete
 that file after a change.
 
 Set `BOP_PORT` when more than one Espressif board is connected. Set
@@ -89,6 +91,29 @@ before it reads credentials. It then selects one of three startup states:
   the USB provisioning command, `mise run provision`.
 - With complete credentials, Bop starts the current UI, WiFi, time sync, and
   Spotify tasks. The UI opens on the kid-mode album grid.
+
+A provisioned Bop has a fourth start, the **WiFi setup**. The `check_wifi`
+timer in `app_main.c` watches `bop_wifi_status_t`. When the station stays off
+its network for `CONFIG_BOP_WIFI_SETUP_AFTER_MINUTES` (5) with a fault a parent
+can fix (`bop_wifi_fault`: not found or refused), it calls
+`bop_portal_request_setup`. So does the long press on the status screen. That
+function sets an `RTC_NOINIT_ATTR` flag and restarts after 2.5 s, so the SD log
+keeps the reason. `bop_portal_take_setup_request` honors the flag only after a
+software reset. `app_main` then shows the portal screen instead of the UI and
+runs `wifi_setup_task`, which neither clears the cache nor the SD card, and
+restarts after `CONFIG_BOP_WIFI_SETUP_PORTAL_MINUTES` (10) without a phone on
+the AP. After the portal starts, `bop_portal_log_saved_network` compares the
+saved name with the portal scan and logs channel, signal, and security, or
+every network Bop hears. The portal stores a new network and restarts as before. The portal
+runs in its own start, never beside the player, because the player's memory
+leaves it no room.
+
+The status screen in `ui/ui.c` opens when a finger stays on the top-left
+72 x 72 pixels for 5 s. `update_status` polls the touch state from `ui_timer`
+instead of taking events, and calls `lv_indev_wait_release` before it opens, so
+the release starts no album. It shows the WiFi fault, network, signal, channel,
+address, country, counters, uptime, internal RAM, and firmware version, and
+hides when the screensaver comes.
 
 `provisioning/portal.c` owns AP preparation, network scanning, HTTP requests,
 and the embedded phone page. `provisioning/dns_hijack.c` owns the bounded DNS
@@ -277,6 +302,10 @@ easier.
   `WRITE_VERIFIED_FLASH_COMMAND` after the user approves. Nothing between the
   approval and the write is trusted.
 - `deprovision.py` needs typed approvals, then erases NVS and reads it back.
+- `logs.py` (`mise run logs`) only reads. `BOP_USB_READ_LOG_COMMAND` returns
+  one 8 KB piece of `bop/log.txt` or `log1.txt` to `log9.txt` with the file
+  size, and `send_log_chunk` never logs, because a line would land in the
+  file being read. The logs name tracks, so they go to the ignored `reports/`.
 - `leak_scan.py` scans the tracked files and the whole history, and writes its
   findings to `reports/secrets`. Run it before you publish anything.
 
@@ -311,7 +340,9 @@ functions. `test_sdcard.py` reads `sdcard.c`, `cache.c`, `app_main.c`, and
 `sdkconfig.defaults`. `test_offline.py` reads `ui.c`, `spotify.c`, `cache.c`,
 `library_view.c`, and `partitions.csv`. `test_rotation.py` reads `app_main.c`,
 `motion.c`, `ui.c`, and `library_view.c`. It carries the turn formulas of
-`flush_sideways` and `turn_touch` in Python and pins them in the C source. `test_backup.py` and `test_task_cancellation.py`
+`flush_sideways` and `turn_touch` in Python and pins them in the C source. `test_wifi_setup.py` reads `app_main.c`, `portal.c`, `wifi.c`, `ui.c`,
+`screenshot.c`, `screenshot.h`, and `sdcard.c`, and runs `tools/logs.py`
+against a fake board. `test_backup.py` and `test_task_cancellation.py`
 read `mise.toml` and assert on the task definitions. An edit to those files can
 turn the checks red even when the code is correct. Read the failing assertion,
 then decide whether the check or the code is wrong.

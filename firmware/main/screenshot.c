@@ -18,6 +18,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "screenshot.h"
+#include "sdcard.h"
 #include "spotify/spotify.h"
 
 #define BOP_SCREENSHOT_WIDTH 368U
@@ -319,6 +320,33 @@ static void log_usb_rejection(uint8_t status)
     }
 }
 
+// The answer to a log request. A missing card or file is a normal answer, so
+// nothing here logs: a line written now would land in the file being read.
+static bool send_log_chunk(uint8_t index, uint32_t offset)
+{
+    uint8_t *answer = heap_caps_malloc(4 + BOP_USB_LOG_CHUNK_SIZE, MALLOC_CAP_SPIRAM);
+    if (answer == NULL) {
+        return send_usb_response(BOP_USB_STATUS_STORAGE, NULL, 0);
+    }
+    size_t length = 0;
+    uint32_t file_size = 0;
+    esp_err_t error = bop_sdcard_read_log(
+        index, offset, answer + 4, BOP_USB_LOG_CHUNK_SIZE, &length, &file_size);
+    bool sent;
+    if (error == ESP_OK) {
+        write_uint32_le(answer, file_size);
+        sent = send_usb_response(BOP_USB_STATUS_OK, answer, 4 + length);
+    } else if (error == ESP_ERR_NOT_FOUND) {
+        sent = send_usb_response(BOP_USB_STATUS_NOT_FOUND, NULL, 0);
+    } else if (error == ESP_ERR_INVALID_SIZE || error == ESP_ERR_INVALID_ARG) {
+        sent = send_usb_response(BOP_USB_STATUS_INVALID_LENGTH, NULL, 0);
+    } else {
+        sent = send_usb_response(BOP_USB_STATUS_STORAGE, NULL, 0);
+    }
+    heap_caps_free(answer);
+    return sent;
+}
+
 static void handle_usb_protocol(void)
 {
     uint8_t frame[BOP_USB_HEADER_SIZE + BOP_USB_MAX_PAYLOAD_SIZE];
@@ -361,13 +389,23 @@ static void handle_usb_protocol(void)
         status = BOP_USB_STATUS_INVALID_LENGTH;
         goto respond;
     }
-    if (command != BOP_USB_QUERY_COMMAND && command != BOP_USB_STORE_SPOTIFY_COMMAND) {
+    if (command == BOP_USB_READ_LOG_COMMAND && payload_size != BOP_USB_READ_LOG_REQUEST_SIZE) {
+        status = BOP_USB_STATUS_INVALID_LENGTH;
+        goto respond;
+    }
+    if (command != BOP_USB_QUERY_COMMAND && command != BOP_USB_STORE_SPOTIFY_COMMAND
+        && command != BOP_USB_READ_LOG_COMMAND) {
         status = BOP_USB_STATUS_UNSUPPORTED_COMMAND;
         goto respond;
     }
     if (read_uint32_le(&frame[12])
         != (payload_size == 0 ? 0 : esp_crc32_le(0, &frame[BOP_USB_HEADER_SIZE], payload_size))) {
         status = BOP_USB_STATUS_INTEGRITY;
+        goto respond;
+    }
+
+    if (command == BOP_USB_READ_LOG_COMMAND) {
+        status = BOP_USB_STATUS_OK;
         goto respond;
     }
 
@@ -418,7 +456,10 @@ static void handle_usb_protocol(void)
 
 respond:
     bool response_sent;
-    if (status == BOP_USB_STATUS_OK && command == BOP_USB_QUERY_COMMAND) {
+    if (status == BOP_USB_STATUS_OK && command == BOP_USB_READ_LOG_COMMAND) {
+        response_sent = send_log_chunk(
+            frame[BOP_USB_HEADER_SIZE], read_uint32_le(&frame[BOP_USB_HEADER_SIZE + 1]));
+    } else if (status == BOP_USB_STATUS_OK && command == BOP_USB_QUERY_COMMAND) {
         response_sent = send_usb_response(status, state_payload, payload_size);
     } else {
         response_sent = send_usb_response(status, NULL, 0);
