@@ -17,6 +17,8 @@
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_lvgl_port.h"
+#include "esp_system.h"
+#include "esp_timer.h"
 #include "esp_lvgl_port_touch.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -42,6 +44,14 @@
 #define CO5300_QSPI_NOP 0x02000000
 // The motion task already waits half a second before it reports a turn.
 #define ORIENTATION_CHECK_MS 250
+// The saved network gets this many minutes before Bop opens the WiFi setup,
+// and the setup this many minutes without a phone before Bop tries again.
+#define WIFI_SETUP_AFTER_US ((int64_t)CONFIG_BOP_WIFI_SETUP_AFTER_MINUTES * 60 * 1000000)
+#define WIFI_SETUP_PORTAL_US ((int64_t)CONFIG_BOP_WIFI_SETUP_PORTAL_MINUTES * 60 * 1000000)
+#define WIFI_CHECK_PERIOD_US (30LL * 1000000)
+#define WIFI_SETUP_POLL_MS 5000
+// Longer than the two-second period of the SD card log writer.
+#define LOG_FLUSH_WAIT_MS 2500
 // A quarter turn changes the shape of a chunk, so it cannot turn in place. It
 // goes to the panel in strips through this DMA buffer of 4 KB, which internal
 // RAM can spare, where a second full chunk of 36.8 KB would starve TLS.
@@ -60,6 +70,7 @@ static bop_orientation_t screen_orientation = BOP_ORIENTATION_UPRIGHT;
 static bool landscape_ready;
 static uint16_t *turn_buffer;
 static lv_indev_t *touch_input;
+static esp_timer_handle_t wifi_check_timer;
 
 static lv_obj_t *prepare_setup_screen(void)
 {
@@ -242,6 +253,78 @@ static void startup_task(void *argument)
         ESP_LOGE(TAG, "Startup screen update failed: %s", esp_err_to_name(display_error));
     }
     vTaskDelete(NULL);
+}
+
+// A network that is gone or refuses the password stays that way until a parent
+// acts, and before this check the only way back was a full deprovisioning. A
+// router that is only off for a while also lands here; the setup then gives up
+// after its own timeout and Bop tries the saved network again.
+static void check_wifi(void *argument)
+{
+    (void)argument;
+    bop_wifi_status_t status;
+    bop_wifi_get_status(&status);
+    if (status.connected || status.offline_since_us == 0) {
+        return;
+    }
+    const bop_wifi_fault_t fault = bop_wifi_fault(status.last_reason);
+    if (fault != BOP_WIFI_FAULT_NOT_FOUND && fault != BOP_WIFI_FAULT_REFUSED) {
+        return;
+    }
+    if (esp_timer_get_time() - status.offline_since_us < WIFI_SETUP_AFTER_US) {
+        return;
+    }
+    bop_portal_request_setup(bop_wifi_reason_text(status.last_reason));
+}
+
+static void start_wifi_check(void)
+{
+    if (CONFIG_BOP_WIFI_SETUP_AFTER_MINUTES == 0) {
+        return;
+    }
+    const esp_timer_create_args_t arguments = {
+        .callback = check_wifi,
+        .name = "bop_wifi_check",
+    };
+    esp_err_t error = esp_timer_create(&arguments, &wifi_check_timer);
+    if (error == ESP_OK) {
+        error = esp_timer_start_periodic(wifi_check_timer, WIFI_CHECK_PERIOD_US);
+    }
+    if (error != ESP_OK) {
+        ESP_LOGW(TAG, "WiFi setup fallback is unavailable: %s", esp_err_to_name(error));
+    }
+}
+
+// The portal of a provisioned Bop. It stores a new network and restarts by
+// itself. Without a phone it gives up after a while, so a router that was only
+// off is found again by the normal start.
+static void wifi_setup_task(void *argument)
+{
+    (void)argument;
+    esp_err_t error = bop_portal_start(&portal_configuration);
+    if (error != ESP_OK) {
+        ESP_LOGE(TAG, "WiFi setup start failed: %s", esp_err_to_name(error));
+        show_placeholder("WiFi setup failed.\nRestarting...");
+        vTaskDelay(pdMS_TO_TICKS(LOG_FLUSH_WAIT_MS));
+        esp_restart();
+    }
+    // The portal scanned at its start, so the log can say why the saved
+    // network failed: a name that differs, a changed security, or silence.
+    bop_portal_log_saved_network(credentials.wifi_ssid, credentials.wifi_password[0] != '\0');
+    int64_t idle_since = esp_timer_get_time();
+    for (;;) {
+        vTaskDelay(pdMS_TO_TICKS(WIFI_SETUP_POLL_MS));
+        const int64_t now = esp_timer_get_time();
+        if (bop_portal_client_count() > 0) {
+            idle_since = now;
+            continue;
+        }
+        if (now - idle_since >= WIFI_SETUP_PORTAL_US) {
+            ESP_LOGI(TAG, "No phone joined the WiFi setup; trying the saved network again");
+            vTaskDelay(pdMS_TO_TICKS(LOG_FLUSH_WAIT_MS));
+            esp_restart();
+        }
+    }
 }
 
 static void round_display_area(lv_event_t *event)
@@ -593,13 +676,25 @@ void app_main(void)
     }
     const bool provisioned = credentials_error == ESP_OK
         && provision_state == BOP_PROVISION_COMPLETE;
+    // A provisioned Bop that asked for the WiFi setup before its restart runs
+    // the portal instead of the player. The Spotify values and the cache stay.
+    bool wifi_setup = provisioned && bop_portal_take_setup_request();
+    if (wifi_setup) {
+        esp_err_t prepare_error = bop_portal_prepare(&portal_configuration);
+        if (prepare_error != ESP_OK) {
+            ESP_LOGE(TAG, "WiFi setup preparation failed: %s", esp_err_to_name(prepare_error));
+            wifi_setup = false;
+        }
+    }
 
     if (!bsp_display_lock(0)) {
         ESP_LOGE(TAG, "LVGL lock failed");
         return;
     }
     esp_err_t ui_error = ESP_OK;
-    if (provisioned) {
+    if (wifi_setup) {
+        create_portal_screen(&portal_configuration);
+    } else if (provisioned) {
         ui_error = bop_ui_start();
         // Only the player and the grid have a landscape layout.
         landscape_ready = ui_error == ESP_OK && turn_buffer != NULL;
@@ -641,9 +736,23 @@ void app_main(void)
             return;
         }
     }
+    // Only a provisioned Bop sets wifi_setup, so this setup keeps its Spotify
+    // values, and the cache and the SD card stay as they are.
+    if (wifi_setup) {
+        ESP_LOGI(TAG, "Starting the WiFi setup of a provisioned Bop");
+        if (xTaskCreatePinnedToCore(
+                wifi_setup_task, "bop_wifi_setup", 8192, NULL, 5, NULL, SPOTIFY_TASK_CORE)
+            != pdPASS) {
+            ESP_LOGE(TAG, "WiFi setup task creation failed");
+        }
+        return;
+    }
     if (xTaskCreatePinnedToCore(
             startup_task, "bop_startup", 16384, &credentials, 5, NULL, SPOTIFY_TASK_CORE)
         != pdPASS) {
         ESP_LOGE(TAG, "Startup task creation failed");
+    }
+    if (provisioned) {
+        start_wifi_check();
     }
 }

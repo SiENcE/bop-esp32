@@ -4,6 +4,7 @@
 #include "wifi.h"
 
 #include <stdatomic.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "esp_check.h"
@@ -18,6 +19,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "power.h"
+#include "sdkconfig.h"
 
 #define WIFI_CONNECTED_BIT BIT0
 #define WIFI_DISCONNECTED_BIT BIT1
@@ -168,8 +170,13 @@ static void wifi_event(void *argument, esp_event_base_t event_base, int32_t even
     }
     if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
         const wifi_event_sta_disconnected_t *event = event_data;
+        const uint8_t reason = event == NULL ? 0 : event->reason;
         portENTER_CRITICAL(&status_lock);
         ++status.disconnects;
+        status.last_reason = reason;
+        if (status.offline_since_us == 0) {
+            status.offline_since_us = esp_timer_get_time();
+        }
         connected_generation = 0;
         associated_generation = 0;
         const uint32_t generation = active_generation;
@@ -180,8 +187,9 @@ static void wifi_event(void *argument, esp_event_base_t event_base, int32_t even
         if (reconnecting) {
             ESP_LOGW(
                 TAG,
-                "WiFi disconnected (reason %d); reconnecting",
-                event == NULL ? -1 : event->reason);
+                "WiFi disconnected (reason %d, %s); reconnecting",
+                event == NULL ? -1 : event->reason,
+                bop_wifi_reason_text(reason));
             request_connection(generation, true);
         } else {
             ESP_LOGI(TAG, "WiFi station disconnected");
@@ -195,6 +203,7 @@ static void wifi_event(void *argument, esp_event_base_t event_base, int32_t even
         if (current) {
             connected_generation = active_generation;
             ++status.connects;
+            status.offline_since_us = 0;
         }
         portEXIT_CRITICAL(&status_lock);
         if (current) {
@@ -232,6 +241,17 @@ static esp_err_t initialize_services(void)
     ESP_RETURN_ON_ERROR(esp_wifi_init(&initialization), TAG, "WiFi initialization failed");
     ESP_RETURN_ON_ERROR(
         esp_wifi_set_storage(WIFI_STORAGE_RAM), TAG, "WiFi RAM storage configuration failed");
+    // Without a country the driver stays in world-safe mode and scans channels
+    // 1 to 11 only, so a router on channel 12 or 13 is never found. 802.11d
+    // stays on, so an access point that names another country still wins.
+    if (CONFIG_BOP_WIFI_COUNTRY[0] != '\0') {
+        esp_err_t country_error = esp_wifi_set_country_code(CONFIG_BOP_WIFI_COUNTRY, true);
+        if (country_error == ESP_OK) {
+            ESP_LOGI(TAG, "WiFi country: %s", CONFIG_BOP_WIFI_COUNTRY);
+        } else {
+            ESP_LOGW(TAG, "WiFi country setting failed: %s", esp_err_to_name(country_error));
+        }
+    }
     power_save_mutex = xSemaphoreCreateMutex();
     awake_timer_mutex = xSemaphoreCreateMutex();
     if (power_save_mutex == NULL || awake_timer_mutex == NULL) {
@@ -353,6 +373,11 @@ static esp_err_t start_station_attempt(
         next_generation = next_generation_locked();
         active_generation = next_generation;
         reconnect_enabled = true;
+        // The search for this network starts now, unless it was already
+        // running for an earlier attempt.
+        if (status.offline_since_us == 0) {
+            status.offline_since_us = esp_timer_get_time();
+        }
         portEXIT_CRITICAL(&status_lock);
         if (!wifi_started) {
             error = esp_wifi_start();
@@ -538,6 +563,88 @@ void bop_wifi_get_status(bop_wifi_status_t *next_status)
     *next_status = status;
     portEXIT_CRITICAL(&status_lock);
     next_status->connected = bop_wifi_is_connected();
+}
+
+void bop_wifi_get_details(bop_wifi_details_t *details)
+{
+    if (details == NULL) {
+        return;
+    }
+    memset(details, 0, sizeof(*details));
+    if (initialization_result != ESP_OK) {
+        return;
+    }
+    wifi_config_t configuration;
+    if (esp_wifi_get_config(WIFI_IF_STA, &configuration) == ESP_OK) {
+        memcpy(details->ssid, configuration.sta.ssid, sizeof(details->ssid) - 1);
+    }
+    wifi_country_t country;
+    if (esp_wifi_get_country(&country) == ESP_OK) {
+        memcpy(details->country, country.cc, 2);
+    }
+    if (!bop_wifi_is_connected()) {
+        return;
+    }
+    wifi_ap_record_t access_point;
+    if (esp_wifi_sta_get_ap_info(&access_point) == ESP_OK) {
+        details->rssi = access_point.rssi;
+        details->channel = access_point.primary;
+    }
+    esp_netif_t *station = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
+    esp_netif_ip_info_t address;
+    if (station != NULL && esp_netif_get_ip_info(station, &address) == ESP_OK) {
+        snprintf(details->ip, sizeof(details->ip), IPSTR, IP2STR(&address.ip));
+    }
+}
+
+bop_wifi_fault_t bop_wifi_fault(uint8_t reason)
+{
+    switch (reason) {
+    case 0:
+        return BOP_WIFI_FAULT_NONE;
+    case WIFI_REASON_NO_AP_FOUND:
+    case WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY:
+    case WIFI_REASON_NO_AP_FOUND_IN_AUTHMODE_THRESHOLD:
+    case WIFI_REASON_NO_AP_FOUND_IN_RSSI_THRESHOLD:
+        return BOP_WIFI_FAULT_NOT_FOUND;
+    case WIFI_REASON_AUTH_FAIL:
+    case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:
+    case WIFI_REASON_HANDSHAKE_TIMEOUT:
+    case WIFI_REASON_MIC_FAILURE:
+        return BOP_WIFI_FAULT_REFUSED;
+    default:
+        return BOP_WIFI_FAULT_OTHER;
+    }
+}
+
+const char *bop_wifi_reason_text(uint8_t reason)
+{
+    switch (reason) {
+    case 0:
+        return "no disconnect yet";
+    case WIFI_REASON_NO_AP_FOUND:
+        return "network not found";
+    case WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY:
+    case WIFI_REASON_NO_AP_FOUND_IN_AUTHMODE_THRESHOLD:
+        return "network security not supported";
+    case WIFI_REASON_NO_AP_FOUND_IN_RSSI_THRESHOLD:
+        return "signal too weak";
+    case WIFI_REASON_AUTH_FAIL:
+    case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:
+    case WIFI_REASON_HANDSHAKE_TIMEOUT:
+    case WIFI_REASON_MIC_FAILURE:
+        return "password refused";
+    case WIFI_REASON_BEACON_TIMEOUT:
+        return "signal lost";
+    case WIFI_REASON_ASSOC_FAIL:
+    case WIFI_REASON_CONNECTION_FAIL:
+        return "router did not answer";
+    case WIFI_REASON_ASSOC_LEAVE:
+    case WIFI_REASON_AUTH_LEAVE:
+        return "router ended the connection";
+    default:
+        return "connection dropped";
+    }
 }
 
 bool bop_wifi_wait_connected(void)

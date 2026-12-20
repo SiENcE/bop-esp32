@@ -154,12 +154,39 @@ The grid and every artist still open from the flash memory, but playing,
 pausing, skipping, and volume need WiFi. A tap without WiFi shows a big WAIT
 and sends nothing. Once WiFi returns, the hints go away; tap again.
 
+Hold a finger still on the top-left corner of the screen for five seconds. The
+status screen opens and names the fault: `network not found`, `password
+refused`, or a passing drop, with the time since WiFi went away.
+
+When the network stays unfound or refuses the password for five minutes, Bop
+restarts into the **WiFi setup**: the captive portal with its QR code. The
+Spotify values, the album grid, and the SD card stay. Pick the network on the
+phone page and enter its password; Bop then restarts with the new values. With
+no phone on the setup network for ten minutes, Bop restarts and tries the
+saved network again, so a router that was only off comes back by itself. Hold
+the **Hold for WiFi setup** button on the status screen to open the setup at
+once. `CONFIG_BOP_WIFI_SETUP_AFTER_MINUTES` and
+`CONFIG_BOP_WIFI_SETUP_PORTAL_MINUTES` change the two times; zero minutes
+turns the automatic switch off.
+
 1. Make sure that the WiFi network is available.
 2. Make sure that the saved network name and password are correct.
-3. If the values are wrong, run `mise run deprovision`, then use the captive portal to save new values and run `mise run provision` again.
+3. If the values are wrong, use the WiFi setup above. `mise run deprovision`
+   and a new `mise run provision` are no longer necessary for a new network.
 
-`mise run provision` requires the legal agreement and a credential-free backup.
-Read [INSTALL.md](../INSTALL.md) before you provision again.
+### `network not found` on a router with one name for both bands
+
+Bop has a 2.4 GHz radio only; it never sees the 5 GHz half of a router. A
+router that shows one name for both bands works while its 2.4 GHz radio is on.
+
+1. Make sure that the 2.4 GHz radio of the router is on and broadcasts the same
+   name. Some routers switch it off at night or for power saving.
+2. Open the WiFi setup. Its phone page lists every network that Bop hears, with
+   its channel. If the home network is not in the list, Bop does not hear it.
+3. A router on channel 12 or 13 needs the country of the board. Add
+   `CONFIG_BOP_WIFI_COUNTRY="DE"`, or your own country code, to
+   `firmware/sdkconfig.local.defaults`, delete `firmware/sdkconfig`, and run
+   `mise run flash`. Without it Bop scans channels 1 to 11 only.
 
 ## Time synchronization does not finish
 
@@ -392,8 +419,10 @@ when you have a valid backup. A restore overwrites all 16 MB of flash. Read
 4. Press Ctrl+C to stop the monitor.
 
 With a FAT32 microSD card in the board when it starts, Bop also writes the log
-to `bop/log.txt` on the card. `log1.txt` to `log9.txt` hold earlier runs. Read
-the card in a computer after you switch the board off. The card log keeps
+to `bop/log.txt` on the card. `log1.txt` to `log9.txt` hold earlier runs. Each
+start begins a new file. Run `mise run logs` to copy all of them over USB to
+`reports/logs/<time>/`, which git ignores; close the monitor first. You can
+also read the card in a computer after you switch the board off. The card log keeps
 Bop's lines and every warning and error, but not the informational lines of
 ESP-IDF. A crash report appears only on the serial port. Read
 [The microSD card is not used](#the-microsd-card-is-not-used) when the card

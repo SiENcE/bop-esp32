@@ -16,7 +16,9 @@ typedef struct {
     // Called on each press. Returns false when the press only wakes the
     // display, so it selects nothing.
     bool (*press)(void);
-    void (*select)(const char *album_id);
+    // A tap plays the album on from where it stopped. A cover held until the
+    // round arrow shows starts it from the first track, with from_start true.
+    void (*select)(const char *album_id, bool from_start);
     // Pauses or resumes, for a tap on the album that is already playing.
     void (*toggle)(void);
     // Returns to the now-playing screen.

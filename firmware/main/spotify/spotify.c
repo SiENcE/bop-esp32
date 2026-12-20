@@ -5,6 +5,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <stdatomic.h>
 #include <stdio.h>
@@ -25,6 +26,7 @@
 #include "mbedtls/platform_util.h"
 #include "json_stream.h"
 #include "../cache.h"
+#include "../resume.h"
 #include "../wifi.h"
 
 #define ACCESS_TOKEN_CAPACITY 2048
@@ -66,6 +68,12 @@
 #define ARTIST_ALBUM_PAGE_SIZE 10
 #define SPOTIFY_API_PREFIX "https://api.spotify.com/v1/"
 #define DEVICE_ID_CAPACITY 64
+// A device found above the volume limit is turned down at most this often.
+// One that ignores the command three times in a row is asked only every ten
+// minutes, so a deaf device cannot use up the rate limit.
+#define VOLUME_LIMIT_RETRY_MS 30000
+#define VOLUME_LIMIT_BACKOFF_MS (10 * 60 * 1000)
+#define VOLUME_LIMIT_ATTEMPTS 3
 
 static const char *TAG = "bop_spotify";
 
@@ -108,12 +116,18 @@ typedef struct {
     // loading of artist lists wait; playback and commands go on.
     bool artists_paused;
     TickType_t artists_paused_until;
+    // The volume limit: when it may correct the device next, and how many
+    // corrections in a row found the device above the limit again.
+    TickType_t volume_limit_next_try;
+    uint8_t volume_limit_attempts;
 } client_context_t;
 
 typedef struct {
     spotify_command_t command;
     uint32_t request_id;
     char album_id[BOP_ALBUM_ID_CAPACITY];
+    // The album starts from its first track even where a place is saved.
+    bool from_start;
     bool no_device;
     TickType_t queued_at;
     // The WiFi disconnect count at the tap. A change means WiFi dropped since.
@@ -527,6 +541,7 @@ static bool playback_state_equal(const playback_state_t *left, const playback_st
     return left->available == right->available
         && left->is_playing == right->is_playing
         && left->is_episode == right->is_episode
+        && left->album_context == right->album_context
         && left->progress_ms == right->progress_ms
         && left->duration_ms == right->duration_ms
         && left->volume_percent == right->volume_percent
@@ -699,6 +714,26 @@ static esp_err_t parse_playback(const char *json, playback_state_t *state)
         if (cJSON_IsString(album_id) && album_id->valuestring != NULL) {
             strlcpy(state->album_id, album_id->valuestring, sizeof(state->album_id));
         }
+        // A relinked track names the album's own track in linked_from.
+        cJSON *linked_from = cJSON_GetObjectItemCaseSensitive(item, "linked_from");
+        cJSON *album_track_id = cJSON_IsObject(linked_from)
+            ? cJSON_GetObjectItemCaseSensitive(linked_from, "id")
+            : NULL;
+        if (!cJSON_IsString(album_track_id) || album_track_id->valuestring == NULL) {
+            album_track_id = track_id;
+        }
+        if (cJSON_IsString(album_track_id)
+            && album_track_id->valuestring != NULL
+            && is_spotify_id(album_track_id->valuestring, BOP_ALBUM_ID_CAPACITY)) {
+            strlcpy(
+                state->album_track_id,
+                album_track_id->valuestring,
+                sizeof(state->album_track_id));
+        }
+        uint32_t track_number = json_uint32(cJSON_GetObjectItemCaseSensitive(item, "track_number"));
+        uint32_t disc_number = json_uint32(cJSON_GetObjectItemCaseSensitive(item, "disc_number"));
+        state->track_number = track_number <= UINT16_MAX ? (uint16_t)track_number : 0;
+        state->disc_number = disc_number <= UINT8_MAX ? (uint8_t)disc_number : 0;
         // Spotify relinks a track to the album version of the listener's
         // market, so item.album.id can differ from the album that was started.
         // The context keeps the started album, which is the ID the grid lists.
@@ -716,6 +751,7 @@ static esp_err_t parse_playback(const char *json, playback_state_t *state)
                 state->album_id,
                 context_uri->valuestring + sizeof(album_uri_prefix) - 1,
                 sizeof(state->album_id));
+            state->album_context = true;
         }
     }
 
@@ -1589,14 +1625,43 @@ static esp_err_t send_play_album(
     if (!is_spotify_id(request->album_id, sizeof(request->album_id))) {
         return ESP_ERR_INVALID_ARG;
     }
-    char body[128];
+    char start_body[128];
     snprintf(
-        body,
-        sizeof(body),
+        start_body,
+        sizeof(start_body),
         "{\"context_uri\":\"spotify:album:%s\",\"offset\":{\"position\":0},\"position_ms\":0}",
         request->album_id);
+    char body[192];
+    strlcpy(body, start_body, sizeof(body));
+    bop_resume_point_t place = {0};
+    if (request->from_start) {
+        bop_resume_forget(request->album_id);
+    }
+    // A place on disc 1 is a position, which survives Spotify's relinking of
+    // track IDs. A place on a later disc only knows its track ID.
+    bool resuming = !request->from_start && bop_resume_find(request->album_id, &place)
+        && (place.track_index >= 0 || is_spotify_id(place.track_id, sizeof(place.track_id)));
+    if (resuming && place.track_index >= 0) {
+        snprintf(
+            body,
+            sizeof(body),
+            "{\"context_uri\":\"spotify:album:%s\",\"offset\":{\"position\":%d},"
+            "\"position_ms\":%" PRIu32 "}",
+            request->album_id,
+            (int)place.track_index,
+            place.position_ms);
+    } else if (resuming) {
+        snprintf(
+            body,
+            sizeof(body),
+            "{\"context_uri\":\"spotify:album:%s\",\"offset\":{\"uri\":\"spotify:track:%s\"},"
+            "\"position_ms\":%" PRIu32 "}",
+            request->album_id,
+            place.track_id,
+            place.position_ms);
+    }
 
-    ESP_LOGI(TAG, "Starting an album");
+    ESP_LOGI(TAG, "%s", resuming ? "Resuming an album where it stopped" : "Starting an album");
     char device_id[DEVICE_ID_CAPACITY] = {0};
     char url[160] = "https://api.spotify.com/v1/me/player/play";
     int status_code = 0;
@@ -1621,6 +1686,17 @@ static esp_err_t send_play_album(
                 retry_after_seconds, rate_limited);
         }
     }
+    if (resuming && error == ESP_OK && !*rate_limited
+        && (status_code < 200 || status_code >= 300)) {
+        // The saved place may lie past the last track, or on a track the album
+        // no longer lists. The child still gets the album, from the top.
+        ESP_LOGW(TAG, "The album did not resume (HTTP %d); starting it from the top", status_code);
+        bop_resume_forget(request->album_id);
+        resuming = false;
+        error = api_request_with_body(
+            context, url, HTTP_METHOD_PUT, start_body, &status_code,
+            retry_after_seconds, rate_limited);
+    }
     if (error != ESP_OK) {
         ESP_LOGE(TAG, "Album start failed: %s", esp_err_to_name(error));
         return error;
@@ -1632,6 +1708,9 @@ static esp_err_t send_play_album(
         request->no_device = status_code == 404;
         ESP_LOGE(TAG, "Album start failed (HTTP %d)", status_code);
         return ESP_FAIL;
+    }
+    if (resuming) {
+        bop_resume_note_resumed(request->album_id);
     }
 
     // Children's albums are often stories told across tracks, so they play in
@@ -1781,6 +1860,41 @@ static bool drop_if_stale(const spotify_command_request_t *request)
     ESP_LOGW(TAG, "Dropped a command that waited for WiFi");
     publish_command_result(request, false, false, false);
     return true;
+}
+
+// A child can turn the speaker up with its own buttons or in another Spotify
+// app, past the limit the Bop drag stops at. The poll shows it, and this turns
+// the device back down.
+static void enforce_volume_limit(client_context_t *context, const playback_state_t *state)
+{
+    if (CONFIG_BOP_MAX_VOLUME >= 100) {
+        return;
+    }
+    if (!state->volume_available || state->volume_percent <= CONFIG_BOP_MAX_VOLUME) {
+        context->volume_limit_attempts = 0;
+        return;
+    }
+    if (ticks_until(context->volume_limit_next_try) > 0) {
+        return;
+    }
+    ESP_LOGI(
+        TAG,
+        "Device volume %u%% is above the limit; turning it down to %d%%",
+        (unsigned int)state->volume_percent,
+        CONFIG_BOP_MAX_VOLUME);
+    int64_t retry_after_seconds = 0;
+    bool rate_limited = false;
+    send_volume(context, CONFIG_BOP_MAX_VOLUME, &retry_after_seconds, &rate_limited);
+    if (rate_limited) {
+        start_rate_limit_cooldown(retry_after_seconds);
+    }
+    if (context->volume_limit_attempts < UINT8_MAX) {
+        ++context->volume_limit_attempts;
+    }
+    context->volume_limit_next_try = xTaskGetTickCount()
+        + pdMS_TO_TICKS(context->volume_limit_attempts >= VOLUME_LIMIT_ATTEMPTS
+            ? VOLUME_LIMIT_BACKOFF_MS
+            : VOLUME_LIMIT_RETRY_MS);
 }
 
 static void client_task(void *argument)
@@ -1933,7 +2047,7 @@ static void client_task(void *argument)
 
         bop_wifi_wait_connected();
         TickType_t poll_started = xTaskGetTickCount();
-        poll_current_playback(context, &retry_after_seconds, &rate_limited);
+        esp_err_t poll_error = poll_current_playback(context, &retry_after_seconds, &rate_limited);
         if (rate_limited) {
             start_rate_limit_cooldown(retry_after_seconds);
             continue;
@@ -1944,6 +2058,10 @@ static void client_task(void *argument)
             ? pdMS_TO_TICKS(PLAYING_POLL_INTERVAL_MS)
             : pdMS_TO_TICKS(IDLE_POLL_INTERVAL_MS);
         poll_deadline = poll_started + interval;
+        if (poll_error == ESP_OK) {
+            bop_resume_observe(&state);
+            enforce_volume_limit(context, &state);
+        }
     }
 }
 
@@ -2128,6 +2246,9 @@ bool bop_spotify_enqueue_volume(uint8_t volume_percent)
         || !state.volume_available) {
         return false;
     }
+    if (volume_percent > CONFIG_BOP_MAX_VOLUME) {
+        volume_percent = CONFIG_BOP_MAX_VOLUME;
+    }
     uint32_t generation = volume_request_generation + 1;
     if (generation == 0) {
         generation = 1;
@@ -2160,7 +2281,7 @@ bool bop_spotify_get_command_result(spotify_command_result_t *result)
 /* The same gate as bop_spotify_enqueue_command: the started flag here, then
    the shared cooldown gate. */
 spotify_command_submission_t bop_spotify_enqueue_play_album(
-    const char *album_id, uint32_t request_id)
+    const char *album_id, uint32_t request_id, bool from_start)
 {
     if (!atomic_load(&client_started) || !is_spotify_id(album_id, BOP_ALBUM_ID_CAPACITY)) {
         return SPOTIFY_COMMAND_SUBMISSION_NOT_READY;
@@ -2168,6 +2289,7 @@ spotify_command_submission_t bop_spotify_enqueue_play_album(
     spotify_command_request_t request = {
         .command = SPOTIFY_COMMAND_PLAY_ALBUM,
         .request_id = request_id,
+        .from_start = from_start,
     };
     strlcpy(request.album_id, album_id, sizeof(request.album_id));
     return submit_command_request(&request);

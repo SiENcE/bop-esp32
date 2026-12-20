@@ -26,10 +26,19 @@
 #define AXP2101_CURRENT_DIRECTION_SHIFT 5
 #define AXP2101_CURRENT_DIRECTION_MASK 0x3U
 #define AXP2101_CURRENT_DIRECTION_CHARGE 0x1U
+#define AXP2101_COMMON_CONFIG_REGISTER 0x10
+#define AXP2101_SOFTWARE_POWER_OFF_BIT (1U << 0)
 #define POWER_POLL_MS 5000
+// The SD card writer stores the log every two seconds, so the reason for the
+// power-off reaches the card before the power goes.
+#define POWER_OFF_LOG_DELAY_MS 3000
 
 static const char *TAG = "bop_power";
 static i2c_master_dev_handle_t power_device;
+static TaskHandle_t power_task_handle;
+static atomic_bool power_off_requested;
+static atomic_bool requested_on_battery;
+static atomic_int requested_minutes;
 static atomic_bool on_battery;
 static atomic_bool battery_present;
 static atomic_bool battery_charging;
@@ -104,12 +113,43 @@ static void update_power_source(void)
     }
 }
 
+// The AXP2101 cuts every rail, the ESP32 included, so this returns only when
+// the power-off failed. A press of the power button starts the board again.
+static void power_off(void)
+{
+    // The UI timed the request for one power source. A charger plugged in or
+    // pulled since counts as use, and the UI starts its clock again.
+    update_power_source();
+    if (atomic_load(&on_battery) != atomic_load(&requested_on_battery)) {
+        ESP_LOGI(TAG, "Power-off cancelled: the power source changed");
+        return;
+    }
+    ESP_LOGW(
+        TAG,
+        "Turning the board off after %d minutes without use on %s",
+        atomic_load(&requested_minutes),
+        atomic_load(&on_battery) ? "battery" : "USB");
+    vTaskDelay(pdMS_TO_TICKS(POWER_OFF_LOG_DELAY_MS));
+    uint8_t control = 0;
+    esp_err_t error = read_register(AXP2101_COMMON_CONFIG_REGISTER, &control);
+    if (error == ESP_OK) {
+        error = write_register(
+            AXP2101_COMMON_CONFIG_REGISTER, control | AXP2101_SOFTWARE_POWER_OFF_BIT);
+    }
+    vTaskDelay(pdMS_TO_TICKS(1000));
+    ESP_LOGE(TAG, "AXP2101 power-off failed: %s", esp_err_to_name(error));
+}
+
 static void power_task(void *argument)
 {
     (void)argument;
     for (;;) {
         update_power_source();
-        vTaskDelay(pdMS_TO_TICKS(POWER_POLL_MS));
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(POWER_POLL_MS));
+        if (atomic_load(&power_off_requested)) {
+            power_off();
+            atomic_store(&power_off_requested, false);
+        }
     }
 }
 
@@ -144,13 +184,26 @@ esp_err_t bop_power_start(void)
 
     enable_fuel_gauge();
     update_power_source();
-    if (xTaskCreate(power_task, "bop_power", 3072, NULL, 3, NULL) != pdPASS) {
+    if (xTaskCreate(power_task, "bop_power", 3072, NULL, 3, &power_task_handle) != pdPASS) {
         i2c_master_bus_rm_device(power_device);
         power_device = NULL;
         return ESP_ERR_NO_MEM;
     }
     ESP_LOGI(TAG, "AXP2101 power monitor started");
     return ESP_OK;
+}
+
+void bop_power_request_off(bool on_battery_source, int idle_minutes)
+{
+    // One request at a time: its values stay as set until the power task has
+    // acted on it and cleared the flag.
+    if (power_task_handle == NULL || atomic_load(&power_off_requested)) {
+        return;
+    }
+    atomic_store(&requested_on_battery, on_battery_source);
+    atomic_store(&requested_minutes, idle_minutes);
+    atomic_store(&power_off_requested, true);
+    xTaskNotifyGive(power_task_handle);
 }
 
 bool bop_power_on_battery(void)

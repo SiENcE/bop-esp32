@@ -585,6 +585,50 @@ bool bop_cache_load_cover(const char *id, uint8_t *pixels, size_t size)
     return loaded || (slot < 0 && load_sd_cover(id, pixels, size));
 }
 
+bool bop_cache_has_cover(const char *id)
+{
+    if (partition == NULL || id == NULL || !header_id_is_valid(id)) {
+        return false;
+    }
+    xSemaphoreTake(cache_mutex, portMAX_DELAY);
+    bool found = find_slot(id) >= 0;
+    xSemaphoreGive(cache_mutex);
+    if (found || !bop_sdcard_acquire()) {
+        return found;
+    }
+    // A name match is enough here. A rare checksum collision only means the
+    // picture downloads when the grid asks for it.
+    char path[48];
+    sd_cover_path(id, path, sizeof(path));
+    struct stat info;
+    found = stat(path, &info) == 0 && info.st_size > (off_t)sizeof(cover_header_t);
+    bop_sdcard_release();
+    return found;
+}
+
+bool bop_cache_cover_has_room(void)
+{
+    if (partition == NULL) {
+        return false;
+    }
+    xSemaphoreTake(cache_mutex, portMAX_DELAY);
+    bool room = false;
+    for (size_t slot = 0; slot < slot_count && !room; ++slot) {
+        room = !slots[slot].used;
+    }
+    xSemaphoreGive(cache_mutex);
+    if (room || !bop_sdcard_acquire()) {
+        return room;
+    }
+    if (sd_cover_count < 0) {
+        mkdir(BOP_SDCARD_COVER_DIRECTORY, 0775);
+        sd_cover_count = count_sd_covers();
+    }
+    room = sd_cover_count < SD_COVER_CAPACITY;
+    bop_sdcard_release();
+    return room;
+}
+
 void bop_cache_store_cover(const char *id, const uint8_t *pixels, size_t size)
 {
     if (partition == NULL || id == NULL || pixels == NULL || !header_id_is_valid(id)

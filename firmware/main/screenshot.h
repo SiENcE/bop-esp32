@@ -16,6 +16,11 @@
 #define BOP_USB_MAX_PAYLOAD_SIZE (BOP_CLIENT_ID_CAPACITY + BOP_REFRESH_TOKEN_CAPACITY + 4U)
 #define BOP_USB_QUERY_COMMAND 1U
 #define BOP_USB_STORE_SPOTIFY_COMMAND 2U
+// Reads one piece of an SD card log file. The request holds the file number
+// and a little-endian offset; the answer holds the file size and the bytes.
+#define BOP_USB_READ_LOG_COMMAND 3U
+#define BOP_USB_READ_LOG_REQUEST_SIZE 5U
+#define BOP_USB_LOG_CHUNK_SIZE 8192U
 #define BOP_USB_STATUS_OK 0U
 #define BOP_USB_STATUS_NO_CREDENTIALS 1U
 #define BOP_USB_STATUS_MALFORMED 2U
@@ -24,6 +29,7 @@
 #define BOP_USB_STATUS_INTEGRITY 5U
 #define BOP_USB_STATUS_STORAGE 6U
 #define BOP_USB_STATUS_UNSUPPORTED_COMMAND 7U
+#define BOP_USB_STATUS_NOT_FOUND 8U
 
 esp_err_t bop_screenshot_init(void);
 esp_err_t bop_screenshot_start(lv_display_t *display);

@@ -4,6 +4,7 @@
 #include "ui.h"
 
 #include <math.h>
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +12,8 @@
 #include <time.h>
 
 #include "bsp/display.h"
+#include "esp_app_desc.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -22,6 +25,7 @@
 #include "library_view.h"
 #include "../motion.h"
 #include "../power.h"
+#include "../provisioning/portal.h"
 #include "../spotify/spotify.h"
 #include "../wifi.h"
 
@@ -81,6 +85,14 @@ LV_FONT_DECLARE(lv_font_montserrat_bold_24);
 #define VOLUME_FINAL_DELAY_US 400000
 #define VOLUME_CURVE_EXPONENT 1.8f
 #define ATTRIBUTION_QR_SIZE 208
+// The status screen is for parents. A finger held still on the top-left
+// corner for five seconds opens it, which a child rarely does by chance, and
+// the WiFi setup on it needs a long press too.
+#define STATUS_CORNER_SIZE 72
+#define STATUS_HOLD_US (5LL * 1000000)
+#define STATUS_REFRESH_US 1000000
+#define STATUS_BUTTON_HEIGHT 48
+#define STATUS_TEXT_CAPACITY 640
 // "episode" is the longer of the two path segments, so it sizes the buffer.
 #define ATTRIBUTION_URL_CAPACITY (sizeof("https://open.spotify.com/episode/") + BOP_TRACK_ID_CAPACITY)
 
@@ -120,6 +132,12 @@ typedef struct {
     lv_obj_t *attribution_hint;
     lv_obj_t *screensaver;
     lv_obj_t *screensaver_clock;
+    lv_obj_t *status;
+    lv_obj_t *status_title;
+    lv_obj_t *status_text;
+    lv_obj_t *status_setup;
+    lv_obj_t *status_setup_label;
+    lv_obj_t *status_close;
     lv_obj_t *wait;
     QueueHandle_t art_queue;
     bop_album_art_t *active_art;
@@ -131,6 +149,10 @@ typedef struct {
     int64_t optimistic_until_us;
     bool optimistic_toggle;
     bool attribution_visible;
+    bool status_visible;
+    bool status_setup_requested;
+    int64_t status_corner_since_us;
+    int64_t status_refreshed_us;
     bool landscape;
     bool battery_visible;
     bool battery_low;
@@ -146,6 +168,11 @@ typedef struct {
     char screensaver_text[sizeof("00:00")];
     uint32_t motion_seen;
     int64_t input_prepared_us;
+    // The last time music played or the power source changed, for the
+    // power-off.
+    int64_t last_use_us;
+    bool was_on_battery;
+    bool power_off_requested;
     bool connected;
     bool library_visible;
     uint32_t album_request_id;
@@ -172,6 +199,7 @@ typedef struct {
 static ui_context_t ui;
 
 static void show_library(void);
+static bool screen_is_asleep(void);
 
 static int32_t screen_width(void)
 {
@@ -540,6 +568,243 @@ static void create_attribution_screen(void)
     lv_obj_add_flag(ui.attribution, LV_OBJ_FLAG_HIDDEN);
 }
 
+static void append_status(char *text, size_t *length, const char *format, ...)
+    __attribute__((format(printf, 3, 4)));
+
+static void append_status(char *text, size_t *length, const char *format, ...)
+{
+    if (*length >= STATUS_TEXT_CAPACITY - 1) {
+        return;
+    }
+    va_list arguments;
+    va_start(arguments, format);
+    int written = vsnprintf(text + *length, STATUS_TEXT_CAPACITY - *length, format, arguments);
+    va_end(arguments);
+    if (written > 0) {
+        *length += (size_t)written;
+        if (*length > STATUS_TEXT_CAPACITY - 1) {
+            *length = STATUS_TEXT_CAPACITY - 1;
+        }
+    }
+}
+
+static void format_duration(int64_t microseconds, char *output, size_t capacity)
+{
+    const int64_t minutes = microseconds / (60LL * 1000000);
+    if (minutes < 60) {
+        snprintf(output, capacity, "%d min", (int)minutes);
+    } else {
+        snprintf(output, capacity, "%d h %02d min", (int)(minutes / 60), (int)(minutes % 60));
+    }
+}
+
+static void update_status_text(void)
+{
+    bop_wifi_status_t wifi;
+    bop_wifi_get_status(&wifi);
+    bop_wifi_details_t details;
+    bop_wifi_get_details(&details);
+    const int64_t now = esp_timer_get_time();
+    char text[STATUS_TEXT_CAPACITY];
+    size_t length = 0;
+    char duration[24];
+    text[0] = '\0';
+
+    if (wifi.connected) {
+        append_status(text, &length, "WiFi: connected\n");
+    } else {
+        const int64_t offline = wifi.offline_since_us == 0 ? 0 : now - wifi.offline_since_us;
+        format_duration(offline, duration, sizeof(duration));
+        append_status(
+            text,
+            &length,
+            "WiFi: %s for %s\n",
+            wifi.last_reason == 0 ? "searching" : bop_wifi_reason_text(wifi.last_reason),
+            duration);
+        const bop_wifi_fault_t fault = bop_wifi_fault(wifi.last_reason);
+        const int64_t setup_after = (int64_t)CONFIG_BOP_WIFI_SETUP_AFTER_MINUTES * 60 * 1000000;
+        if (setup_after > 0 && wifi.offline_since_us != 0
+            && (fault == BOP_WIFI_FAULT_NOT_FOUND || fault == BOP_WIFI_FAULT_REFUSED)) {
+            const int64_t left = setup_after - offline;
+            format_duration(left > 0 ? left + 59LL * 1000000 : 0, duration, sizeof(duration));
+            append_status(text, &length, "WiFi setup opens in %s\n", duration);
+        }
+    }
+    append_status(text, &length, "Network: %s\n", details.ssid[0] == '\0' ? "-" : details.ssid);
+    if (wifi.connected) {
+        append_status(
+            text,
+            &length,
+            "Signal: %d dBm, channel %u\nAddress: %s\n",
+            details.rssi,
+            (unsigned)details.channel,
+            details.ip[0] == '\0' ? "-" : details.ip);
+    }
+    append_status(
+        text,
+        &length,
+        "Country: %s  Band: 2.4 GHz\n",
+        details.country[0] == '\0' ? "-" : details.country);
+    append_status(
+        text,
+        &length,
+        "Connects: %u  Drops: %u\n",
+        (unsigned)wifi.connects,
+        (unsigned)wifi.disconnects);
+    format_duration(now, duration, sizeof(duration));
+    append_status(text, &length, "Running: %s\n", duration);
+    append_status(
+        text,
+        &length,
+        "Memory: %u KB free, lowest %u KB\n",
+        (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
+        (unsigned)(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024));
+    append_status(text, &length, "Firmware: %s", esp_app_get_description()->version);
+    lv_label_set_text(ui.status_text, text);
+    ui.status_refreshed_us = now;
+}
+
+static void hide_status(void)
+{
+    if (!ui.status_visible) {
+        return;
+    }
+    ui.status_visible = false;
+    lv_obj_add_flag(ui.status, LV_OBJ_FLAG_HIDDEN);
+}
+
+static void close_status(lv_event_t *event)
+{
+    (void)event;
+    hide_status();
+}
+
+static void show_status(void)
+{
+    if (ui.status_visible) {
+        return;
+    }
+    hide_attribution(NULL);
+    ui.status_visible = true;
+    if (!ui.status_setup_requested) {
+        lv_label_set_text(ui.status_setup_label, "Hold for WiFi setup");
+    }
+    update_status_text();
+    lv_obj_remove_flag(ui.status, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(ui.status);
+}
+
+static void request_wifi_setup(lv_event_t *event)
+{
+    (void)event;
+    if (ui.status_setup_requested) {
+        return;
+    }
+    ui.status_setup_requested = true;
+    lv_label_set_text(ui.status_setup_label, "Restarting...");
+    bop_portal_request_setup("requested on the status screen");
+}
+
+static lv_obj_t *make_status_button(const char *text, uint32_t background, uint32_t foreground)
+{
+    lv_obj_t *button = lv_obj_create(ui.status);
+    lv_obj_remove_style_all(button);
+    lv_obj_set_style_bg_color(button, lv_color_hex(background), 0);
+    lv_obj_set_style_bg_opa(button, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(button, STATUS_BUTTON_HEIGHT / 2, 0);
+    lv_obj_add_flag(button, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_remove_flag(button, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_t *label = lv_label_create(button);
+    lv_obj_set_style_text_font(label, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_color(label, lv_color_hex(foreground), 0);
+    lv_label_set_text(label, text);
+    lv_obj_center(label);
+    return button;
+}
+
+static void create_status_screen(void)
+{
+    // apply_layout sizes the screen and places what it holds.
+    ui.status = lv_obj_create(ui.screen);
+    lv_obj_remove_style_all(ui.status);
+    lv_obj_set_pos(ui.status, 0, 0);
+    lv_obj_set_style_bg_color(ui.status, lv_color_hex(0x080808), 0);
+    lv_obj_set_style_bg_opa(ui.status, LV_OPA_COVER, 0);
+    // Clickable, so a touch on the text stops here instead of reaching the
+    // player or the grid below.
+    lv_obj_add_flag(ui.status, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_remove_flag(ui.status, LV_OBJ_FLAG_SCROLLABLE);
+
+    ui.status_title = make_label(
+        ui.status, &lv_font_montserrat_bold_24, lv_color_hex(0x1DB954), 0, 0, 0, 28);
+    lv_label_set_text(ui.status_title, "Bop status");
+    lv_obj_set_style_text_align(ui.status_title, LV_TEXT_ALIGN_CENTER, 0);
+
+    ui.status_text = make_label(
+        ui.status, &lv_font_montserrat_14, lv_color_hex(0xE0E0E0), 0, 0, 0, LV_SIZE_CONTENT);
+    lv_label_set_long_mode(ui.status_text, LV_LABEL_LONG_MODE_WRAP);
+    lv_obj_set_style_text_line_space(ui.status_text, 3, 0);
+
+    ui.status_setup = make_status_button("Hold for WiFi setup", 0x1DB954, 0x06150B);
+    ui.status_setup_label = lv_obj_get_child(ui.status_setup, 0);
+    lv_obj_add_event_cb(ui.status_setup, request_wifi_setup, LV_EVENT_LONG_PRESSED, NULL);
+
+    ui.status_close = make_status_button("Close", 0x333333, 0xFFFFFF);
+    lv_obj_add_event_cb(ui.status_close, close_status, LV_EVENT_CLICKED, NULL);
+
+    lv_obj_add_flag(ui.status, LV_OBJ_FLAG_HIDDEN);
+}
+
+static lv_indev_t *pointer_input(void)
+{
+    for (lv_indev_t *input = lv_indev_get_next(NULL); input != NULL;
+         input = lv_indev_get_next(input)) {
+        if (lv_indev_get_type(input) == LV_INDEV_TYPE_POINTER) {
+            return input;
+        }
+    }
+    return NULL;
+}
+
+// The corner hold reads the touch state on each UI tick instead of taking
+// events, so the player and the grid keep every press as before. When the
+// screen opens, the press under the finger is dropped, so its release starts
+// no album and skips no track.
+static void update_status(int64_t now)
+{
+    if (ui.status_visible) {
+        // The screensaver hides the status, so its text cannot burn in.
+        if (ui.screensaver_visible) {
+            hide_status();
+        } else if (now - ui.status_refreshed_us >= STATUS_REFRESH_US) {
+            update_status_text();
+        }
+        ui.status_corner_since_us = 0;
+        return;
+    }
+    lv_indev_t *input = pointer_input();
+    lv_point_t point;
+    if (input == NULL || screen_is_asleep()
+        || lv_indev_get_state(input) != LV_INDEV_STATE_PRESSED) {
+        ui.status_corner_since_us = 0;
+        return;
+    }
+    lv_indev_get_point(input, &point);
+    if (point.x >= STATUS_CORNER_SIZE || point.y >= STATUS_CORNER_SIZE) {
+        ui.status_corner_since_us = 0;
+        return;
+    }
+    if (ui.status_corner_since_us == 0) {
+        ui.status_corner_since_us = now;
+        return;
+    }
+    if (now - ui.status_corner_since_us >= STATUS_HOLD_US) {
+        ui.status_corner_since_us = 0;
+        lv_indev_wait_release(input);
+        show_status();
+    }
+}
+
 static void set_art_x(void *object, int32_t value)
 {
     lv_obj_set_x(object, value);
@@ -745,10 +1010,11 @@ static uint8_t calculate_volume_target(int32_t vertical)
     int32_t target = vertical < 0
         ? (int32_t)ui.volume_start_percent + change
         : (int32_t)ui.volume_start_percent - change;
+    // The drag ends at the parents' limit, so the child sees it stop there.
     if (target < 0) {
         target = 0;
-    } else if (target > 100) {
-        target = 100;
+    } else if (target > CONFIG_BOP_MAX_VOLUME) {
+        target = CONFIG_BOP_MAX_VOLUME;
     }
     return (uint8_t)target;
 }
@@ -1260,6 +1526,40 @@ static void update_display_care(void)
         hide_screensaver();
         set_display_brightness(NORMAL_BRIGHTNESS);
     }
+    // A sleeping screen means nobody uses Bop: the covers preload then.
+    bop_art_set_device_idle(screen_is_asleep());
+}
+
+// Bop turns itself off once nobody touched or moved it and no music played for
+// CONFIG_BOP_POWER_OFF_MINUTES on battery, or CONFIG_BOP_POWER_OFF_USB_MINUTES
+// on USB power. A plug or an unplug counts as use, so a board taken off the
+// charger does not switch off at once. Without WiFi the play state may be
+// stale, so a board that lost its network still turns off.
+static void update_power_off(int64_t now)
+{
+    bool on_battery = bop_power_on_battery();
+    bool playing = ui.state.available && ui.state.is_playing && bop_wifi_is_connected();
+    if (playing || on_battery != ui.was_on_battery) {
+        ui.last_use_us = now;
+    }
+    ui.was_on_battery = on_battery;
+    int64_t idle_us = now - ui.last_use_us;
+    int64_t untouched_us = (int64_t)lv_display_get_inactive_time(NULL) * 1000;
+    if (untouched_us < idle_us) {
+        idle_us = untouched_us;
+    }
+    const int minutes = on_battery
+        ? CONFIG_BOP_POWER_OFF_MINUTES
+        : CONFIG_BOP_POWER_OFF_USB_MINUTES;
+    if (minutes == 0 || idle_us < (int64_t)minutes * 60 * 1000000) {
+        ui.power_off_requested = false;
+        return;
+    }
+    // Once per idle stretch: a power-off that failed is not retried every tick.
+    if (!ui.power_off_requested) {
+        ui.power_off_requested = true;
+        bop_power_request_off(on_battery, minutes);
+    }
 }
 
 // The top layer covers the player, the grid, and the attribution screen alike.
@@ -1404,7 +1704,7 @@ static bool library_press(void)
     return !screen_was_asleep;
 }
 
-static void library_select(const char *album_id)
+static void library_select(const char *album_id, bool from_start)
 {
     if (!bop_wifi_is_connected()) {
         bop_library_view_set_waiting(album_id);
@@ -1414,7 +1714,8 @@ static void library_select(const char *album_id)
     if (request_id == 0) {
         request_id = ++ui.next_feedback_request_id;
     }
-    spotify_command_submission_t submission = bop_spotify_enqueue_play_album(album_id, request_id);
+    spotify_command_submission_t submission = bop_spotify_enqueue_play_album(
+        album_id, request_id, from_start);
     if (submission != SPOTIFY_COMMAND_SUBMISSION_QUEUED) {
         ESP_LOGW(
             TAG,
@@ -1524,7 +1825,9 @@ static void ui_timer(lv_timer_t *timer)
     update_progress();
     // After the snapshot, so a playback start lights the screen on this tick.
     update_display_care();
+    update_power_off(now);
     update_pixel_shift(now);
+    update_status(now);
 }
 
 // Portrait puts the band below the art. Landscape puts it right of the art,
@@ -1592,6 +1895,23 @@ static void apply_layout(void)
         place(ui.attribution_caption, 24, 336, 320, LV_SIZE_CONTENT);
         place(ui.attribution_hint, 24, 378, 320, 18);
     }
+
+    lv_obj_set_size(ui.status, width, height);
+    const int32_t button_width = (width - 48) / 2;
+    place(ui.status_title, 0, 14, width, 28);
+    place(ui.status_text, 20, 52, width - 40, LV_SIZE_CONTENT);
+    place(
+        ui.status_setup,
+        16,
+        height - 16 - STATUS_BUTTON_HEIGHT,
+        button_width,
+        STATUS_BUTTON_HEIGHT);
+    place(
+        ui.status_close,
+        width - 16 - button_width,
+        height - 16 - STATUS_BUTTON_HEIGHT,
+        button_width,
+        STATUS_BUTTON_HEIGHT);
 }
 
 void bop_ui_set_landscape(bool landscape)
@@ -1642,6 +1962,7 @@ esp_err_t bop_ui_start(void)
     create_battery_indicator();
     create_feedback_layer();
     create_attribution_screen();
+    create_status_screen();
     create_screensaver();
     apply_layout();
     // start_display set this brightness before the UI started.
@@ -1649,6 +1970,7 @@ esp_err_t bop_ui_start(void)
     ui.motion_seen = bop_motion_count();
     ui.connected = true;
     ui.pixel_shift_changed_us = esp_timer_get_time();
+    ui.last_use_us = ui.pixel_shift_changed_us;
     show_playing(false);
     // Kid mode starts on the album covers.
     show_library();

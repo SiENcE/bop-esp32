@@ -8,8 +8,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #include "bootloader_random.h"
+#include "esp_attr.h"
 #include "credentials.h"
 #include "dns_hijack.h"
 #include "esp_http_server.h"
@@ -27,6 +29,10 @@
 #define BOP_PORTAL_NETWORK_LIMIT 15
 #define BOP_PORTAL_REQUEST_LIMIT 512
 #define BOP_PORTAL_RESTART_DELAY_US 2000000
+// Longer than the two-second period of the SD card log writer, so the line
+// that names the reason reaches the card before the restart.
+#define BOP_PORTAL_SETUP_RESTART_DELAY_US 2500000
+#define BOP_PORTAL_SETUP_MAGIC 0xB0B5E7A1U
 
 static const char *TAG = "bop_portal";
 static const char AP_PASSWORD_ALPHABET[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -38,8 +44,12 @@ extern const char portal_page_end[] asm("_binary_portal_page_html_end");
 typedef struct {
     char ssid[BOP_WIFI_SSID_CAPACITY];
     int8_t rssi;
+    // The board hears 2.4 GHz only. The channel shows a parent whether a
+    // router sits on 12 or 13, which the world-safe country mode skips.
+    uint8_t channel;
     bool secure;
     bool supported;
+    wifi_auth_mode_t auth_mode;
 } portal_network_t;
 
 static portal_network_t networks[BOP_PORTAL_NETWORK_LIMIT];
@@ -47,7 +57,11 @@ static size_t network_count;
 static esp_netif_t *ap_network_interface;
 static httpd_handle_t http_server;
 static esp_timer_handle_t restart_timer;
+static esp_timer_handle_t setup_restart_timer;
 static bool portal_started;
+// RTC memory keeps its value across esp_restart and holds noise after a power
+// cut, so only the magic value counts as a request.
+static RTC_NOINIT_ATTR uint32_t setup_request;
 
 static bool valid_utf8(const uint8_t *value, size_t length)
 {
@@ -124,8 +138,10 @@ static void add_scan_record(const wifi_ap_record_t *record)
         if (strcmp(networks[index].ssid, ssid) == 0) {
             if (record->rssi > networks[index].rssi) {
                 networks[index].rssi = record->rssi;
+                networks[index].channel = record->primary;
                 networks[index].secure = record->authmode != WIFI_AUTH_OPEN;
                 networks[index].supported = supported_auth_mode(record->authmode);
+                networks[index].auth_mode = record->authmode;
             }
             return;
         }
@@ -149,8 +165,10 @@ static void add_scan_record(const wifi_ap_record_t *record)
     memset(&networks[target], 0, sizeof(networks[target]));
     memcpy(networks[target].ssid, ssid, ssid_length);
     networks[target].rssi = record->rssi;
+    networks[target].channel = record->primary;
     networks[target].secure = record->authmode != WIFI_AUTH_OPEN;
     networks[target].supported = supported_auth_mode(record->authmode);
+    networks[target].auth_mode = record->authmode;
 }
 
 static int compare_network_rssi(const void *left, const void *right)
@@ -414,10 +432,11 @@ static esp_err_t networks_get(httpd_req_t *request)
         int length = snprintf(
             object,
             sizeof(object),
-            "%s{\"ssid\":\"%s\",\"rssi\":%d,\"secure\":%s,\"supported\":%s}",
+            "%s{\"ssid\":\"%s\",\"rssi\":%d,\"channel\":%u,\"secure\":%s,\"supported\":%s}",
             index == 0 ? "" : ",",
             escaped_ssid,
             networks[index].rssi,
+            (unsigned)networks[index].channel,
             networks[index].secure ? "true" : "false",
             networks[index].supported ? "true" : "false");
         if (length < 0 || (size_t)length >= sizeof(object)) {
@@ -724,4 +743,158 @@ esp_err_t bop_portal_start(const bop_portal_config_t *configuration)
         ESP_LOGI(TAG, "Captive portal started for SSID '%s'", configuration->ap_name);
     }
     return error;
+}
+
+static void setup_restart_callback(void *argument)
+{
+    (void)argument;
+    setup_request = BOP_PORTAL_SETUP_MAGIC;
+    esp_restart();
+}
+
+void bop_portal_request_setup(const char *reason)
+{
+    if (setup_restart_timer == NULL) {
+        const esp_timer_create_args_t timer_configuration = {
+            .callback = setup_restart_callback,
+            .name = "bop_setup_restart",
+        };
+        if (esp_timer_create(&timer_configuration, &setup_restart_timer) != ESP_OK) {
+            ESP_LOGE(TAG, "WiFi setup restart is unavailable: no timer");
+            return;
+        }
+    }
+    if (esp_timer_is_active(setup_restart_timer)) {
+        return;
+    }
+    ESP_LOGW(TAG, "Restarting into WiFi setup: %s", reason == NULL ? "requested" : reason);
+    if (esp_timer_start_once(setup_restart_timer, BOP_PORTAL_SETUP_RESTART_DELAY_US) != ESP_OK) {
+        ESP_LOGE(TAG, "WiFi setup restart could not be scheduled");
+    }
+}
+
+bool bop_portal_take_setup_request(void)
+{
+    // Only a software restart keeps RTC memory meaningful. Any other reset,
+    // and the first start after a power cut, finds noise there.
+    const bool requested = setup_request == BOP_PORTAL_SETUP_MAGIC
+        && esp_reset_reason() == ESP_RST_SW;
+    setup_request = 0;
+    return requested;
+}
+
+int bop_portal_client_count(void)
+{
+    wifi_sta_list_t stations;
+    if (!portal_started || esp_wifi_ap_get_sta_list(&stations) != ESP_OK) {
+        return 0;
+    }
+    return stations.num;
+}
+
+static const char *auth_mode_name(wifi_auth_mode_t auth_mode)
+{
+    switch (auth_mode) {
+    case WIFI_AUTH_OPEN:
+        return "open";
+    case WIFI_AUTH_OWE:
+        return "open with OWE";
+    case WIFI_AUTH_WEP:
+        return "WEP";
+    case WIFI_AUTH_WPA_PSK:
+        return "WPA";
+    case WIFI_AUTH_WPA2_PSK:
+        return "WPA2";
+    case WIFI_AUTH_WPA_WPA2_PSK:
+        return "WPA/WPA2";
+    case WIFI_AUTH_WPA3_PSK:
+        return "WPA3";
+    case WIFI_AUTH_WPA2_WPA3_PSK:
+        return "WPA2/WPA3";
+    case WIFI_AUTH_WPA3_EXT_PSK:
+    case WIFI_AUTH_WPA3_EXT_PSK_MIXED_MODE:
+        return "WPA3 (extended)";
+    default:
+        return "enterprise or other";
+    }
+}
+
+// Compares names without the spaces at either end and without case, which is
+// how a renamed router or a stray space hides the saved network.
+static bool similar_names(const char *left, const char *right)
+{
+    while (*left == ' ') {
+        ++left;
+    }
+    while (*right == ' ') {
+        ++right;
+    }
+    size_t left_length = strlen(left);
+    size_t right_length = strlen(right);
+    while (left_length > 0 && left[left_length - 1] == ' ') {
+        --left_length;
+    }
+    while (right_length > 0 && right[right_length - 1] == ' ') {
+        --right_length;
+    }
+    return left_length == right_length && strncasecmp(left, right, left_length) == 0;
+}
+
+void bop_portal_log_saved_network(const char *ssid, bool has_key)
+{
+    if (ssid == NULL || ssid[0] == '\0') {
+        return;
+    }
+    for (size_t index = 0; index < network_count; ++index) {
+        const portal_network_t *network = &networks[index];
+        if (strcmp(network->ssid, ssid) != 0) {
+            continue;
+        }
+        ESP_LOGW(
+            TAG,
+            "Saved network '%s' is visible: channel %u, %d dBm, security %s",
+            ssid,
+            (unsigned)network->channel,
+            network->rssi,
+            auth_mode_name(network->auth_mode));
+        const bool open = network->auth_mode == WIFI_AUTH_OPEN
+            || network->auth_mode == WIFI_AUTH_OWE;
+        if (open && has_key) {
+            ESP_LOGW(TAG, "Bop holds a WiFi key, but this network is open now");
+        } else if (!open && !has_key) {
+            ESP_LOGW(TAG, "Bop holds no WiFi key, but this network needs one now");
+        } else if (!network->supported) {
+            ESP_LOGW(TAG, "Bop does not support the security of this network");
+        }
+        return;
+    }
+    for (size_t index = 0; index < network_count; ++index) {
+        if (similar_names(networks[index].ssid, ssid)) {
+            ESP_LOGW(
+                TAG,
+                "Saved network '%s' (%u bytes) is not visible, but '%s' (%u bytes) is: "
+                "the names differ in case or spaces",
+                ssid,
+                (unsigned)strlen(ssid),
+                networks[index].ssid,
+                (unsigned)strlen(networks[index].ssid));
+            return;
+        }
+    }
+    ESP_LOGW(
+        TAG,
+        "Saved network '%s' (%u bytes) is not among the %u networks Bop hears",
+        ssid,
+        (unsigned)strlen(ssid),
+        (unsigned)network_count);
+    for (size_t index = 0; index < network_count; ++index) {
+        ESP_LOGI(
+            TAG,
+            "Heard '%s' (%u bytes): channel %u, %d dBm, security %s",
+            networks[index].ssid,
+            (unsigned)strlen(networks[index].ssid),
+            (unsigned)networks[index].channel,
+            networks[index].rssi,
+            auth_mode_name(networks[index].auth_mode));
+    }
 }

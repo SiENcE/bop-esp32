@@ -13,6 +13,73 @@ menu "Bop"
             all year. Set it for one board in the untracked file
             firmware/sdkconfig.local.defaults.
 
+    config BOP_WIFI_COUNTRY
+        string "WiFi country code"
+        default ""
+        help
+            The two-letter ISO code of the country Bop runs in, such as "DE".
+            Empty keeps the ESP-IDF world-safe mode, which scans only the
+            2.4 GHz channels 1 to 11 until an access point names its country.
+            A router on channel 12 or 13, which Europe allows, then stays
+            invisible and the board reports "network not found". The board
+            has no 5 GHz radio, so 2.4 GHz is always the band it uses. Set it
+            for one board in the untracked file
+            firmware/sdkconfig.local.defaults.
+
+    config BOP_WIFI_SETUP_AFTER_MINUTES
+        int "Minutes without the saved network before the WiFi setup opens"
+        default 5
+        range 0 120
+        help
+            When a provisioned Bop cannot join its saved network for this
+            long, because the network is gone or refuses the password, it
+            restarts into the WiFi setup portal. The Spotify values stay.
+            The portal gives up after BOP_WIFI_SETUP_PORTAL_MINUTES without
+            a phone and Bop tries the saved network again. Zero turns the
+            automatic switch off; the status screen still offers it.
+
+    config BOP_WIFI_SETUP_PORTAL_MINUTES
+        int "Minutes the WiFi setup portal waits for a phone"
+        default 10
+        range 1 120
+        help
+            How long the portal that a provisioned Bop opened stays up while
+            no phone is connected to it. Then Bop restarts and tries the
+            saved network again, so a router that was only off comes back
+            without help.
+
+    config BOP_MAX_VOLUME
+        int "Highest volume in percent that Bop allows"
+        default 100
+        range 10 100
+        help
+            The volume drag stops here, and when a poll finds the Spotify
+            device louder, for example after a turn of the speaker's own knob
+            or a change in another Spotify app, Bop turns it back down to
+            this value. 100 sets no limit. Set it for one board in the
+            untracked file firmware/sdkconfig.local.defaults.
+
+    config BOP_POWER_OFF_MINUTES
+        int "Minutes without use before Bop turns itself off on battery"
+        default 15
+        range 0 240
+        help
+            On battery, Bop switches the board off through the AXP2101 when
+            nobody touched or moved it and no music played for this long.
+            The power button turns it on again. Zero keeps Bop on while it
+            runs on battery. BOP_POWER_OFF_USB_MINUTES sets the time on USB
+            power.
+
+    config BOP_POWER_OFF_USB_MINUTES
+        int "Minutes without use before Bop turns itself off on USB power"
+        default 90
+        range 0 1440
+        help
+            The same as BOP_POWER_OFF_MINUTES while the board runs on USB
+            power, longer because no battery drains. The battery keeps
+            charging while the board is off. Zero keeps Bop on while it runs
+            on USB power.
+
     config BOP_SCREEN_ROTATION
         bool "Turn the screen with the board"
         default y

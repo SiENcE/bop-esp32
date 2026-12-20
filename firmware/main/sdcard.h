@@ -4,6 +4,8 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 #include "esp_err.h"
 
@@ -28,3 +30,18 @@ void bop_sdcard_erase_private_data(void);
 // while no card is mounted. Every true return needs bop_sdcard_release.
 bool bop_sdcard_acquire(void);
 void bop_sdcard_release(void);
+
+// The log of this run is file 0, log.txt. Files 1 to BOP_SDCARD_LOG_FILES - 1
+// hold earlier runs, newest first. The USB log command reads them in pieces.
+#define BOP_SDCARD_LOG_FILES 10
+
+// Reads up to `capacity` bytes of log file `index` from `offset` into `buffer`
+// and reports the size of the whole file. ESP_ERR_NOT_FOUND means no card or no
+// such file; ESP_ERR_INVALID_SIZE means an offset past the end.
+esp_err_t bop_sdcard_read_log(
+    uint8_t index,
+    uint32_t offset,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *length,
+    uint32_t *file_size);

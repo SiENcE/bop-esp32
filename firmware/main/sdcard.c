@@ -4,6 +4,7 @@
 #include "sdcard.h"
 
 #include <dirent.h>
+#include <fcntl.h>
 #include <stdarg.h>
 #include <stdatomic.h>
 #include <stdint.h>
@@ -25,7 +26,7 @@
 
 // FatFs here has no long file names, so every name fits 8.3.
 #define LOG_PATH BOP_SDCARD_DIRECTORY "/log.txt"
-#define LOG_ARCHIVE_COUNT 9
+#define LOG_ARCHIVE_COUNT (BOP_SDCARD_LOG_FILES - 1)
 #define LOG_FILE_LIMIT (4 * 1024 * 1024)
 #define RING_SIZE (64 * 1024)
 #define CHUNK_SIZE (16 * 1024)
@@ -489,4 +490,64 @@ bool bop_sdcard_acquire(void)
 void bop_sdcard_release(void)
 {
     xSemaphoreGive(card_mutex);
+}
+
+esp_err_t bop_sdcard_read_log(
+    uint8_t index,
+    uint32_t offset,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *length,
+    uint32_t *file_size)
+{
+    if (buffer == NULL || length == NULL || file_size == NULL
+        || index >= BOP_SDCARD_LOG_FILES) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    *length = 0;
+    *file_size = 0;
+    if (!bop_sdcard_acquire()) {
+        return ESP_ERR_NOT_FOUND;
+    }
+    char path[48];
+    log_path(index, path, sizeof(path));
+    // Plain file calls, because a stdio buffer would come from internal RAM.
+    // The writer syncs after each write, so the size on the card is current.
+    esp_err_t error = ESP_OK;
+    int file = open(path, O_RDONLY);
+    if (file < 0) {
+        error = ESP_ERR_NOT_FOUND;
+    }
+    off_t size = 0;
+    if (error == ESP_OK) {
+        size = lseek(file, 0, SEEK_END);
+        if (size < 0 || size > UINT32_MAX) {
+            error = ESP_FAIL;
+        } else if ((off_t)offset > size) {
+            error = ESP_ERR_INVALID_SIZE;
+        }
+    }
+    if (error == ESP_OK && lseek(file, (off_t)offset, SEEK_SET) != (off_t)offset) {
+        error = ESP_FAIL;
+    }
+    if (error == ESP_OK) {
+        size_t wanted = (size_t)(size - (off_t)offset);
+        if (wanted > capacity) {
+            wanted = capacity;
+        }
+        while (*length < wanted) {
+            ssize_t count = read(file, buffer + *length, wanted - *length);
+            if (count <= 0) {
+                error = count == 0 ? ESP_OK : ESP_FAIL;
+                break;
+            }
+            *length += (size_t)count;
+        }
+        *file_size = (uint32_t)size;
+    }
+    if (file >= 0) {
+        close(file);
+    }
+    bop_sdcard_release();
+    return error;
 }

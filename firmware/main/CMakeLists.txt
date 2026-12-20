@@ -10,6 +10,7 @@ idf_component_register(
         "power.c"
         "provisioning/dns_hijack.c"
         "provisioning/portal.c"
+        "resume.c"
         "screenshot.c"
         "sdcard.c"
         "spotify/json_stream.c"
@@ -23,6 +24,7 @@ idf_component_register(
     REQUIRES
         bootloader_support
         esp32_s3_touch_amoled_1_8
+        esp_app_format
         esp_driver_usb_serial_jtag
         esp_http_client
         esp_http_server
